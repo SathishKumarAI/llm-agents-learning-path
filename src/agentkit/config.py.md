@@ -47,7 +47,7 @@ OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
 - **What:** the model name and the Ollama address.
 - **Why plain module constants and not a class:** two settings need no class. If the web app
-  (step 28) needs validation, a class can replace these lines then.
+  (step 34) needs validation, a class can replace these lines then.
 - **How to think:** add a setting here only when code reads it. A setting nobody reads is a lie
   in the docs.
 

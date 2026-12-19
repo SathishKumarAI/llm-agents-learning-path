@@ -3,8 +3,8 @@
 Learn to build LLM agents with LangChain, from the first model call to two production apps:
 a terminal coding agent (like Claude Code) and a chat website (like claude.ai).
 
-You build each part yourself: tools, data, your own MCP server, MCP links, skills, hooks, plugins
-and evals. Each file in the repo has an explainer beside it that says what, why, and how to think.
+You build each part yourself: tools, data, your own MCP server, MCP links, skills, hooks, plugins,
+a browser agent and evals. Each file in the repo has an explainer beside it that says what, why, and how to think.
 
 ## Quick start
 
@@ -21,7 +21,7 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 
 ## How to read this repo
 
-1. Read `docs/PLAN.md` for the full path: 35 steps in 9 parts.
+1. Read `docs/PLAN.md` for the full path: 41 steps in 10 parts.
 2. Do the lessons in order: `lessons/01_.../README.md`, then `main.py`, then `main.py.md`.
 3. Each code file `x.py` has `x.py.md` beside it. Read the explainer with the code open.
 4. Do the exercises at the end of each explainer.
