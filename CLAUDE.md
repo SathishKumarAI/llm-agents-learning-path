@@ -26,6 +26,8 @@
 
 ## Checks
 
+CI runs on Linux. For OS-specific code, also run `uv run pyright --pythonplatform Linux`.
+
 ```bash
 uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest
 ```

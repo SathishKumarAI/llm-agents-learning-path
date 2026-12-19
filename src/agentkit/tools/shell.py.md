@@ -38,14 +38,17 @@ def _kill_tree(process: subprocess.Popen) -> None:
 ### Block 2: start in a new group
 
 ```python
-windows = sys.platform == "win32"
+# Own process group, so a timeout can stop the command and not only the shell around it.
+if sys.platform == "win32":
+    new_group, flags = False, subprocess.CREATE_NEW_PROCESS_GROUP
+else:
+    new_group, flags = True, 0
 with subprocess.Popen(
     command,
     shell=True,  # the model writes shell syntax (pipes, &&); Windows runs cmd.exe
     ...
-    # Own process group, so a timeout can stop the command and not only the shell around it.
-    start_new_session=not windows,
-    creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if windows else 0,
+    start_new_session=new_group,
+    creationflags=flags,
 ) as process:
 ```
 
@@ -53,6 +56,10 @@ with subprocess.Popen(
   its children.
 - **Why `shell=True`:** models write `cd x && pytest -q | tail -5`. That needs a shell. The cost is
   that the command is a shell string: lesson 09 decides which strings may run.
+- **Why the `if sys.platform` block:** `subprocess.CREATE_NEW_PROCESS_GROUP` exists only on
+  Windows. The first version used it in a one-line `if ... else`. It passed pyright on Windows
+  and failed in CI on Linux: `"CREATE_NEW_PROCESS_GROUP" is not a known attribute`. pyright skips a
+  `sys.platform` branch for the other OS.
 - **Why `encoding="utf-8", errors="replace"`:** some programs print bytes that are not UTF-8. The
   tool must not crash on them.
 

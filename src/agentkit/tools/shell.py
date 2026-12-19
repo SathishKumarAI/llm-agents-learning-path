@@ -25,7 +25,11 @@ def _kill_tree(process: subprocess.Popen) -> None:
 
 def run_command(command: str, cwd: Path, timeout_s: int = config.SHELL_TIMEOUT_S) -> str:
     """Run the command. Return "exit N" and the output, cut to MAX_TOOL_OUTPUT_CHARS."""
-    windows = sys.platform == "win32"
+    # Own process group, so a timeout can stop the command and not only the shell around it.
+    if sys.platform == "win32":
+        new_group, flags = False, subprocess.CREATE_NEW_PROCESS_GROUP
+    else:
+        new_group, flags = True, 0
     with subprocess.Popen(
         command,
         shell=True,  # the model writes shell syntax (pipes, &&); Windows runs cmd.exe
@@ -35,9 +39,8 @@ def run_command(command: str, cwd: Path, timeout_s: int = config.SHELL_TIMEOUT_S
         text=True,
         encoding="utf-8",
         errors="replace",
-        # Own process group, so a timeout can stop the command and not only the shell around it.
-        start_new_session=not windows,
-        creationflags=subprocess.CREATE_NEW_PROCESS_GROUP if windows else 0,
+        start_new_session=new_group,
+        creationflags=flags,
     ) as process:
         try:
             stdout, stderr = process.communicate(timeout=timeout_s)
