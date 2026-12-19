@@ -15,6 +15,7 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | The project-folder guard for file tools | `tools/files.py` (`resolve_inside`) |
 | Shell timeout, output limit | `tools/shell.py`, limits in `config.py` |
 | Which tool calls are allowed, asked or denied | `permissions.py` |
+| Where chats are saved, the thread list, summaries | `memory.py`, settings in `config.py` |
 
 ## Rules
 
@@ -33,3 +34,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 07 | `agent.py`, `tools/calculator.py` |
 | 08 | `tools/files.py`, `tools/shell.py` |
 | 09 | `permissions.py` |
+| 10 | `memory.py` |

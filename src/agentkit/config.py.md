@@ -81,6 +81,21 @@ SHELL_TIMEOUT_S = 30
 `SKIP_DIRS` lists the folders that `list_files` and `search` skip (`.git`, `.venv`,
 `node_modules`, caches, `dist`, `build`). They hold tool output and dependencies, not the user's code.
 
+### Block 5: memory
+
+```python
+# Memory (lesson 10). The SQLite file is gitignored (*.sqlite): it holds private chats.
+MEMORY_PATH = Path(".agent") / "memory.sqlite"
+# Summarize old turns past this many tokens; keep the last N messages as they are.
+SUMMARY_TRIGGER_TOKENS = 3000
+SUMMARY_KEEP_MESSAGES = 6
+```
+
+- **Why 3000 tokens:** small local models have a context of about 8000 tokens. Compaction at 3000
+  leaves room for the system prompt, tool schemas and a long tool result.
+- **Why keep 6 messages:** the last few turns hold the current task. A summary of them would lose
+  the exact text the agent is working on.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |
