@@ -73,3 +73,13 @@
   descriptions do not reach the model. Rules in the prompt fixed both fields.
 - LangChain fake models raise `NotImplementedError` for `with_structured_output`; the test has
   its own small fake.
+
+## 2026-12-19: lesson 05, runnables
+
+- Added `lessons/05_runnables/`: pipe, batch, `RunnableParallel`, `with_fallbacks`.
+- Measured on one local GPU: batch of 16 is 0.55 s against 0.63 s one by one (13%). The first
+  batch in a process costs about 2 s more, one time; cause not measured; the lesson warms up.
+- Measured: when the primary and the backup both fail, LangChain raises the primary's error.
+  The first draft of exercise 3 said the opposite and was fixed.
+- Plan row changed: no `agentkit` fallback module. `with_fallbacks` is one line, and agents use
+  `ModelFallbackMiddleware` (lesson 07).

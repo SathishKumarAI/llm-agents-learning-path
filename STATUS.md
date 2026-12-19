@@ -5,13 +5,13 @@ Date: 2026-12-19.
 ## Where I stopped
 
 Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. Lesson 02 (messages and prompts, PR #4) is merged.
-The tech stack is in `docs/STACK.md`. Lessons 03 and 04 are merged.
+The tech stack is in `docs/STACK.md`. Lessons 03 to 05 are merged.
 The plan now has
 a browser agent part (steps 21 to 26), 41 steps in total.
 
 ## Next action
 
-Build lesson 05 (`feat/lesson-05-runnables`) with `docs/prompts/build-lesson.md`.
+Build lesson 06 (`feat/lesson-06-tools-manual-loop`) with `docs/prompts/build-lesson.md`.
 
 ## Environment
 

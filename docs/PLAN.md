@@ -57,7 +57,7 @@ Each row is one branch and one pull request.
 | 02 | `feat/lesson-02-messages-prompts` | message roles, `ChatPromptTemplate`, few-shot | none |
 | 03 | `feat/lesson-03-streaming` | `.stream()`, `.astream_events()`, why UIs stream | stream helpers |
 | 04 | `feat/lesson-04-structured-output` | `with_structured_output`, Pydantic, retries | none |
-| 05 | `feat/lesson-05-runnables` | the Runnable interface, `|`, batch, fallbacks | model with fallback |
+| 05 | `feat/lesson-05-runnables` | the Runnable interface, `|`, batch, fallbacks | none: `with_fallbacks` is one line; agents use `ModelFallbackMiddleware` (07) |
 
 ### Part 2: Tools and agents (the core of Claude Code)
 
