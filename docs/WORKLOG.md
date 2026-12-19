@@ -30,3 +30,12 @@
   subagent, and browser safety. Later steps moved up by 6. The plan has 41 steps in 10 parts.
 - Evals (step 28) now include browser tasks on a local practice website with fixed answers.
 - Fixed two stale numbers: web app is step 34, the vector store is lesson 12.
+
+## 2026-12-19: lesson 02, messages and prompts
+
+- Added `lessons/02_messages_prompts/`: the model forgets with no history, remembers with
+  history, and learns a format from 3 few-shot examples. No new `agentkit` module (plan row).
+- Live run on `ollama:llama3.1:8b`, `temperature=0`, 26.8 s. Measured few-shot effect on one
+  task: with examples, no quote marks, imperative verb, type `perf`; with none, quote marks,
+  past tense, type `feat`.
+- Not done: removal of the old folder. Windows refused while this session runs in it.
