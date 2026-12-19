@@ -89,39 +89,65 @@ Each row is one branch and one pull request.
 | 19 | `feat/lesson-19-hooks` | callbacks before and after a tool call: block, log, change | `hooks.py` |
 | 20 | `feat/lesson-20-plugins` | one folder with `plugin.json` that bundles skills, tools, MCP and hooks | `plugins.py` |
 
-### Part 5: Quality
+### Part 5: Browser agent
+
+The agent learns to use the web in layers. Each layer is cheaper and safer than the next, so the
+agent uses the lowest layer that can do the task.
+
+```mermaid
+flowchart LR
+  A[web_fetch / web_search<br/>no browser] --> B[Playwright tools<br/>headless, a11y snapshot]
+  B --> C[Playwright MCP server<br/>same tools over MCP]
+  C --> D[your real Chrome over CDP<br/>logged-in, gated per domain]
+  B --> E[browser subagent<br/>own context, short report]
+```
 
 | # | Branch | You learn | Goes into `agentkit` |
 |---|---|---|---|
-| 21 | `feat/lesson-21-tracing` | see each step of a run: LangSmith or MLflow, off by default | `tracing.py` |
-| 22 | `feat/lesson-22-evals` | eval datasets, exact checks, LLM as judge, eval per tool and per skill, CI gate | `evals/` |
+| 21 | `feat/lesson-21-web-fetch-search` | fetch a page and convert HTML to Markdown, a search tool, size limits, timeouts | `tools/web.py` |
+| 22 | `feat/lesson-22-browser-tools` | Playwright: open, accessibility snapshot with element refs, click and type by ref, wait, screenshot for vision models | `tools/browser.py` |
+| 23 | `feat/lesson-23-browser-mcp` | the Playwright MCP server in `.mcp.json`; compare it with the own tools on the same task | MCP entry |
+| 24 | `feat/lesson-24-real-chrome` | attach to your own Chrome over CDP (`connect_over_cdp`) for logged-in pages, one approval for each domain | CDP mode |
+| 25 | `feat/lesson-25-browser-subagent` | a browser subagent with its own context: it browses and returns a short report with sources | subagent |
+| 26 | `feat/lesson-26-browser-safety` | domain allowlist, page text treated as data, approval before submit, login or payment, Playwright trace files | `permissions.py` rules |
 
-### Part 6: App A, terminal agent
+Why the accessibility snapshot and not screenshots first: the snapshot is text. It costs about
+10 times fewer tokens than an image, every model can read it, and each element has a stable ref
+for a click. Screenshots are for pages where the snapshot is not enough (canvas, charts).
 
-| # | Branch | Feature |
-|---|---|---|
-| 23 | `feat/cli-repl` | input loop, streamed Markdown, a panel for each tool call |
-| 24 | `feat/cli-permissions` | permission prompt, allow rules in `.agent/settings.json` |
-| 25 | `feat/cli-slash-commands` | `/help`, `/clear`, `/model`, `/cost`, `/resume`, `/compact` |
-| 26 | `feat/cli-project-context` | read `AGENTS.md` from the project, todo tool, plan mode |
-| 27 | `feat/cli-extensions` | `/skills`, `/plugin install <path>`, `/mcp` |
+### Part 6: Quality
 
-### Part 7: App B, chat website
+| # | Branch | You learn | Goes into `agentkit` |
+|---|---|---|---|
+| 27 | `feat/lesson-27-tracing` | see each step of a run: LangSmith or MLflow, off by default | `tracing.py` |
+| 28 | `feat/lesson-28-evals` | eval datasets, exact checks, LLM as judge, eval per tool and per skill, browser tasks on a local practice website with fixed answers, CI gate | `evals/` |
 
-| # | Branch | Feature |
-|---|---|---|
-| 28 | `feat/web-api` | FastAPI, `POST /chat` with server-sent events, chat history in Postgres |
-| 29 | `feat/web-ui-chat` | React UI: history sidebar, Markdown, code colour, stop, retry, model picker |
-| 30 | `feat/web-tools-files` | a card for each tool call, file upload into the chat's RAG |
-| 31 | `feat/web-auth-limits` | login (JWT), rate limit per user, CORS, size limits |
-
-### Part 8: Production
+### Part 7: App A, terminal agent
 
 | # | Branch | Feature |
 |---|---|---|
-| 32 | `build/docker-compose` | Dockerfiles, compose with health checks: api, ui, postgres, ollama |
-| 33 | `feat/observability` | JSON logs, request IDs, token metrics, cost from a dated price table |
-| 34 | `build/release` | images to GHCR on a tag, version, CHANGELOG |
+| 29 | `feat/cli-repl` | input loop, streamed Markdown, a panel for each tool call |
+| 30 | `feat/cli-permissions` | permission prompt, allow rules in `.agent/settings.json` |
+| 31 | `feat/cli-slash-commands` | `/help`, `/clear`, `/model`, `/cost`, `/resume`, `/compact` |
+| 32 | `feat/cli-project-context` | read `AGENTS.md` from the project, todo tool, plan mode |
+| 33 | `feat/cli-extensions` | `/skills`, `/plugin install <path>`, `/mcp`, `/browser` (headless or your Chrome) |
+
+### Part 8: App B, chat website
+
+| # | Branch | Feature |
+|---|---|---|
+| 34 | `feat/web-api` | FastAPI, `POST /chat` with server-sent events, chat history in Postgres |
+| 35 | `feat/web-ui-chat` | React UI: history sidebar, Markdown, code colour, stop, retry, model picker |
+| 36 | `feat/web-tools-files` | a card for each tool call, file upload into the chat's RAG, live browser view (screenshots stream into the chat) |
+| 37 | `feat/web-auth-limits` | login (JWT), rate limit per user, CORS, size limits |
+
+### Part 9: Production
+
+| # | Branch | Feature |
+|---|---|---|
+| 38 | `build/docker-compose` | Dockerfiles, compose with health checks: api, ui, postgres, ollama, headless browser |
+| 39 | `feat/observability` | JSON logs, request IDs, token metrics, cost from a dated price table |
+| 40 | `build/release` | images to GHCR on a tag, version, CHANGELOG |
 
 ## Safety controls (from lesson 08)
 
@@ -132,6 +158,8 @@ Each row is one branch and one pull request.
 | A leaked key | Keys come only from the environment. The code never logs a key |
 | Cost with no limit | A step limit for each turn, a token budget, cost shown for each turn |
 | Prompt injection from a file or a web page | Tool output is data. A write or a shell command always needs approval |
+| A web page tells the agent what to do | Page text is data, never an instruction. Submit, login, payment and download need approval. Only allowed domains |
+| The agent uses your logged-in Chrome | Off by default. One approval for each domain. The agent never types a password |
 | Abuse of the website | Login, rate limit, upload size and type limits |
 
 ## Verification for each pull request
@@ -145,7 +173,8 @@ Each row is one branch and one pull request.
 ## Risks
 
 - Small local models are weak at tool calls. Lesson 06 measures 3 local models and names the best.
-- 35 pull requests is a large plan. The order is fixed so that each merge leaves a working repo.
+- Browser tasks need a strong model. Lesson 22 measures a local model against a paid one on the practice website.
+- 41 pull requests is a large plan. The order is fixed so that each merge leaves a working repo.
 
 ## Prompts
 

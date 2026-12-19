@@ -4,8 +4,8 @@ Date: 2026-12-19.
 
 ## Where I stopped
 
-Step 00 (scaffold) is merged (PR #1). Lesson 01 (first model call) is on branch
-`feat/lesson-01-first-call`.
+Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. The plan now has
+a browser agent part (steps 21 to 26), 41 steps in total.
 
 ## Next action
 
@@ -22,5 +22,6 @@ Build lesson 02 (`feat/lesson-02-messages-prompts`) with `docs/prompts/build-les
 
 ## Open
 
-- The old empty folder `shelf/product/agent_creation_llms/` still exists. Remove it only if the
-  user says yes.
+- The user said yes to remove the old empty folder `shelf/product/agent_creation_llms/`. Windows
+  refused while the Claude Code session ran in it ("Device or resource busy"). Remove it after
+  the session closes.

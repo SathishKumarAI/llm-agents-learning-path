@@ -22,3 +22,11 @@
 - Moved cost per token to step 33. A price table must be dated and checked, not guessed.
 - CI on PR #1 found `.env.example.md` ignored by `.env.*`. Fixed, and the explainer test now
   checks git's list, not the disk.
+
+## 2026-12-19: plan, browser agent part
+
+- Added Part 5, browser agent, steps 21 to 26: fetch and search, Playwright tools with an
+  accessibility snapshot, the Playwright MCP server, your real Chrome over CDP, a browser
+  subagent, and browser safety. Later steps moved up by 6. The plan has 41 steps in 10 parts.
+- Evals (step 28) now include browser tasks on a local practice website with fixed answers.
+- Fixed two stale numbers: web app is step 34, the vector store is lesson 12.
