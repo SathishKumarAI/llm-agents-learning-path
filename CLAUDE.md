@@ -6,6 +6,7 @@
 |---|---|
 | What is the next step? | `STATUS.md` |
 | What is the full curriculum? | `docs/PLAN.md` |
+| Which library for which job, and why? | `docs/STACK.md` |
 | How do I build a lesson? | `docs/prompts/build-lesson.md` |
 | What sections does an explainer have? | `docs/EXPLAINER-TEMPLATE.md` |
 | What was done and when? | `docs/WORKLOG.md` |

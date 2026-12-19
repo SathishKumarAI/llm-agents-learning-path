@@ -1,0 +1,104 @@
+# Tech stack
+
+Date: 2026-12-19. Versions are the latest on PyPI or npm on that date. The exact versions in use
+are in `uv.lock` and, later, in `apps/web/ui/package-lock.json`.
+
+## Rules for a choice
+
+| Rule | Why |
+|---|---|
+| Use the LangChain or LangGraph built-in first | Less code to learn, test and keep |
+| Use an open standard where one exists (MCP, AG-UI, OpenTelemetry) | You can change one side without the other |
+| Local and free by default, paid by one setting | You can do each lesson with no API key |
+| A package must have a release in the last 6 months | A stale package can block an upgrade |
+| Add a package in the lesson that needs it, not before | Each dependency is code that you did not read |
+
+## Agent core
+
+| Need | Choice | Version | Why this one |
+|---|---|---|---|
+| Model interface | `langchain` (`init_chat_model`) | 1.7.0 | One interface for 30 providers |
+| Providers | `langchain-anthropic`, `langchain-openai`, `langchain-ollama` | 1.9.1, 1.8.11, 1.2.0 | Anthropic, OpenAI, local Ollama |
+| Agent loop | `langchain.agents.create_agent` | 1.7.0 | The standard loop, built on LangGraph |
+| Agent controls | LangChain prebuilt middleware | 1.7.0 | `HumanInTheLoopMiddleware`, `ToolCallLimitMiddleware`, `ModelRetryMiddleware`, `ModelFallbackMiddleware`, `SummarizationMiddleware`, `PIIRedactionMiddleware`. Policy goes in code, not only in the prompt |
+| Graphs, state, interrupts | `langgraph` | 1.3.5 | Nodes, edges, `interrupt()` for approvals |
+| Memory | `langgraph-checkpoint-sqlite`, `langgraph-checkpoint-postgres` | 3.2.0, 3.3.0 | SQLite for the CLI, Postgres for the website |
+| Planning, files, subagents | `deepagents` (`create_deep_agent`) | 0.7.53 | Lessons 13 and 14 build these by hand first, then compare with `deepagents` |
+
+## Data and knowledge
+
+| Need | Choice | Version | Why this one |
+|---|---|---|---|
+| Sample data | SQLite (stdlib) and DuckDB | 2.0.1 | SQLite for a small app database; DuckDB for SQL on CSV and Parquet files |
+| Text splitting | `langchain-text-splitters` | 1.2.0 | Chunks by tokens and by Markdown headings |
+| Vector store (lessons, CLI) | `langchain-chroma` | 1.2.0 | Local, no server |
+| Vector store (website) | Postgres with `pgvector` | | One database for chats and vectors |
+| Embeddings | Ollama `nomic-embed-text`, or the provider's model | | Local and free by default |
+| Web page to text | `trafilatura` | 2.4.0 | Takes the main text and drops menus and ads |
+
+## MCP, skills, plugins
+
+| Need | Choice | Version | Why this one |
+|---|---|---|---|
+| MCP specification | 2026-07-28 revision | | Stateless: no session handshake, version in each request |
+| MCP client in LangChain | `langchain-mcp-adapters` | 0.3.2 | MCP tools become LangChain tools. Lesson 15 checks that it works with the 2026-07-28 servers |
+| Own MCP server | `mcp` (official Python SDK, `FastMCP`) | 2.4.0 | The reference SDK. `fastmcp` 4.x is the larger third-party option |
+| Skills | Folders with `SKILL.md` (same layout as Claude Code skills) | | Only the name and description go in the prompt. The body loads on use |
+| Plugins | A folder with `plugin.json`: skills, tools, MCP config, hooks | | Same idea as Claude Code plugins |
+
+## Browser
+
+| Need | Choice | Version | Why this one |
+|---|---|---|---|
+| Browser tools | `playwright` (Python) | 1.66.1 | Accessibility snapshot with element refs: text, not pixels |
+| Browser over MCP | `@playwright/mcp` | 0.0.88 | The same snapshot model over MCP. `--caps=vision` for screenshots |
+| Real Chrome | Playwright `connect_over_cdp` | | Your logged-in browser, off by default |
+
+The usual browser failure is a ref that is old after the page changes. The fix is a new
+snapshot, then a retry. Lesson 22 tests this.
+
+## Quality
+
+| Need | Choice | Version | Why this one |
+|---|---|---|---|
+| Tracing | `mlflow` tracing (local), LangSmith (optional) | 3.18.2 | MLflow runs on your machine with no account |
+| Evals | pytest checks for the trajectory, `openevals` for LLM as judge | 0.2.6 | Grade the path (which tools, which order, how many steps) and the end state, not only the answer |
+
+How the evals work (lesson 28): code checks first, then an LLM judge, then a human looks at a
+sample. Start with 20 to 50 tasks, taken from real failures. Do not require one exact tool order
+when other orders are also correct. `agentevals` was not used: no release since 2025-07-24.
+
+## Apps
+
+| Need | Choice | Version | Why this one |
+|---|---|---|---|
+| Terminal UI | `textual` with `rich` | 8.2.8, 15.0.0 | A full terminal app: panels, key bindings, live updates |
+| Web API | `fastapi`, `uvicorn` | 0.168.3, 0.58.0 | Async, typed, server-sent events |
+| Agent to UI events | AG-UI protocol (`ag-ui-langgraph`, `@ag-ui/client`) | 0.1.0, 1.0.5 | Text, tool calls, state and interrupts (approvals) as standard events |
+| Database | Postgres 17, `sqlalchemy` 2.1, `alembic`, `psycopg` 3 | 2.1.10, 1.20.1, 3.3.10 | One database for users, chats, checkpoints and vectors |
+| Auth | `pyjwt`, `pwdlib` (Argon2) | 2.15.1, 0.4.2 | Small, maintained libraries |
+| Front end | React 19, Vite 8, TypeScript, Tailwind CSS 4, shadcn/ui, TanStack Query | 19.3.1, 8.4.4, 7.1.2, 4.3.5, 5.108.9 | Modern, fast, typed. Catppuccin Mocha theme |
+
+Why AG-UI and not the Vercel AI SDK stream: the backend is Python (LangGraph), and the website
+must show approval prompts. AG-UI has an interrupt event and a LangGraph adapter. The AI SDK
+stream is best when the backend is also TypeScript.
+
+## Deploy
+
+| Need | Choice |
+|---|---|
+| Containers | Docker, `docker compose`: api, ui, postgres, ollama, headless browser |
+| CI | GitHub Actions: ruff, pyright, pytest, evals, UI build |
+| Images | GitHub Container Registry (GHCR), built on a version tag |
+
+## Sources (read 2026-12-19)
+
+- LangChain prebuilt middleware: https://docs.langchain.com/oss/python/langchain/middleware/built-in
+- MCP 2026-07-28 specification: https://blog.modelcontextprotocol.io/posts/2026-07-28/
+- Playwright MCP: https://playwright.dev/mcp/introduction
+- Agent evaluation practice: https://www.morphllm.com/ai-agent-evaluation
+- Agent UI streaming protocols: https://www.reactify-solutions.com/articles/ag-ui-protocol-generative-ui-2026
+- Package versions: pypi.org and npmjs.com on 2026-12-19
+
+Each lesson checks the library API in its installed version before it uses it. If this file and
+the installed library disagree, the library wins, and this file gets a fix.
