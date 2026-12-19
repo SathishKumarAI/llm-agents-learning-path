@@ -177,3 +177,13 @@
 - Found: a check catches a bad format, not a bad route (`llama3.1:8b` sent a poem to "policy").
   Measured: 3 examples in the classifier prompt fix it. `qwen38-27b` routed right with none.
 - Measured: LangGraph 1.3.5's default recursion limit is 10007 steps (my draft said 25).
+
+## 2026-12-19: lesson 14, multi-agent
+
+- Added `agentkit.subagents.make_subagent_tool`: the subagent sees only its task; the supervisor
+  sees only the final answer; `on_done` gets the hidden steps for logs.
+- Measured on `qwen38-27b`, same bug-fix task, both fixed it: one agent 26.7 s and 4,895 input
+  tokens; supervisor + 3 subagents 44.1 s and 10,623 tokens (2.2 times). The largest single call
+  was about the same (1,192 against 1,209). On small tasks a team costs more for no gain.
+- `deepagents` 0.7.53 API read (subagents, file backends, permissions, skills, memory) and mapped
+  in the README. It was not run.

@@ -19,6 +19,7 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | The sample shop data | `sample_data.py` |
 | Read-only SQL, the SQL tools | `tools/sql.py` |
 | Split documents, embed them, the search tool | `rag.py`; the embedding model in `models.py` |
+| Wrap an agent as a tool (a subagent) | `subagents.py` |
 
 ## Rules
 
@@ -40,3 +41,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 10 | `memory.py` |
 | 11 | `sample_data.py`, `tools/sql.py` |
 | 12 | `rag.py`, `get_embeddings` in `models.py` |
+| 14 | `subagents.py` |
