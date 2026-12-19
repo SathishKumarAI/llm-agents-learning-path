@@ -43,14 +43,14 @@ dependencies = [
     "langchain-anthropic>=1.9",
     "langchain-openai>=1.8",
     "langchain-ollama>=1.2",
-    "pydantic-settings>=2.6",
+    "python-dotenv>=1.0",
 ]
 ```
 
-- **What:** LangChain, one package for each of the three providers, and `pydantic-settings`.
+- **What:** LangChain, one package for each of the three providers, and `python-dotenv`.
 - **Why:** LangChain splits each provider into its own package. We install all three so that you
   can change the provider with one environment variable and no install step.
-  `pydantic-settings` reads `.env` into a typed object (lesson 01).
+  `python-dotenv` copies `.env` into the environment, where the SDKs read the keys (lesson 01).
 - **Why `>=` and not `==`:** the exact versions are in `uv.lock`. The lock file makes every install
   the same. The `>=` here only says the oldest version that the code supports.
 - **How to think:** each dependency is code you did not read. Add one only if it removes more
