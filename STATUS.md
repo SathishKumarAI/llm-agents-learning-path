@@ -5,13 +5,14 @@ Date: 2026-12-19.
 ## Where I stopped
 
 Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. Lesson 02 (messages and prompts, PR #4) is merged.
-The tech stack is in `docs/STACK.md`. Lessons 03 to 07 are merged.
+The tech stack is in `docs/STACK.md`. Lessons 03 to 08 are merged. From lesson 08 on, use `ollama:qwen38-27b` for live runs:
+`llama3.1:8b` fails multi-step tasks and reports false success.
 The plan now has
 a browser agent part (steps 21 to 26), 41 steps in total.
 
 ## Next action
 
-Build lesson 08 (`feat/lesson-08-coding-tools`) with `docs/prompts/build-lesson.md`.
+Build lesson 09 (`feat/lesson-09-permissions`) with `docs/prompts/build-lesson.md`.
 
 ## Environment
 

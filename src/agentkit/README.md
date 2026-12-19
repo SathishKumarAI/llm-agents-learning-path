@@ -12,6 +12,8 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | Stream text and time to first token | `streaming.py` |
 | Fake models for tests | `testing.py` |
 | A tool | `tools/<tool family>.py` |
+| The project-folder guard for file tools | `tools/files.py` (`resolve_inside`) |
+| Shell timeout, output limit | `tools/shell.py`, limits in `config.py` |
 
 ## Rules
 
@@ -28,3 +30,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 03 | `streaming.py` |
 | 06 | `testing.py` |
 | 07 | `agent.py`, `tools/calculator.py` |
+| 08 | `tools/files.py`, `tools/shell.py` |
