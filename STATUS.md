@@ -5,13 +5,13 @@ Date: 2026-12-19.
 ## Where I stopped
 
 Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. Lesson 02 (messages and prompts, PR #4) is merged.
-The tech stack is in `docs/STACK.md`. Lessons 03 to 05 are merged.
+The tech stack is in `docs/STACK.md`. Lessons 03 to 06 are merged.
 The plan now has
 a browser agent part (steps 21 to 26), 41 steps in total.
 
 ## Next action
 
-Build lesson 06 (`feat/lesson-06-tools-manual-loop`) with `docs/prompts/build-lesson.md`.
+Build lesson 07 (`feat/lesson-07-create-agent`) with `docs/prompts/build-lesson.md`.
 
 ## Environment
 
@@ -19,7 +19,7 @@ Build lesson 06 (`feat/lesson-06-tools-manual-loop`) with `docs/prompts/build-le
 |---|---|
 | Python | 3.12.10 |
 | uv | 0.11.32 |
-| Ollama | 0.40.22, has `llama3.1:8b`, `qwen2.5-coder:14b`, `gpt-oss:20b` |
+| Ollama | 0.40.22, has `llama3.1:8b` (default, 5/6 on tool tasks), `qwen38-27b` (6/6, slower), `gpt-oss:20b`, `qwen2.5-coder:14b` (writes tool calls as text) |
 | API keys | none set |
 
 ## Open

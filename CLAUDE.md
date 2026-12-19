@@ -16,7 +16,8 @@
 
 - Each code or config file `x` has an explainer `x.md` beside it. `tests/test_explainers.py`
   enforces this. If you change a file, change its explainer in the same commit.
-- Tests use fake chat models (`GenericFakeChatModel`, `FakeMessagesListChatModel`). CI has no key.
+- Tests use fake chat models. For anything with tools, use `agentkit.testing.fake_model`: the
+  LangChain fakes raise `NotImplementedError` on `bind_tools`. CI has no key.
 - `LLM_MODEL=<provider>:<model>` selects the model. Do not hard-code a model name in a lesson.
 - Use the LangChain or LangGraph built-in before you write your own code.
 - Lessons never import each other. Reusable code moves into `src/agentkit/`.
@@ -35,3 +36,5 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - On Windows, git can write CRLF. `.gitattributes` forces LF. If a diff shows every line,
   run `git add --renormalize .`.
 - No API key is set on the dev machine (2026-12-19). Live runs use Ollama on port 11434.
+- `FakeMessagesListChatModel` starts again at reply 1 when its script ends. It does not fail.
+- The first call (and the first batch) in a process is about 2 s slower. Warm up before timing.
