@@ -21,6 +21,7 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | Split documents, embed them, the search tool | `rag.py`; the embedding model in `models.py` |
 | Wrap an agent as a tool (a subagent) | `subagents.py` |
 | Use the tools of MCP servers; read `.mcp.json` | `mcp.py` |
+| Find skills, the skill menu, load a skill | `skills.py` |
 
 ## Rules
 
@@ -44,3 +45,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 12 | `rag.py`, `get_embeddings` in `models.py` |
 | 14 | `subagents.py` |
 | 15 | `mcp.py` |
+| 18 | `skills.py` |
