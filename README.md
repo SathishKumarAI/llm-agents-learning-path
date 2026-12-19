@@ -41,7 +41,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 08 | [Coding tools: read, write, edit, search, shell](lessons/08_coding_tools/README.md) | done |
 | 09 | [Permissions: approve, always allow, deny](lessons/09_permissions/README.md) | done |
 | 10 | [Memory: threads, resume, summarize](lessons/10_memory/README.md) | done |
-| 11 | Data: SQLite, CSV, a read-only SQL tool | next |
+| 11 | [Data: SQLite and a read-only SQL tool](lessons/11_data/README.md) | done |
+| 12 | RAG: search a handbook, cite sources | next |
 
 The full list is in `docs/PLAN.md`.
 

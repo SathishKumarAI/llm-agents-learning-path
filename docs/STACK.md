@@ -29,7 +29,7 @@ are in `uv.lock` and, later, in `apps/web/ui/package-lock.json`.
 
 | Need | Choice | Version | Why this one |
 |---|---|---|---|
-| Sample data | SQLite (stdlib) and DuckDB | 2.0.1 | SQLite for a small app database; DuckDB for SQL on CSV and Parquet files |
+| Sample data | SQLite (stdlib) | | A small app database. DuckDB (SQL on CSV and Parquet) is not used yet: no lesson needs it (2026-12-19) |
 | Text splitting | `langchain-text-splitters` | 1.2.0 | Chunks by tokens and by Markdown headings |
 | Vector store (lessons, CLI) | `langchain-chroma` | 1.2.0 | Local, no server |
 | Vector store (website) | Postgres with `pgvector` | | One database for chats and vectors |

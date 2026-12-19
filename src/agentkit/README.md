@@ -16,6 +16,8 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | Shell timeout, output limit | `tools/shell.py`, limits in `config.py` |
 | Which tool calls are allowed, asked or denied | `permissions.py` |
 | Where chats are saved, the thread list, summaries | `memory.py`, settings in `config.py` |
+| The sample shop data | `sample_data.py` |
+| Read-only SQL, the SQL tools | `tools/sql.py` |
 
 ## Rules
 
@@ -35,3 +37,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 08 | `tools/files.py`, `tools/shell.py` |
 | 09 | `permissions.py` |
 | 10 | `memory.py` |
+| 11 | `sample_data.py`, `tools/sql.py` |

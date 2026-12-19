@@ -96,6 +96,16 @@ SUMMARY_KEEP_MESSAGES = 6
 - **Why keep 6 messages:** the last few turns hold the current task. A summary of them would lose
   the exact text the agent is working on.
 
+### Block 6: data
+
+```python
+# Data (lesson 11). The most rows that the SQL tool returns in one result.
+MAX_SQL_ROWS = 50
+```
+
+- **Why 50:** enough rows to answer most questions by eye, few enough to fit in a small context.
+  The tool says how many rows it left out, so the model can ask for a `COUNT` instead.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

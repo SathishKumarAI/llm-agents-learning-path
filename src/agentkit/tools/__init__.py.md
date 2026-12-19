@@ -13,4 +13,4 @@ Import each tool from its own module: `from agentkit.tools.calculator import cal
 collect all tools here. A central list would import Playwright (lesson 22) for an agent that only
 needs a calculator.
 
-When this folder has more than 4 tool files, it gets a `README.md` with a change to file table.
+The folder has a `README.md` with a change to file table (added in lesson 11, at 5 files).

@@ -45,3 +45,6 @@ MEMORY_PATH = Path(".agent") / "memory.sqlite"
 # Summarize old turns past this many tokens; keep the last N messages as they are.
 SUMMARY_TRIGGER_TOKENS = 3000
 SUMMARY_KEEP_MESSAGES = 6
+
+# Data (lesson 11). The most rows that the SQL tool returns in one result.
+MAX_SQL_ROWS = 50
