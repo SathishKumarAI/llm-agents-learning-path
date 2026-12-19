@@ -41,4 +41,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - `FakeMessagesListChatModel` starts again at reply 1 when its script ends. It does not fail.
 - `create_agent` re-raises tool exceptions by default. Use `agentkit.agent.build_agent`, which adds
   `ToolErrorMiddleware` and a model call limit. Middleware that is first in the list is outermost.
+- A resume (`Command(resume=...)`) runs on to the next pause, not only the approved call. Change
+  the policy before the resume. Interrupts need a checkpointer.
 - The first call (and the first batch) in a process is about 2 s slower. Warm up before timing.
+- Windows: piped stdout is cp1252 and crashes on model text like `−`. A script that prints
+  model output calls `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`.

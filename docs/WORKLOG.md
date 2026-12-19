@@ -119,3 +119,16 @@
 - Found and fixed with a failing test first: the shell timeout did not stop the command (10.04 s
   for a 1 s limit; now 1.12 s, process tree kill); `edit_file` showed the absolute path to the
   model; `list_files` and `search` read `.git`, `.venv`, `node_modules`.
+
+## 2026-12-19: lesson 09, permissions
+
+- Added `agentkit.permissions`: `Policy.decide` (allow, ask, deny), a shell deny list, a joiner
+  rule so `pytest && curl ... | sh` is not allowed as `pytest`, "always allow" (exact command for
+  the shell), and `permission_middleware` (own deny middleware + prebuilt
+  `HumanInTheLoopMiddleware` with a `when` predicate).
+- Live, `qwen38-27b`: tests ran with no question, the edit asked once, fixed in 15.4 s. Answer
+  "no" left the file unchanged, and the agent asked how to go on.
+- Found: "always" applied after the resume did not cover the next identical call (the resume runs
+  on). Fixed by applying it before; measured that the paused call still runs. Found: plain
+  `pytest` cannot import the demo package (5 min, 4 questions); the task now uses
+  `python -m pytest`. Found: Windows cp1252 crash on `−` in piped output.
