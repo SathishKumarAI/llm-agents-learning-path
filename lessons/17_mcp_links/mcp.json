@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "shop": {
+      "command": "uv",
+      "args": ["run", "python", "mcp_servers/shop_server.py"]
+    },
+    "time": {
+      "command": "uvx",
+      "args": ["mcp-server-time", "--local-timezone=${TIMEZONE:-UTC}"]
+    },
+    "files": {
+      "command": "npx",
+      "args": ["-y", "@modelcontextprotocol/server-filesystem@2.5.0", "data/handbook"]
+    }
+  }
+}

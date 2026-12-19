@@ -1,6 +1,7 @@
 # `src/agentkit/mcp.py`
 
 ## What this file does
+`load_mcp_config(path)` reads a `.mcp.json` file (lesson 17) and returns connections.
 `mcp_tools(connections)` is an async context manager. It opens one session to each MCP server,
 loads each server's tools with the server name in front, and keeps the sessions open until the
 `async with` block ends.
@@ -15,6 +16,38 @@ A session is a resource, like an open file. Open it once, use it many times, clo
 `async with` is how Python says "open, use, close", even if an error happens in the middle.
 
 ## Block by block
+
+### Block 0: read the config file (lesson 17)
+
+```python
+# ${NAME} or ${NAME:-default}, as in Claude Code's .mcp.json.
+_VARIABLE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
+```
+
+- **What:** finds `${NAME}` and `${NAME:-default}` in any string of the file.
+- **Why expand every string (`_expand` walks lists and dicts):** a token can be in `args`, `env` or
+  `headers`. One rule for all.
+- **Why a missing name raises, with no value:** a server with an empty token fails later with a
+  confusing error. A clear `KeyError` that names the variable and the server is better. The value of
+  any variable never appears in an error.
+
+```python
+elif "command" in spec:
+    connections[name] = {
+        "transport": "stdio",
+        "command": spec["command"],
+        "args": spec.get("args", []),
+        # The MCP SDK adds only a safe set (PATH, TEMP, ...): our API keys do not leak.
+        "env": spec.get("env", {}),
+        "cwd": str(cwd or path.parent),
+    }
+```
+
+- **Why `cwd` is the config file's folder by default:** relative paths in the file then mean "from
+  where the file is", as in Claude Code's project `.mcp.json`.
+- **The environment:** the MCP SDK starts a `stdio` server with a safe set of variables (on Windows:
+  `PATH`, `PATHEXT`, `TEMP`, `USERPROFILE`, `APPDATA` and a few more) plus this `env`. Our API keys
+  are not in that set (read in the SDK's `stdio_client`).
 
 ### Block 1: open every server
 
