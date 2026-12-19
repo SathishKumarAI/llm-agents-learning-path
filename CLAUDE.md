@@ -1,0 +1,36 @@
+# CLAUDE.md
+
+## Where to look
+
+| Question | File |
+|---|---|
+| What is the next step? | `STATUS.md` |
+| What is the full curriculum? | `docs/PLAN.md` |
+| How do I build a lesson? | `docs/prompts/build-lesson.md` |
+| What sections does an explainer have? | `docs/EXPLAINER-TEMPLATE.md` |
+| What was done and when? | `docs/WORKLOG.md` |
+| Why does a file look like this? | `<that file>.md` beside it |
+
+## Rules
+
+- Each code or config file `x` has an explainer `x.md` beside it. `tests/test_explainers.py`
+  enforces this. If you change a file, change its explainer in the same commit.
+- Tests use fake chat models (`GenericFakeChatModel`, `FakeMessagesListChatModel`). CI has no key.
+- `LLM_MODEL=<provider>:<model>` selects the model. Do not hard-code a model name in a lesson.
+- Use the LangChain or LangGraph built-in before you write your own code.
+- Lessons never import each other. Reusable code moves into `src/agentkit/`.
+- Docs use ASD-STE100. No em dash or en dash.
+- One lesson per branch and pull request. Squash merge.
+
+## Checks
+
+```bash
+uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run pytest
+```
+
+## Traps
+
+- Each lesson has a `main.py`. pytest needs `--import-mode=importlib` (set in `pyproject.toml`).
+- On Windows, git can write CRLF. `.gitattributes` forces LF. If a diff shows every line,
+  run `git add --renormalize .`.
+- No API key is set on the dev machine (2026-12-19). Live runs use Ollama on port 11434.
