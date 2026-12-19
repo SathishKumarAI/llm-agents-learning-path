@@ -132,3 +132,14 @@
   on). Fixed by applying it before; measured that the paused call still runs. Found: plain
   `pytest` cannot import the demo package (5 min, 4 questions); the task now uses
   `python -m pytest`. Found: Windows cp1252 crash on `−` in piped output.
+
+## 2026-12-19: lesson 10, memory
+
+- Added `agentkit.memory`: `open_checkpointer` (SQLite, `check_same_thread=False`, tables made at
+  once), `thread_ids` (newest first), `compaction` (`SummarizationMiddleware`, 3000-token trigger).
+- Live, `llama3.1:8b`: a new checkpointer on the same file recalled the code (restart works). A new
+  thread invented a code ("3421"); with "say you do not know" in the prompt it said "I don't know."
+- Measured input tokens per turn: 38 to 282 over 7 turns with no compaction. Compaction saved 11%
+  with short turns and 31% with turns 5 times longer: it pays for long turns, not small talk.
+- Process slip: PR #14 merged before its ledger edits applied (a docs script failed, and the ship
+  step ran anyway because the commands were joined with `;`). This follow-up PR adds them.

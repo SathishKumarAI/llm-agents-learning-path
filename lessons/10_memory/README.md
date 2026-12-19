@@ -99,6 +99,6 @@ hundred tokens replaces many thousands. That is why the default trigger in `conf
 2. Change the system prompt to "If you do not know, say you do not know." Run Step 1. Check: the
    `bob` thread no longer invents a code (measured: "I don't know.").
 3. Make each turn in `TURNS` 5 times longer (repeat the sentence). Run Steps 2 and 3. Check: the
-   saving from compaction is larger than 11%.
+   saving from compaction is larger than 11% (measured: 31%, 292 against 424 tokens).
 
 Next: lesson 11, data: a SQLite database, CSV files, and a read-only SQL tool.
