@@ -56,3 +56,9 @@
 - Found: the first draft had no warm-up and showed 2.48 s against 0.33 s. A 3-call test showed
   that only the first call in a process is slow (2.59 s, then 0.38 s for any question). The
   guess "prompt cache" was wrong. Added a warm-up call before the timings.
+
+## 2026-12-19: browser options
+
+- The user asked if a stack is better than Playwright. Answer from a web search: not as a base.
+  Browser Use and Stagehand are built on Playwright. Added the comparison to `docs/STACK.md`.
+- Step 23 adds Chrome DevTools MCP. Step 25 compares the own subagent with Browser Use.
