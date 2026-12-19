@@ -26,11 +26,14 @@ def tracked_files() -> list[Path]:
 
 
 def files_without_explainer() -> list[str]:
+    files = tracked_files()
+    # An explainer on disk that git ignores never reaches GitHub, so it must be in git's list.
+    visible = {p for p in files if p.exists()}
     missing = []
-    for path in tracked_files():
+    for path in files:
         if path.suffix == ".md" or path.name in EXEMPT_NAMES or not path.exists():
             continue
-        if not path.with_name(path.name + ".md").exists():
+        if path.with_name(path.name + ".md") not in visible:
             missing.append(path.relative_to(ROOT).as_posix())
     return missing
 

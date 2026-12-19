@@ -40,11 +40,18 @@ out = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-stan
 ### Block 3: the check
 
 ```python
-if not path.with_name(path.name + ".md").exists():
+visible = {p for p in files if p.exists()}
+...
+if path.with_name(path.name + ".md") not in visible:
     missing.append(path.relative_to(ROOT).as_posix())
 ```
 
-- **What:** for `config.py`, it looks for `config.py.md` in the same folder.
+- **What:** for `config.py`, it looks for `config.py.md` in the same folder, in git's list.
+- **Why git's list and not only the disk:** the first version checked the disk. It passed on the
+  laptop, but CI failed: `.gitignore` rule `.env.*` also ignored `.env.example.md`, so git never
+  committed it. A file that git ignores does not reach GitHub. Now the test sees what git sees.
+- **How to think:** a check must look at the same thing the user gets. Here the user gets the repo
+  on GitHub, not your disk.
 - **Why the full name plus `.md`:** `config.py.md` sorts next to `config.py` in a file list. It also
   cannot clash: `ci.yml` and `ci.py` get different explainers.
 - **Why `not path.exists()` is skipped earlier:** git can list a file that you deleted but did not
