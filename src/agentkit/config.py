@@ -54,3 +54,6 @@ EMBED_MODEL = os.getenv("EMBED_MODEL", "ollama:nomic-embed-text")
 # From the repo root, not the current folder: an MCP client may start us from anywhere.
 HANDBOOK_PATH = Path(__file__).resolve().parents[2] / "data" / "handbook"
 RAG_TOP_K = 3
+
+# Hooks (lesson 19). A hook that runs longer than this is stopped, and the tool call is blocked.
+HOOK_TIMEOUT_S = 10

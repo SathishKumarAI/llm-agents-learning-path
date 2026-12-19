@@ -22,6 +22,8 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | Wrap an agent as a tool (a subagent) | `subagents.py` |
 | Use the tools of MCP servers; read `.mcp.json` | `mcp.py` |
 | Find skills, the skill menu, load a skill | `skills.py` |
+| Hooks before and after tool calls | `hooks.py` |
+| `${NAME}` in config files | `expand.py` |
 
 ## Rules
 
@@ -46,3 +48,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 14 | `subagents.py` |
 | 15 | `mcp.py` |
 | 18 | `skills.py` |
+| 19 | `hooks.py`, `expand.py`; `run_process` in `tools/shell.py` |

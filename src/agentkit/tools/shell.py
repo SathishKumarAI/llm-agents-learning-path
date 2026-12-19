@@ -23,8 +23,13 @@ def _kill_tree(process: subprocess.Popen) -> None:
         os.killpg(process.pid, signal.SIGKILL)
 
 
-def run_command(command: str, cwd: Path, timeout_s: int = config.SHELL_TIMEOUT_S) -> str:
-    """Run the command. Return "exit N" and the output, cut to MAX_TOOL_OUTPUT_CHARS."""
+def run_process(
+    command: str, cwd: Path, timeout_s: int, stdin: str | None = None
+) -> tuple[int | None, str, str]:
+    """Run a shell command. Return (exit code, stdout, stderr); the exit code is None on timeout.
+
+    Shared by the run_command tool and by hooks (agentkit.hooks), which need stdin and the code.
+    """
     # Own process group, so a timeout can stop the command and not only the shell around it.
     if sys.platform == "win32":
         new_group, flags = False, subprocess.CREATE_NEW_PROCESS_GROUP
@@ -34,6 +39,7 @@ def run_command(command: str, cwd: Path, timeout_s: int = config.SHELL_TIMEOUT_S
         command,
         shell=True,  # the model writes shell syntax (pipes, &&); Windows runs cmd.exe
         cwd=cwd,
+        stdin=subprocess.PIPE if stdin is not None else subprocess.DEVNULL,
         stdout=subprocess.PIPE,
         stderr=subprocess.PIPE,
         text=True,
@@ -43,12 +49,20 @@ def run_command(command: str, cwd: Path, timeout_s: int = config.SHELL_TIMEOUT_S
         creationflags=flags,
     ) as process:
         try:
-            stdout, stderr = process.communicate(timeout=timeout_s)
+            stdout, stderr = process.communicate(input=stdin, timeout=timeout_s)
         except subprocess.TimeoutExpired:
             _kill_tree(process)
             process.communicate()
-            return f"timeout: the command ran for more than {timeout_s} s and was stopped"
-    text = f"exit {process.returncode}\n{stdout}{stderr}"
+            return None, "", ""
+    return process.returncode, stdout, stderr
+
+
+def run_command(command: str, cwd: Path, timeout_s: int = config.SHELL_TIMEOUT_S) -> str:
+    """Run the command. Return "exit N" and the output, cut to MAX_TOOL_OUTPUT_CHARS."""
+    code, stdout, stderr = run_process(command, cwd, timeout_s)
+    if code is None:
+        return f"timeout: the command ran for more than {timeout_s} s and was stopped"
+    text = f"exit {code}\n{stdout}{stderr}"
     limit = config.MAX_TOOL_OUTPUT_CHARS
     return text if len(text) <= limit else text[:limit] + f"\n... cut at {limit} characters"
 

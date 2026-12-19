@@ -19,17 +19,10 @@ A session is a resource, like an open file. Open it once, use it many times, clo
 
 ### Block 0: read the config file (lesson 17)
 
-```python
-# ${NAME} or ${NAME:-default}, as in Claude Code's .mcp.json.
-_VARIABLE = re.compile(r"\$\{([A-Za-z_][A-Za-z0-9_]*)(?::-([^}]*))?\}")
-```
-
-- **What:** finds `${NAME}` and `${NAME:-default}` in any string of the file.
-- **Why expand every string (`_expand` walks lists and dicts):** a token can be in `args`, `env` or
-  `headers`. One rule for all.
-- **Why a missing name raises, with no value:** a server with an empty token fails later with a
-  confusing error. A clear `KeyError` that names the variable and the server is better. The value of
-  any variable never appears in an error.
+- **Variables:** each entry goes through `agentkit.expand.expand_variables`, so `${NAME}` and
+  `${NAME:-default}` work in any string (`args`, `env`, `headers`). A missing name raises a
+  `KeyError` that names the variable and the server, never a value. (The code was here first;
+  lesson 19 moved it to `expand.py` for the hooks loader.)
 
 ```python
 elif "command" in spec:

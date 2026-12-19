@@ -121,6 +121,16 @@ RAG_TOP_K = 3
 - **Why `RAG_TOP_K = 3`:** in lesson 12, one question found its answer at rank 2. With 1, it would
   be lost. More than about 5 adds text that is not relevant, and costs tokens.
 
+### Block 8: hooks
+
+```python
+# Hooks (lesson 19). A hook that runs longer than this is stopped, and the tool call is blocked.
+HOOK_TIMEOUT_S = 10
+```
+
+- **Why 10 s:** a hook runs on every matching tool call. A slow hook slows the whole agent. 10 s is
+  enough for a formatter or a scanner on one file.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

@@ -228,3 +228,14 @@
   9,332 input tokens; load on demand 3/3, 12,840 tokens, 28.9 s, the right skill each time.
   With 2 small skills, inline is cheaper; on-demand pays with many or long skills.
 - Found: my judge `"0.00" in answer` passed "$310.00" (a wrong answer). Fixed with a regex and a test.
+
+## 2026-12-19: lesson 19, hooks
+
+- Added `agentkit.hooks` (Claude Code's hooks.json format; PreToolUse exit 0 allows, any other exit
+  or a timeout blocks, stderr is the reason; PostToolUse exit 2 adds feedback) and
+  `agentkit.expand` (moved from `mcp.py`, shared). Split `run_process` out of `tools/shell.py`.
+- Lesson hooks: block secrets, ruff format, JSON Lines log. Live, `qwen38-27b`: the key write was
+  blocked and the model switched to `os.environ`; ruff reformatted `calc.py` and the model read it
+  again; 4 log lines.
+- Deliberate difference from Claude Code: a crashed or hung PreToolUse hook blocks (fail closed).
+- Found: hook-built tool messages had no tool name (printed `tool None`); fixed with a test.
