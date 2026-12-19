@@ -143,3 +143,16 @@
   with short turns and 31% with turns 5 times longer: it pays for long turns, not small talk.
 - Process slip: PR #14 merged before its ledger edits applied (a docs script failed, and the ship
   step ran anyway because the commands were joined with `;`). This follow-up PR adds them.
+
+## 2026-12-19: lesson 11, data
+
+- Added `agentkit.sample_data` (a made-up bike shop, rows in code) and `agentkit/tools/sql.py`
+  (`list_tables`, `query`; read-only by `mode=ro` plus an authorizer allow list; 50-row limit).
+- Measured: `mode=ro` alone still allowed `ATTACH`, which created a new file in the current folder.
+  The authorizer denies it. With the authorizer off, 8 tests fail.
+- Found: the first ATTACH test looked for the file in the wrong folder (the path is relative to
+  the current folder). Fixed with `monkeypatch.chdir`. Two stray files from my own probes were
+  removed (`y.sqlite`, `other.sqlite`, both gitignored).
+- Live: `qwen38-27b` 3/3 and refused the delete by itself; `llama3.1:8b` 2/3 (guessed a table) and
+  sent `DELETE`, which the tool refused. Tickets 8 before and after in both runs.
+- DuckDB dropped from the stack for now: no lesson needs it.

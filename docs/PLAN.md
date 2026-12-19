@@ -73,7 +73,7 @@ Each row is one branch and one pull request.
 
 | # | Branch | You learn | Goes into `agentkit` |
 |---|---|---|---|
-| 11 | `feat/lesson-11-data` | a sample SQLite database, CSV and docs; a read-only SQL tool | `data/`, `tools/sql.py` |
+| 11 | `feat/lesson-11-data` | a made-up shop in SQLite; a read-only SQL tool (mode=ro + authorizer); an answer key | `sample_data.py`, `tools/sql.py` |
 | 12 | `feat/lesson-12-rag` | embeddings, chunks, Chroma, a retriever tool, citations | `rag.py` |
 | 13 | `feat/lesson-13-langgraph` | `StateGraph`, nodes, conditional edges, plan then act | graph agent |
 | 14 | `feat/lesson-14-multi-agent` | a supervisor and subagents: explorer, coder, reviewer | subagent tool |
