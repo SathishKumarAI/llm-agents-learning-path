@@ -50,7 +50,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 17 | [MCP links: one `.mcp.json` for many servers](lessons/17_mcp_links/README.md) | done |
 | 18 | [Skills: instructions that load on demand](lessons/18_skills/README.md) | done |
 | 19 | [Hooks: code before and after each tool call](lessons/19_hooks/README.md) | done |
-| 20 | Plugins: bundle skills, tools, MCP and hooks | next |
+| 20 | [Plugins: bundle skills, tools, MCP and hooks](lessons/20_plugins/README.md) | done |
+| 21 | Web fetch and search | next |
 
 The full list is in `docs/PLAN.md`.
 

@@ -24,6 +24,7 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | Find skills, the skill menu, load a skill | `skills.py` |
 | Hooks before and after tool calls | `hooks.py` |
 | `${NAME}` in config files | `expand.py` |
+| Plugins: load, review, install, enable, merge | `plugins.py` |
 
 ## Rules
 
@@ -31,6 +32,8 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 - Imports point down: `agent.py` imports `models.py` and `config.py`. `config.py` imports nothing
   from this package.
 - A module comes here only when a second user needs it (a lesson and an app, or two lessons).
+- Middleware must work in sync **and** async agents: a class with `wrap_tool_call` and
+  `awrap_tool_call` (MCP agents are async).
 
 ## Added by lesson
 
@@ -49,3 +52,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 15 | `mcp.py` |
 | 18 | `skills.py` |
 | 19 | `hooks.py`, `expand.py`; `run_process` in `tools/shell.py` |
+| 20 | `plugins.py` |

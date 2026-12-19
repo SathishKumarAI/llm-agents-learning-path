@@ -104,3 +104,19 @@ def test_load_hooks_reads_the_hooks_key_and_expands_variables(tmp_path):
     path.write_text(json.dumps({"hooks": config("PreToolUse", "${PY} x.py")}), encoding="utf-8")
     hooks = load_hooks(path, env={"PY": "python3"})
     assert hooks["PreToolUse"][0]["hooks"][0]["command"] == "python3 x.py"
+
+
+def test_hooks_also_work_in_an_async_agent(tmp_path):
+    # MCP tools need ainvoke. The first hook middleware was sync only and failed there with
+    # "Asynchronous implementation of awrap_tool_call is not available".
+    import asyncio
+
+    body = "print('blocked in async', file=sys.stderr)\nsys.exit(2)"
+    hooks = config("PreToolUse", script(tmp_path, "b.py", body))
+    agent = build_agent(
+        fake_model(tool_call("write_note", {"text": "x"}), "done"),
+        [write_note],
+        middleware=[hook_middleware(hooks, tmp_path)],
+    )
+    messages = asyncio.run(agent.ainvoke({"messages": [("user", "go")]}))["messages"]
+    assert ran == [] and "Blocked by hook: blocked in async" in messages[2].content

@@ -45,6 +45,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - A resume (`Command(resume=...)`) runs on to the next pause, not only the approved call. Change
   the policy before the resume. Interrupts need a checkpointer.
 - The first call (and the first batch) in a process is about 2 s slower. Warm up before timing.
+- Custom middleware needs `awrap_tool_call` too: a sync-only `@wrap_tool_call` fails in every
+  async (MCP) agent with "Asynchronous implementation of awrap_tool_call is not available".
 - MCP tools are async only: `await agent.ainvoke(...)`. Keep sessions open with
   `agentkit.mcp.mcp_tools` (a new session per call is about 0.8 s). `mcp` is 1.30 (adapter pin `<2`).
 - LangGraph's default recursion limit is 10007 steps (1.3.5). Bound loops in the state.

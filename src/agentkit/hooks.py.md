@@ -30,47 +30,46 @@ def _commands(hooks: dict[str, Any], event: str, tool_name: str) -> list[str]:
 - **Why `fullmatch`:** `"file"` must not match `read_file`. The whole name must fit the pattern.
 - **Why `or ".*"`:** an empty matcher means "every tool", as in Claude Code.
 
-### Block 2: PreToolUse
+### Block 2: one class, a sync and an async path
 
 ```python
-for command in _commands(hooks, "PreToolUse", call["name"]):
-    stdin = json.dumps({"hook_event_name": "PreToolUse", **payload})
-    code, _, stderr = run_process(command, cwd, timeout_s, stdin=stdin)
+def wrap_tool_call(self, request: Any, handler: Any) -> Any:
+    return self._before(request.tool_call) or self._after(request.tool_call, handler(request))
+
+async def awrap_tool_call(self, request: Any, handler: Any) -> Any:
+    # Async agents (all MCP agents) come here. The hook processes run in a worker thread,
+    # so the event loop is not blocked while a hook runs.
+    blocked = await asyncio.to_thread(self._before, request.tool_call)
+    if blocked:
+        return blocked
+    result = await handler(request)
+    return await asyncio.to_thread(self._after, request.tool_call, result)
+```
+
+- **What:** `invoke` uses `wrap_tool_call`; `ainvoke` uses `awrap_tool_call`. Both run the same
+  `_before` (PreToolUse) and `_after` (PostToolUse).
+- **Why a class:** the first version was a sync function with `@wrap_tool_call`. In lesson 20, an MCP
+  agent (async) failed on every tool call with "Asynchronous implementation of awrap_tool_call is not
+  available". A test with `ainvoke` failed first, then passed.
+- **Why `asyncio.to_thread`:** `run_process` waits for a child process. In the event loop, that wait
+  would stop every other task. In a thread, it does not.
+
+### Block 3: PreToolUse
+
+```python
+for command in _commands(self.hooks, "PreToolUse", call["name"]):
+    code, _, stderr = run_process(command, self.cwd, self.timeout_s, stdin=json.dumps(payload))
     if code != 0:
-        reason = stderr.strip() or (
-            f"hook timed out after {timeout_s} s" if code is None
-            else f"hook failed with exit {code}"
-        )  # fmt: skip
-        return ToolMessage(
-            content=f"Blocked by hook: {reason}",
-            tool_call_id=call["id"],
-            name=call["name"],
-            status="error",
-        )
 ```
 
-- **What:** each matching hook gets the call as JSON. Any exit that is not 0 blocks the call.
-- **Why `run_process`:** it is the shell tool's runner (lesson 08), with stdin and the process-tree
-  timeout. A hung hook is stopped after `HOOK_TIMEOUT_S`. A test with a 1 s limit takes 1.14 s.
-- **Why `name=call["name"]`:** the first version left it out, and the lesson printed `tool None` for
-  blocked calls. A test now checks the name.
+- **What:** each matching hook gets the call as JSON. Any exit that is not 0 blocks the call, and the
+  block message has the tool's name (the first version left it out and printed `tool None`).
+- **Why `run_process`:** the shell tool's runner (lesson 08), with stdin and the process-tree timeout.
 
-### Block 3: PostToolUse
-
-```python
-result = handler(request)
-for command in _commands(hooks, "PostToolUse", call["name"]):
-    ...
-    if code == 2 and stderr.strip():
-        result = ToolMessage(
-            content=f"{result.content}\n\nHook feedback: {stderr.strip()}",
-            ...
-        )
-```
+### Block 4: PostToolUse
 
 - **What:** after the tool, each matching hook sees the result. Exit 2 adds its stderr as feedback.
-- **Why only exit 2:** other exits are a hook bug. A bug in a log or format hook must not change what
-  the model sees.
+  Other exits are a hook bug, and a bug in a log or format hook must not change what the model sees.
 
 ## Try it
 
