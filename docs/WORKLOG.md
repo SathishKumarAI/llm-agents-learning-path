@@ -83,3 +83,17 @@
   The first draft of exercise 3 said the opposite and was fixed.
 - Plan row changed: no `agentkit` fallback module. `with_fallbacks` is one line, and agents use
   `ModelFallbackMiddleware` (lesson 07).
+
+## 2026-12-19: lesson 06, tools and the agent loop
+
+- Added `lessons/06_tools_manual_loop/`: `@tool`, a safe `ast` calculator (no `eval`), a lookup
+  tool on made-up cities, and `run_agent()` with tool errors as messages and a step limit.
+- Added `agentkit.testing` (`fake_model`, `tool_call`): the LangChain fakes raise
+  `NotImplementedError` on `bind_tools`.
+- Measured 4 local models on 6 tasks with known answers: `llama3.1:8b` 5/6 in 3.4 s,
+  `qwen2.5-coder:14b` 3/6 with 0 tool calls (writes calls as JSON text), `gpt-oss:20b` 4/6 in
+  10.7 s, `qwen38-27b` 6/6 in 24.3 s. The default stays `llama3.1:8b`.
+- Live: the model sent `city_population(...)` inside a calculator expression; the `ast` guard
+  refused it.
+- Measured: `FakeMessagesListChatModel` cycles when its script ends. Two exercise drafts said it
+  fails; both were fixed.
