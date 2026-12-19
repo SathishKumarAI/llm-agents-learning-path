@@ -187,3 +187,12 @@
   was about the same (1,192 against 1,209). On small tasks a team costs more for no gain.
 - `deepagents` 0.7.53 API read (subagents, file backends, permissions, skills, memory) and mapped
   in the README. It was not run.
+
+## 2026-12-19: lesson 15, MCP client
+
+- Added `agentkit.mcp.mcp_tools` (open sessions, server-name prefix) and a test echo MCP server in
+  `tests/fixtures/`. Lesson uses the official `mcp-server-time` through `uvx`.
+- Measured: MCP tools are async only (`NotImplementedError` on sync invoke). A new session per call
+  costs 0.74 to 0.79 s; an open session 3 to 4 ms. Both models answered "10.5 hours apart".
+- Found: `langchain-mcp-adapters` 0.3.2 needs `mcp<2`, so `mcp` is 1.30.0, not 2.4.0 as
+  `docs/STACK.md` said. Fixed the stack doc: the 2026-07-28 spec waits for adapter support.
