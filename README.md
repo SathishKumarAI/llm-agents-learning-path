@@ -1,3 +1,52 @@
 # llm-agents-learning-path
 
-Learn to build LLM agents with LangChain, from the first model call to a production terminal agent and chat website.
+Learn to build LLM agents with LangChain, from the first model call to two production apps:
+a terminal coding agent (like Claude Code) and a chat website (like claude.ai).
+
+You build each part yourself: tools, data, your own MCP server, MCP links, skills, hooks, plugins
+and evals. Each file in the repo has an explainer beside it that says what, why, and how to think.
+
+## Quick start
+
+```bash
+git clone https://github.com/SathishKumarAI/llm-agents-learning-path
+cd llm-agents-learning-path
+uv sync                      # installs Python packages from uv.lock
+cp .env.example .env         # then set LLM_MODEL (and a key if you use a paid provider)
+uv run pytest                # all tests pass with no API key
+```
+
+Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:8b`, and keep
+`LLM_MODEL=ollama:llama3.1:8b`.
+
+## How to read this repo
+
+1. Read `docs/PLAN.md` for the full path: 35 steps in 9 parts.
+2. Do the lessons in order: `lessons/01_.../README.md`, then `main.py`, then `main.py.md`.
+3. Each code file `x.py` has `x.py.md` beside it. Read the explainer with the code open.
+4. Do the exercises at the end of each explainer.
+
+## Lessons
+
+| # | Lesson | Status |
+|---|---|---|
+| 00 | Repo setup: uv, tests, CI, explainers | done |
+| 01 | First model call, three providers | next |
+
+The full list is in `docs/PLAN.md`.
+
+## Where to change what
+
+| Change | File |
+|---|---|
+| Dependencies, tool settings | `pyproject.toml` |
+| Environment variables | `.env.example` (and your own `.env`) |
+| CI steps | `.github/workflows/ci.yml` |
+| Curriculum | `docs/PLAN.md` |
+| Reusable prompts | `docs/prompts/` |
+| Explainer sections | `docs/EXPLAINER-TEMPLATE.md` |
+| Reusable agent code | `src/agentkit/` |
+
+## License
+
+MIT
