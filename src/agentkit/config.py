@@ -17,3 +17,24 @@ OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 
 # Agent brake: the most model calls in one run. Each call costs time and money.
 MAX_MODEL_CALLS = 12
+
+# Coding tools (lesson 08). Limits keep one tool result from filling the model's context.
+READ_LIMIT_LINES = 2000
+MAX_TOOL_OUTPUT_CHARS = 10_000
+MAX_SEARCH_RESULTS = 200
+SHELL_TIMEOUT_S = 30
+# Folders that list_files and search skip: tool output and dependencies, not the user's code.
+SKIP_DIRS = frozenset(
+    {
+        ".git",
+        ".venv",
+        "venv",
+        "node_modules",
+        "__pycache__",
+        ".mypy_cache",
+        ".pytest_cache",
+        ".ruff_cache",
+        "dist",
+        "build",
+    }
+)

@@ -108,3 +108,14 @@
 - Measured: `llama3.1:8b` sent the calculator docstring example `(2 + 3) * 4` as its input. A
   docstring with no example was worse (the model invented numbers; lesson 06 score 5/6 to 4/6),
   so the change was reverted. `qwen38-27b` answers the same question right.
+
+## 2026-12-19: lesson 08, coding tools
+
+- Added `agentkit/tools/files.py` (path guard + read, write, edit, list, search) and
+  `agentkit/tools/shell.py` (`run_command`). The demo agent gets the file tools only; the shell
+  tool waits for approval in lesson 09.
+- Live, bug-fix task: `qwen38-27b` listed, read, edited one line, test passed (29.8 s).
+  `llama3.1:8b` guessed a file name, got 3 tool errors, and still reported success; test failed.
+- Found and fixed with a failing test first: the shell timeout did not stop the command (10.04 s
+  for a 1 s limit; now 1.12 s, process tree kill); `edit_file` showed the absolute path to the
+  model; `list_files` and `search` read `.git`, `.venv`, `node_modules`.

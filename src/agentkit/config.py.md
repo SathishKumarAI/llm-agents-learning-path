@@ -62,6 +62,25 @@ MAX_MODEL_CALLS = 12
 - **Why a constant and not an environment variable:** nobody needs to change it for one run yet.
   A constant in this file is still one place to change it.
 
+### Block 4: coding tool limits
+
+```python
+# Coding tools (lesson 08). Limits keep one tool result from filling the model's context.
+READ_LIMIT_LINES = 2000
+MAX_TOOL_OUTPUT_CHARS = 10_000
+MAX_SEARCH_RESULTS = 200
+SHELL_TIMEOUT_S = 30
+```
+
+- **What:** the size and time limits of the file and shell tools.
+- **Why 10,000 characters:** about 2,500 tokens. A few tool results fit in the context of a small
+  local model; one huge result does not crowd out the task.
+- **Why 30 s:** long enough for a test suite of a small project, short enough that a stuck command
+  does not stop the agent for long.
+
+`SKIP_DIRS` lists the folders that `list_files` and `search` skip (`.git`, `.venv`,
+`node_modules`, caches, `dist`, `build`). They hold tool output and dependencies, not the user's code.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |
