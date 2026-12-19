@@ -45,6 +45,7 @@ The full list is in `docs/PLAN.md`.
 | Environment variables | `.env.example` (and your own `.env`) |
 | CI steps | `.github/workflows/ci.yml` |
 | Curriculum | `docs/PLAN.md` |
+| Tech stack and why | `docs/STACK.md` |
 | Reusable prompts | `docs/prompts/` |
 | Explainer sections | `docs/EXPLAINER-TEMPLATE.md` |
 | Reusable agent code | `src/agentkit/` |

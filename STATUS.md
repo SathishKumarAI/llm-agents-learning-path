@@ -4,7 +4,8 @@ Date: 2026-12-19.
 
 ## Where I stopped
 
-Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. Lesson 02 (messages and prompts) is on branch `feat/lesson-02-messages-prompts`.
+Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. Lesson 02 (messages and prompts, PR #4) is merged.
+The tech stack is in `docs/STACK.md`.
 The plan now has
 a browser agent part (steps 21 to 26), 41 steps in total.
 

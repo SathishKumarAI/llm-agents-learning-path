@@ -39,3 +39,11 @@
   task: with examples, no quote marks, imperative verb, type `perf`; with none, quote marks,
   past tense, type `feat`.
 - Not done: removal of the old folder. Windows refused while this session runs in it.
+
+## 2026-12-19: tech stack
+
+- Added `docs/STACK.md`: each library, its version on 2026-12-19, and the reason. Based on a
+  web search (sources listed in the file) and the PyPI and npm versions on that date.
+- Choices from the search: LangChain prebuilt middleware for policy, trajectory evals,
+  the MCP 2026-07-28 stateless revision, AG-UI events for the website, snapshot-first browser.
+- Not used: `agentevals` (no release since 2025-07-24).
