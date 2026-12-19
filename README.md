@@ -37,7 +37,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 04 | [Structured output](lessons/04_structured_output/README.md) | done |
 | 05 | [Runnables and fallbacks](lessons/05_runnables/README.md) | done |
 | 06 | [Tools and the agent loop by hand](lessons/06_tools_manual_loop/README.md) | done |
-| 07 | `create_agent` and middleware | next |
+| 07 | [`create_agent` and middleware](lessons/07_create_agent/README.md) | done |
+| 08 | Coding tools: read, write, edit, search, shell | next |
 
 The full list is in `docs/PLAN.md`.
 

@@ -50,7 +50,7 @@ The model chooses a tool **only** from this text. A vague docstring gives wrong 
 
 | File | What it does |
 |---|---|
-| `main.py` | Two tools (`calculator`, `city_population`) and `run_agent()`, the loop |
+| `main.py` | `city_population`, the `calculator` (from `agentkit.tools`, since lesson 07), and `run_agent()` |
 | `compare_models.py` | 6 tasks with known answers; scores each model you name |
 | `test_main.py` | Tests the tools and each path of the loop with `agentkit.testing.fake_model` |
 | `src/agentkit/testing.py` | `ToolCallingFake`: a fake model that accepts `bind_tools` (the LangChain fakes do not) |

@@ -1,0 +1,30 @@
+# agentkit
+
+The reusable agent core. Lessons build it one piece at a time. The apps import only this package.
+
+## Change to file
+
+| Change | File |
+|---|---|
+| A setting, a default value, a limit | `config.py` |
+| How a chat model is created, the provider prefix | `models.py` |
+| How an agent is created, its default middleware | `agent.py` |
+| Stream text and time to first token | `streaming.py` |
+| Fake models for tests | `testing.py` |
+| A tool | `tools/<tool family>.py` |
+
+## Rules
+
+- Each file has an explainer `<file>.md` beside it.
+- Imports point down: `agent.py` imports `models.py` and `config.py`. `config.py` imports nothing
+  from this package.
+- A module comes here only when a second user needs it (a lesson and an app, or two lessons).
+
+## Added by lesson
+
+| Lesson | Module |
+|---|---|
+| 01 | `config.py`, `models.py` |
+| 03 | `streaming.py` |
+| 06 | `testing.py` |
+| 07 | `agent.py`, `tools/calculator.py` |

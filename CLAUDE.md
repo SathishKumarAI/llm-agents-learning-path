@@ -37,4 +37,6 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
   run `git add --renormalize .`.
 - No API key is set on the dev machine (2026-12-19). Live runs use Ollama on port 11434.
 - `FakeMessagesListChatModel` starts again at reply 1 when its script ends. It does not fail.
+- `create_agent` re-raises tool exceptions by default. Use `agentkit.agent.build_agent`, which adds
+  `ToolErrorMiddleware` and a model call limit. Middleware that is first in the list is outermost.
 - The first call (and the first batch) in a process is about 2 s slower. Warm up before timing.

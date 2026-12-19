@@ -28,37 +28,15 @@ POPULATIONS = {"Avalon": 312_450, "Brightwater": 48_210, "Cedar Falls": 1_204_90
 
 ### Block 2: a safe calculator
 
-```python
-def _eval(node: ast.AST) -> float:
-    if isinstance(node, ast.Constant) and isinstance(node.value, int | float):
-        return node.value
-    if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
-        left, right = _eval(node.left), _eval(node.right)
-        if isinstance(node.op, ast.Pow) and abs(right) > 100:
-            raise ValueError("exponent is too large (limit 100)")
-        return _OPS[type(node.op)](left, right)
-    if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
-        return _OPS[type(node.op)](_eval(node.operand))
-    raise ValueError("only numbers and + - * / % ** ( ) are allowed")
-```
-
-- **What:** walks the parsed expression and allows only numbers and arithmetic.
-- **Why not `eval(expression)`:** the expression is written by the model, and the model can be led
-  by a web page or a file (prompt injection). `eval("__import__('os').system(...)")` runs any
-  command. In the real run, the model sent `city_population(city="Avalon")` to the calculator.
-  With `eval`, that would be a function call chosen by the model.
-- **Why the exponent limit:** `9 ** 999999` is valid arithmetic, but it takes a very long time and
-  much memory. A tool must not let one call stop the whole program.
-- **How to think:** each tool input is untrusted input from the internet. Allow a small, known set.
+The calculator was written in this file first. In lesson 07 it moved to
+`src/agentkit/tools/calculator.py`, because lesson 07 and the evals use it too. Read
+`src/agentkit/tools/calculator.py.md` for each line of it. The short version: it parses the
+expression with `ast` and allows only numbers and arithmetic. It never calls `eval()` on model
+text, because in the real run the model sent `city_population(city="Avalon")` to it.
 
 ### Block 3: the tools
 
 ```python
-@tool
-def calculator(expression: str) -> str:
-    """Do arithmetic. Example: "(2 + 3) * 4". Use it for every calculation."""
-    ...
-
 @tool
 def city_population(city: str) -> int:
     """Return the population of a city in the company database."""
@@ -68,10 +46,10 @@ def city_population(city: str) -> int:
     raise KeyError(f"unknown city {city!r}; known cities: {', '.join(POPULATIONS)}")
 ```
 
-- **What:** `@tool` turns each function into a `BaseTool` with a name, a description (the docstring)
+- **What:** `@tool` turns the function into a `BaseTool` with a name, a description (the docstring)
   and an argument schema (the type hints).
 - **Why the docstring is short and exact:** it is the only text that the model reads about the tool.
-  "Use it for every calculation" tells the model **when** to use it.
+  The calculator's docstring ends "Use it for every calculation": that tells the model **when**.
 - **Why the error lists the known cities:** the model reads the error. A good error message tells
   it what to do next, like a good error for a person.
 - **Why `.strip().lower()`:** models send "avalon", "Avalon " and "AVALON". Be tolerant on input.

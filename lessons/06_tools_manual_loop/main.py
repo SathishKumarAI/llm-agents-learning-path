@@ -6,8 +6,6 @@ Does not own: the production agent loop (lesson 07 uses create_agent).
 Run:  uv run python lessons/06_tools_manual_loop/main.py
 """
 
-import ast
-import operator
 import sys
 from collections.abc import Sequence
 
@@ -17,40 +15,10 @@ from langchain_core.tools import BaseTool, tool
 
 from agentkit import config
 from agentkit.models import get_model
+from agentkit.tools.calculator import calculator  # moved here from this file in lesson 07
 
 # Made-up cities, so the model cannot answer from memory and must call the tool.
 POPULATIONS = {"Avalon": 312_450, "Brightwater": 48_210, "Cedar Falls": 1_204_900}
-
-_OPS = {
-    ast.Add: operator.add,
-    ast.Sub: operator.sub,
-    ast.Mult: operator.mul,
-    ast.Div: operator.truediv,
-    ast.Mod: operator.mod,
-    ast.Pow: operator.pow,
-    ast.USub: operator.neg,
-}
-
-
-def _eval(node: ast.AST) -> float:
-    if isinstance(node, ast.Constant) and isinstance(node.value, int | float):
-        return node.value
-    if isinstance(node, ast.BinOp) and type(node.op) in _OPS:
-        left, right = _eval(node.left), _eval(node.right)
-        if isinstance(node.op, ast.Pow) and abs(right) > 100:
-            raise ValueError("exponent is too large (limit 100)")
-        return _OPS[type(node.op)](left, right)
-    if isinstance(node, ast.UnaryOp) and type(node.op) in _OPS:
-        return _OPS[type(node.op)](_eval(node.operand))
-    raise ValueError("only numbers and + - * / % ** ( ) are allowed")
-
-
-@tool
-def calculator(expression: str) -> str:
-    """Do arithmetic. Example: "(2 + 3) * 4". Use it for every calculation."""
-    # Never eval() model output: the model text is untrusted. Parse it, allow only arithmetic.
-    result = _eval(ast.parse(expression, mode="eval").body)
-    return str(int(result)) if float(result).is_integer() else str(result)
 
 
 @tool
