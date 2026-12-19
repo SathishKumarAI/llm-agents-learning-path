@@ -1,0 +1,20 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [{ "type": "command", "command": "\"${PYTHON}\" \"${HOOKS}/block_secrets.py\"" }]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "write_file|edit_file",
+        "hooks": [{ "type": "command", "command": "\"${PYTHON}\" \"${HOOKS}/format_python.py\"" }]
+      },
+      {
+        "matcher": "",
+        "hooks": [{ "type": "command", "command": "\"${PYTHON}\" \"${HOOKS}/log_calls.py\"" }]
+      }
+    ]
+  }
+}

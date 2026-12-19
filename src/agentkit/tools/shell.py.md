@@ -35,6 +35,21 @@ def _kill_tree(process: subprocess.Popen) -> None:
 - **Why `sys.platform` and not `os.name`:** pyright understands `sys.platform` checks. With
   `os.name`, it reported `os.killpg` as missing on Windows.
 
+### Block 1b: one runner for the tool and for hooks
+
+```python
+def run_process(
+    command: str, cwd: Path, timeout_s: int, stdin: str | None = None
+) -> tuple[int | None, str, str]:
+```
+
+- **What:** runs a command and returns the exit code (or `None` on timeout), stdout and stderr.
+  `run_command` (the tool) formats that as text for the model.
+- **Why it was split out (lesson 19):** hooks need stdin and the real exit code, and the same
+  process-tree timeout. One runner means one place for the timeout fix.
+- **Why `stdin=subprocess.DEVNULL` when there is no input:** a command that waits for input then
+  ends at once, instead of waiting until the timeout.
+
 ### Block 2: start in a new group
 
 ```python

@@ -49,7 +49,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 16 | [Build your own MCP server](lessons/16_mcp_server/README.md) | done |
 | 17 | [MCP links: one `.mcp.json` for many servers](lessons/17_mcp_links/README.md) | done |
 | 18 | [Skills: instructions that load on demand](lessons/18_skills/README.md) | done |
-| 19 | Hooks: code before and after each tool call | next |
+| 19 | [Hooks: code before and after each tool call](lessons/19_hooks/README.md) | done |
+| 20 | Plugins: bundle skills, tools, MCP and hooks | next |
 
 The full list is in `docs/PLAN.md`.
 
