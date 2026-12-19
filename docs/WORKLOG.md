@@ -62,3 +62,14 @@
 - The user asked if a stack is better than Playwright. Answer from a web search: not as a base.
   Browser Use and Stagehand are built on Playwright. Added the comparison to `docs/STACK.md`.
 - Step 23 adds Chrome DevTools MCP. Step 25 compares the own subagent with Browser Use.
+
+## 2026-12-19: lesson 04, structured output
+
+- Added `lessons/04_structured_output/`: JSON in words, `with_structured_output`, rules in the
+  prompt, and a validate-and-repair loop.
+- Measured on `ollama:llama3.1:8b`: JSON in words fails `json.loads` (text and a code fence).
+  `json_schema` always gives valid JSON, but with no rules the title was "Support Ticket" and
+  the steps were symptoms. Better field descriptions alone changed nothing, word for word: the
+  descriptions do not reach the model. Rules in the prompt fixed both fields.
+- LangChain fake models raise `NotImplementedError` for `with_structured_output`; the test has
+  its own small fake.
