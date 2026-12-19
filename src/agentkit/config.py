@@ -5,6 +5,7 @@ Does not own: API keys (the provider SDKs read them from the environment themsel
 """
 
 import os
+from pathlib import Path
 
 from dotenv import load_dotenv
 
@@ -38,3 +39,9 @@ SKIP_DIRS = frozenset(
         "build",
     }
 )
+
+# Memory (lesson 10). The SQLite file is gitignored (*.sqlite): it holds private chats.
+MEMORY_PATH = Path(".agent") / "memory.sqlite"
+# Summarize old turns past this many tokens; keep the last N messages as they are.
+SUMMARY_TRIGGER_TOKENS = 3000
+SUMMARY_KEEP_MESSAGES = 6
