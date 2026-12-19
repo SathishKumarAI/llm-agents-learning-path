@@ -36,6 +36,24 @@ def get_model(name: str | None = None, **kwargs: Any) -> BaseChatModel:
 - **How to think:** when you wrap a library, ask: "What does my wrapper add?" Here: the repo
   default and the Ollama URL. Nothing else.
 
+### Block 2: embeddings
+
+```python
+def get_embeddings(name: str | None = None, **kwargs: Any) -> Embeddings:
+    """Return an embedding model. `name` is like "ollama:nomic-embed-text"; default EMBED_MODEL."""
+    name = name or config.EMBED_MODEL
+    if name.startswith("ollama:"):
+        kwargs.setdefault("base_url", config.OLLAMA_BASE_URL)
+    return init_embeddings(name, **kwargs)
+```
+
+- **What:** the same idea as `get_model`, for embedding models (lesson 12). `init_embeddings` reads
+  the same `provider:model` format.
+- **Why a different setting (`EMBED_MODEL`):** the chat model and the embedding model are different
+  models. A paid chat model can use a free local embedding model.
+- **Rule:** every chunk and every question must use the **same** embedding model. Vectors from two
+  models do not compare.
+
 ## What can go wrong
 
 | Error | Cause | Fix |
