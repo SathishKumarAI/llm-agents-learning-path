@@ -196,3 +196,15 @@
   costs 0.74 to 0.79 s; an open session 3 to 4 ms. Both models answered "10.5 hours apart".
 - Found: `langchain-mcp-adapters` 0.3.2 needs `mcp<2`, so `mcp` is 1.30.0, not 2.4.0 as
   `docs/STACK.md` said. Fixed the stack doc: the 2026-07-28 spec waits for adapter support.
+
+## 2026-12-19: lesson 16, own MCP server
+
+- Added `mcp_servers/shop_server.py` (FastMCP, mcp 1.30): 2 read-only tools with
+  `readOnlyHint=True`, handbook resources with an allow list of page names, 1 prompt; stdio and
+  streamable HTTP. Tests run as a real client over both transports.
+- Found: `config.HANDBOOK_PATH` was relative to the current folder; a client starting the server
+  elsewhere would not find the handbook. Now relative to the repo root.
+- Found: a refused resource surfaces as `ExceptionGroup` outside the session; tests catch
+  `McpError` inside.
+- Live, `qwen38-27b`: answered from the server; refused the delete but wrote the `DELETE FROM`
+  statement for the person. A prompt rule against it did not stop it (measured).

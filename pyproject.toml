@@ -23,6 +23,7 @@ dev = [
     "pytest>=8.3",
     "ruff>=0.8",
     "pyright>=1.1.390",
+    "httpx>=0.28",
 ]
 
 [build-system]
@@ -35,7 +36,7 @@ packages = ["src/agentkit"]
 [tool.pytest.ini_options]
 # importlib mode: every lesson has its own main.py, so same-named modules must not clash.
 addopts = "--import-mode=importlib -q"
-testpaths = ["tests", "lessons"]
+testpaths = ["tests", "lessons", "mcp_servers"]
 
 [tool.ruff]
 line-length = 100
@@ -47,6 +48,6 @@ extend-exclude = ["*.md"]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pyright]
-include = ["src", "lessons", "tests"]
+include = ["src", "lessons", "tests", "mcp_servers"]
 pythonVersion = "3.12"
 typeCheckingMode = "basic"

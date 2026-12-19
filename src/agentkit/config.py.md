@@ -111,10 +111,13 @@ MAX_SQL_ROWS = 50
 ```python
 # RAG (lesson 12). Embeddings turn text into vectors; search returns the TOP_K closest chunks.
 EMBED_MODEL = os.getenv("EMBED_MODEL", "ollama:nomic-embed-text")
-HANDBOOK_PATH = Path("data") / "handbook"
+# From the repo root, not the current folder: an MCP client may start us from anywhere.
+HANDBOOK_PATH = Path(__file__).resolve().parents[2] / "data" / "handbook"
 RAG_TOP_K = 3
 ```
 
+- **Why `HANDBOOK_PATH` is from the repo root:** lesson 16's MCP server can be started by any
+  client, from any folder. The first version, `Path("data") / "handbook"`, only worked in the repo.
 - **Why `RAG_TOP_K = 3`:** in lesson 12, one question found its answer at rank 2. With 1, it would
   be lost. More than about 5 adds text that is not relevant, and costs tokens.
 
