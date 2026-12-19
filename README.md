@@ -34,7 +34,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 01 | [First model call, three providers](lessons/01_first_call/README.md) | done |
 | 02 | [Messages and prompts](lessons/02_messages_prompts/README.md) | done |
 | 03 | [Streaming](lessons/03_streaming/README.md) | done |
-| 04 | Structured output | next |
+| 04 | [Structured output](lessons/04_structured_output/README.md) | done |
+| 05 | Runnables and fallbacks | next |
 
 The full list is in `docs/PLAN.md`.
 
