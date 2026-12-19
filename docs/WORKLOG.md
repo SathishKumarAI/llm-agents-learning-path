@@ -167,3 +167,13 @@
   `llama3.1:8b` 4/6, `qwen38-27b` 6/6. Out of scope: llama cited a file that does not exist;
   qwen cited a retrieved but irrelevant file. Top score 0.477 for the out-of-scope question
   against 0.868 for a real one.
+
+## 2026-12-19: lesson 13, LangGraph
+
+- Added `lessons/13_langgraph/`: a desk graph (classify, specialist, code check, retry with
+  feedback, give up) built on the lesson 11 and 12 tools. No `agentkit` module.
+- Found: my first check passed `[source.md]`, which `llama3.1:8b` copied from my prompt. The check
+  now needs a real handbook file; the prompt no longer has a placeholder.
+- Found: a check catches a bad format, not a bad route (`llama3.1:8b` sent a poem to "policy").
+  Measured: 3 examples in the classifier prompt fix it. `qwen38-27b` routed right with none.
+- Measured: LangGraph 1.3.5's default recursion limit is 10007 steps (my draft said 25).

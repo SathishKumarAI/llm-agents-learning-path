@@ -43,7 +43,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 10 | [Memory: threads, resume, summarize](lessons/10_memory/README.md) | done |
 | 11 | [Data: SQLite and a read-only SQL tool](lessons/11_data/README.md) | done |
 | 12 | [RAG: search a handbook, cite sources](lessons/12_rag/README.md) | done |
-| 13 | LangGraph: your own graph | next |
+| 13 | [LangGraph: your own graph](lessons/13_langgraph/README.md) | done |
+| 14 | Multi-agent: supervisor and subagents | next |
 
 The full list is in `docs/PLAN.md`.
 

@@ -44,5 +44,6 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - A resume (`Command(resume=...)`) runs on to the next pause, not only the approved call. Change
   the policy before the resume. Interrupts need a checkpointer.
 - The first call (and the first batch) in a process is about 2 s slower. Warm up before timing.
+- LangGraph's default recursion limit is 10007 steps (1.3.5). Bound loops in the state.
 - Windows: piped stdout is cp1252 and crashes on model text like `−`. A script that prints
   model output calls `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`.
