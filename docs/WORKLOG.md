@@ -208,3 +208,13 @@
   `McpError` inside.
 - Live, `qwen38-27b`: answered from the server; refused the delete but wrote the `DELETE FROM`
   statement for the person. A prompt rule against it did not stop it (measured).
+
+## 2026-12-19: lesson 17, MCP links
+
+- Added `agentkit.mcp.load_mcp_config`: Claude Code's `.mcp.json` format, `${NAME}` and
+  `${NAME:-default}`, stdio (cwd = config folder by default) and HTTP entries.
+- Lesson links 3 servers (shop, `mcp-server-time`, `@modelcontextprotocol/server-filesystem@2.5.0`)
+  = 23 tools; the agent keeps 5. Live, `qwen38-27b`: one question answered from all 3 servers.
+- Measured: the filesystem server offers 18 tools, 8 of which change the disk; it stays inside its
+  folder (absolute path outside: "Access denied"). The MCP SDK starts stdio servers with a small
+  safe environment, so API keys do not leak to servers.

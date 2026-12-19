@@ -47,7 +47,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 14 | [Multi-agent: supervisor and subagents](lessons/14_multi_agent/README.md) | done |
 | 15 | [MCP client: use tools from MCP servers](lessons/15_mcp_client/README.md) | done |
 | 16 | [Build your own MCP server](lessons/16_mcp_server/README.md) | done |
-| 17 | MCP links: one `.mcp.json` for many servers | next |
+| 17 | [MCP links: one `.mcp.json` for many servers](lessons/17_mcp_links/README.md) | done |
+| 18 | Skills: instructions that load on demand | next |
 
 The full list is in `docs/PLAN.md`.
 
