@@ -239,3 +239,17 @@
   again; 4 log lines.
 - Deliberate difference from Claude Code: a crashed or hung PreToolUse hook blocks (fail closed).
 - Found: hook-built tool messages had no tool name (printed `tool None`); fixed with a test.
+
+## 2026-12-19: lesson 20, plugins
+
+- Added `agentkit.plugins` (Claude Code layout: `.claude-plugin/plugin.json`, `skills/`,
+  `hooks/hooks.json`, `.mcp.json`; `${CLAUDE_PLUGIN_ROOT}`), `review()`, `PluginRegistry`
+  (install disabled, enable, disable, saved in plugins.json) and `merge` (refuses a server clash).
+- Sample plugin `warranty-desk`: a claim skill, an MCP server, a photo hook. Tools come only from
+  the plugin's MCP server, never as imported Python.
+- Found: the hook middleware (lesson 19) and the permission deny middleware (lesson 09) were
+  sync-only; in an async (MCP) agent every tool call failed with "Asynchronous implementation of
+  awrap_tool_call is not available". Both are now classes with an async path; async tests failed
+  first. The broken run's model blamed "the warranty system" for our bug.
+- Live after the fix, `qwen38-27b` (15.8 s): loaded the skill, checked the rule with the plugin's
+  tool, asked for a photo, then filed claim 1001.

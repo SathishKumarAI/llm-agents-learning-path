@@ -9,7 +9,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from langchain.agents.middleware import AgentMiddleware, HumanInTheLoopMiddleware, wrap_tool_call
+from langchain.agents.middleware import AgentMiddleware, HumanInTheLoopMiddleware
 from langchain_core.messages import ToolMessage
 from langchain_core.tools import BaseTool
 
@@ -90,17 +90,6 @@ def permission_middleware(
 ) -> list[AgentMiddleware[Any, Any]]:
     """Deny first, then ask a person for "ask" calls. The agent needs a checkpointer to pause."""
 
-    @wrap_tool_call
-    def enforce_deny(request, handler):
-        call = request.tool_call
-        if policy.decide(call["name"], call["args"]) == "deny":
-            return ToolMessage(
-                content=f"Denied by policy: {call['name']} {call['args']} is never allowed.",
-                tool_call_id=call["id"],
-                status="error",
-            )
-        return handler(request)
-
     def needs_a_person(request) -> bool:
         call = request.tool_call
         return policy.decide(call["name"], call["args"]) == "ask"
@@ -111,4 +100,28 @@ def permission_middleware(
             for t in tools
         }
     )
-    return [enforce_deny, ask]
+    return [DenyMiddleware(policy), ask]
+
+
+class DenyMiddleware(AgentMiddleware):
+    """Refuse a denied call before it runs, in sync and in async agents (MCP agents are async)."""
+
+    def __init__(self, policy: Policy) -> None:
+        super().__init__()
+        self.policy = policy
+
+    def _refusal(self, call: dict[str, Any]) -> ToolMessage | None:
+        if self.policy.decide(call["name"], call["args"]) != "deny":
+            return None
+        return ToolMessage(
+            content=f"Denied by policy: {call['name']} {call['args']} is never allowed.",
+            tool_call_id=call["id"],
+            name=call["name"],
+            status="error",
+        )
+
+    def wrap_tool_call(self, request: Any, handler: Any) -> Any:
+        return self._refusal(request.tool_call) or handler(request)
+
+    async def awrap_tool_call(self, request: Any, handler: Any) -> Any:
+        return self._refusal(request.tool_call) or await handler(request)

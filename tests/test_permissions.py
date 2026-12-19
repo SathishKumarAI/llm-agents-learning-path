@@ -159,3 +159,12 @@ def test_an_allowed_command_runs_without_asking():
     result = agent.invoke({"messages": [("user", "go")]}, CONFIG)
     assert "__interrupt__" not in result
     assert ran == ["pytest -q"]
+
+
+def test_a_denied_command_is_also_refused_in_an_async_agent():
+    import asyncio
+
+    agent = agent_for(tool_call("run_command", {"command": "rm -rf /"}), "ok")
+    result = asyncio.run(agent.ainvoke({"messages": [("user", "go")]}, CONFIG))
+    assert ran == []
+    assert result["messages"][2].content.startswith("Denied by policy")

@@ -4,6 +4,7 @@ Owns: load_hooks() and hook_middleware(): PreToolUse can block a call, PostToolU
 Does not own: what a hook checks (the hook scripts) or the allow/ask/deny policy (permissions.py).
 """
 
+import asyncio
 import json
 import os
 import re
@@ -11,7 +12,7 @@ from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
-from langchain.agents.middleware import wrap_tool_call
+from langchain.agents.middleware import AgentMiddleware
 from langchain_core.messages import ToolMessage
 
 from agentkit import config
@@ -34,10 +35,8 @@ def _commands(hooks: dict[str, Any], event: str, tool_name: str) -> list[str]:
     return commands
 
 
-def hook_middleware(
-    hooks: dict[str, Any], cwd: Path, timeout_s: int = config.HOOK_TIMEOUT_S
-) -> Any:
-    """Middleware that runs the hooks around every tool call.
+class HookMiddleware(AgentMiddleware):
+    """Runs the hooks around every tool call, in sync and in async agents.
 
     PreToolUse: exit 0 lets the call run. Any other exit, or a timeout, blocks it, and stderr is
     the reason that the model reads. (Claude Code blocks only on exit 2; here a hook that crashes
@@ -45,16 +44,24 @@ def hook_middleware(
     PostToolUse: runs after the tool. Exit 2 adds stderr to the result as feedback for the model.
     """
 
-    @wrap_tool_call
-    def run_hooks(request, handler):
-        call = request.tool_call
-        payload = {"tool_name": call["name"], "tool_input": call["args"]}
-        for command in _commands(hooks, "PreToolUse", call["name"]):
-            stdin = json.dumps({"hook_event_name": "PreToolUse", **payload})
-            code, _, stderr = run_process(command, cwd, timeout_s, stdin=stdin)
+    def __init__(self, hooks: dict[str, Any], cwd: Path, timeout_s: int) -> None:
+        super().__init__()
+        self.hooks, self.cwd, self.timeout_s = hooks, cwd, timeout_s
+
+    def _before(self, call: dict[str, Any]) -> ToolMessage | None:
+        """Run the PreToolUse hooks. Return a block message, or None to let the call run."""
+        payload = {
+            "hook_event_name": "PreToolUse",
+            "tool_name": call["name"],
+            "tool_input": call["args"],
+        }
+        for command in _commands(self.hooks, "PreToolUse", call["name"]):
+            code, _, stderr = run_process(
+                command, self.cwd, self.timeout_s, stdin=json.dumps(payload)
+            )
             if code != 0:
                 reason = stderr.strip() or (
-                    f"hook timed out after {timeout_s} s" if code is None
+                    f"hook timed out after {self.timeout_s} s" if code is None
                     else f"hook failed with exit {code}"
                 )  # fmt: skip
                 return ToolMessage(
@@ -63,13 +70,20 @@ def hook_middleware(
                     name=call["name"],
                     status="error",
                 )
+        return None
 
-        result = handler(request)
-        for command in _commands(hooks, "PostToolUse", call["name"]):
-            stdin = json.dumps(
-                {"hook_event_name": "PostToolUse", **payload, "tool_response": str(result.content)}
+    def _after(self, call: dict[str, Any], result: Any) -> Any:
+        """Run the PostToolUse hooks. Exit 2 adds the hook's stderr to the result."""
+        payload = {
+            "hook_event_name": "PostToolUse",
+            "tool_name": call["name"],
+            "tool_input": call["args"],
+            "tool_response": str(result.content),
+        }
+        for command in _commands(self.hooks, "PostToolUse", call["name"]):
+            code, _, stderr = run_process(
+                command, self.cwd, self.timeout_s, stdin=json.dumps(payload)
             )
-            code, _, stderr = run_process(command, cwd, timeout_s, stdin=stdin)
             if code == 2 and stderr.strip():
                 result = ToolMessage(
                     content=f"{result.content}\n\nHook feedback: {stderr.strip()}",
@@ -79,4 +93,21 @@ def hook_middleware(
                 )
         return result
 
-    return run_hooks
+    def wrap_tool_call(self, request: Any, handler: Any) -> Any:
+        return self._before(request.tool_call) or self._after(request.tool_call, handler(request))
+
+    async def awrap_tool_call(self, request: Any, handler: Any) -> Any:
+        # Async agents (all MCP agents) come here. The hook processes run in a worker thread,
+        # so the event loop is not blocked while a hook runs.
+        blocked = await asyncio.to_thread(self._before, request.tool_call)
+        if blocked:
+            return blocked
+        result = await handler(request)
+        return await asyncio.to_thread(self._after, request.tool_call, result)
+
+
+def hook_middleware(
+    hooks: dict[str, Any], cwd: Path, timeout_s: int = config.HOOK_TIMEOUT_S
+) -> HookMiddleware:
+    """The middleware that runs these hooks, in the folder cwd."""
+    return HookMiddleware(hooks, cwd, timeout_s)

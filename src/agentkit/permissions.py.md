@@ -102,19 +102,20 @@ def always_allow(self, name: str, args: dict[str, Any]) -> None:
 ### Block 5: the middleware
 
 ```python
-@wrap_tool_call
-def enforce_deny(request, handler):
-    call = request.tool_call
-    if policy.decide(call["name"], call["args"]) == "deny":
-        return ToolMessage(
-            content=f"Denied by policy: {call['name']} {call['args']} is never allowed.",
-            tool_call_id=call["id"],
-            status="error",
-        )
-    return handler(request)
+class DenyMiddleware(AgentMiddleware):
+    """Refuse a denied call before it runs, in sync and in async agents (MCP agents are async)."""
+    ...
+    def wrap_tool_call(self, request: Any, handler: Any) -> Any:
+        return self._refusal(request.tool_call) or handler(request)
+
+    async def awrap_tool_call(self, request: Any, handler: Any) -> Any:
+        return self._refusal(request.tool_call) or await handler(request)
 ```
 
 - **What:** for a denied call, return an error result and never call `handler`. The tool does not run.
+- **Why a class with two methods:** the first version was a sync `@wrap_tool_call` function. In an
+  async agent (every MCP agent), it failed on each call. Found in lesson 20; an `ainvoke` test now
+  covers it.
 
 ```python
 ask = HumanInTheLoopMiddleware(
