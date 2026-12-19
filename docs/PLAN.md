@@ -75,7 +75,7 @@ Each row is one branch and one pull request.
 |---|---|---|---|
 | 11 | `feat/lesson-11-data` | a made-up shop in SQLite; a read-only SQL tool (mode=ro + authorizer); an answer key | `sample_data.py`, `tools/sql.py` |
 | 12 | `feat/lesson-12-rag` | embeddings, one chunk for each section, `InMemoryVectorStore`, a search tool with sources, hit@k | `rag.py` |
-| 13 | `feat/lesson-13-langgraph` | `StateGraph`, nodes, conditional edges, plan then act | graph agent |
+| 13 | `feat/lesson-13-langgraph` | `StateGraph`, nodes, conditional edges, a code check, a retry loop with a limit | none: the desk graph is specific to the lesson |
 | 14 | `feat/lesson-14-multi-agent` | a supervisor and subagents: explorer, coder, reviewer | subagent tool |
 
 ### Part 4: Extend the agent (MCP, skills, hooks, plugins)
