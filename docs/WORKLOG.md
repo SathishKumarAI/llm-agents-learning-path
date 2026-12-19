@@ -218,3 +218,13 @@
 - Measured: the filesystem server offers 18 tools, 8 of which change the disk; it stays inside its
   folder (absolute path outside: "Access denied"). The MCP SDK starts stdio servers with a small
   safe environment, so API keys do not leak to servers.
+
+## 2026-12-19: lesson 18, skills
+
+- Added `agentkit.skills` (SKILL.md front matter with `yaml.safe_load`, name must match folder,
+  a one-line-each menu, `load_skill`, `read_skill_file` with the lesson 08 path guard) and two
+  lesson skills (refund-calculator with examples.md, monthly-report).
+- Measured on `qwen38-27b`, 3 questions: no skills 1/3 (133.6 s); all bodies in the prompt 3/3,
+  9,332 input tokens; load on demand 3/3, 12,840 tokens, 28.9 s, the right skill each time.
+  With 2 small skills, inline is cheaper; on-demand pays with many or long skills.
+- Found: my judge `"0.00" in answer` passed "$310.00" (a wrong answer). Fixed with a regex and a test.
