@@ -47,3 +47,12 @@
 - Choices from the search: LangChain prebuilt middleware for policy, trajectory evals,
   the MCP 2026-07-28 stateless revision, AG-UI events for the website, snapshot-first browser.
 - Not used: `agentevals` (no release since 2025-07-24).
+
+## 2026-12-19: lesson 03, streaming
+
+- Added `lessons/03_streaming/` and `agentkit.streaming.stream_reply()`.
+- Measured on `ollama:llama3.1:8b` after a warm-up: invoke shows text after 0.34 s; stream shows
+  the first token after 0.01 s, done after 0.34 s. Two async users: 0.30 s and 0.49 s to first token.
+- Found: the first draft had no warm-up and showed 2.48 s against 0.33 s. A 3-call test showed
+  that only the first call in a process is slow (2.59 s, then 0.38 s for any question). The
+  guess "prompt cache" was wrong. Added a warm-up call before the timings.
