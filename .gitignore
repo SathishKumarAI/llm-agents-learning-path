@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+# Secrets: the file and every copy of it
+.env
+.env.*
+!.env.example
+*.bak
+*.orig
+*.export
+
+# Local state written by the agent and lessons
+*.sqlite
+*.sqlite3
+*.db
+.chroma/
+.agent/sessions/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Node (web UI, later)
+node_modules/
