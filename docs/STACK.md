@@ -54,6 +54,27 @@ are in `uv.lock` and, later, in `apps/web/ui/package-lock.json`.
 | Browser over MCP | `@playwright/mcp` | 0.0.88 | The same snapshot model over MCP. `--caps=vision` for screenshots |
 | Real Chrome | Playwright `connect_over_cdp` | | Your logged-in browser, off by default |
 
+### Is there something better than Playwright?
+
+Not as a base. The main AI browser tools are built on Playwright, and add a model on top.
+Each one fits a different job (web search, 2026-12-19):
+
+| Tool | What it is | Best for | Cost |
+|---|---|---|---|
+| Playwright | Browser control library | Exact, repeatable steps; tests | Free, same result each run |
+| Playwright MCP | Playwright as MCP tools, snapshot with refs | Give an agent a browser | Free |
+| Chrome DevTools MCP | Chrome DevTools as MCP tools | Debug: console, network, performance | Free |
+| Browser Use | Python agent on Playwright; the model picks each click | Open goals ("find the cheapest flight") | Model tokens for each step; results change from run to run |
+| Stagehand | TypeScript SDK on Playwright with `act`, `extract`, `observe` | Fixed scripts with a few AI steps | Model tokens only for AI steps |
+
+So this course uses Playwright as the base, and compares:
+
+- Step 23: Playwright MCP and Chrome DevTools MCP, on the same task as the own tools.
+- Step 25: the own browser subagent against Browser Use, on the practice website. Compare the
+  success rate, the steps and the tokens.
+
+Stagehand is TypeScript, and this course is Python, so it is not used.
+
 The usual browser failure is a ref that is old after the page changes. The fix is a new
 snapshot, then a retry. Lesson 22 tests this.
 
@@ -96,6 +117,8 @@ stream is best when the backend is also TypeScript.
 - LangChain prebuilt middleware: https://docs.langchain.com/oss/python/langchain/middleware/built-in
 - MCP 2026-07-28 specification: https://blog.modelcontextprotocol.io/posts/2026-07-28/
 - Playwright MCP: https://playwright.dev/mcp/introduction
+- Browser tools compared: https://www.nxcode.io/resources/news/stagehand-vs-browser-use-vs-playwright-ai-browser-automation-2026
+- Browser tools for agents: https://fastcrw.com/blog/browser-automation-ai-agents
 - Agent evaluation practice: https://www.morphllm.com/ai-agent-evaluation
 - Agent UI streaming protocols: https://www.reactify-solutions.com/articles/ag-ui-protocol-generative-ui-2026
 - Package versions: pypi.org and npmjs.com on 2026-12-19

@@ -106,9 +106,9 @@ flowchart LR
 |---|---|---|---|
 | 21 | `feat/lesson-21-web-fetch-search` | fetch a page and convert HTML to Markdown, a search tool, size limits, timeouts | `tools/web.py` |
 | 22 | `feat/lesson-22-browser-tools` | Playwright: open, accessibility snapshot with element refs, click and type by ref, wait, screenshot for vision models | `tools/browser.py` |
-| 23 | `feat/lesson-23-browser-mcp` | the Playwright MCP server in `.mcp.json`; compare it with the own tools on the same task | MCP entry |
+| 23 | `feat/lesson-23-browser-mcp` | the Playwright MCP and Chrome DevTools MCP servers in `.mcp.json`; compare them with the own tools on the same task | MCP entry |
 | 24 | `feat/lesson-24-real-chrome` | attach to your own Chrome over CDP (`connect_over_cdp`) for logged-in pages, one approval for each domain | CDP mode |
-| 25 | `feat/lesson-25-browser-subagent` | a browser subagent with its own context: it browses and returns a short report with sources | subagent |
+| 25 | `feat/lesson-25-browser-subagent` | a browser subagent with its own context: it browses and returns a short report with sources; compare with Browser Use | subagent |
 | 26 | `feat/lesson-26-browser-safety` | domain allowlist, page text treated as data, approval before submit, login or payment, Playwright trace files | `permissions.py` rules |
 
 Why the accessibility snapshot and not screenshots first: the snapshot is text. It costs about
