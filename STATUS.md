@@ -5,14 +5,14 @@ Date: 2026-12-19.
 ## Where I stopped
 
 Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. Lesson 02 (messages and prompts, PR #4) is merged.
-The tech stack is in `docs/STACK.md`. Lessons 03 to 11 are merged (Part 2 done). From lesson 08 on, use `ollama:qwen38-27b` for live runs:
+The tech stack is in `docs/STACK.md`. Lessons 03 to 12 are merged (Part 2 done). Lesson 12 needs `ollama pull nomic-embed-text`. From lesson 08 on, use `ollama:qwen38-27b` for live runs:
 `llama3.1:8b` fails multi-step tasks and reports false success.
 The plan now has
 a browser agent part (steps 21 to 26), 41 steps in total.
 
 ## Next action
 
-Build lesson 12 (`feat/lesson-12-rag`) with `docs/prompts/build-lesson.md`.
+Build lesson 13 (`feat/lesson-13-langgraph`) with `docs/prompts/build-lesson.md`.
 
 ## Environment
 

@@ -106,6 +106,18 @@ MAX_SQL_ROWS = 50
 - **Why 50:** enough rows to answer most questions by eye, few enough to fit in a small context.
   The tool says how many rows it left out, so the model can ask for a `COUNT` instead.
 
+### Block 7: RAG
+
+```python
+# RAG (lesson 12). Embeddings turn text into vectors; search returns the TOP_K closest chunks.
+EMBED_MODEL = os.getenv("EMBED_MODEL", "ollama:nomic-embed-text")
+HANDBOOK_PATH = Path("data") / "handbook"
+RAG_TOP_K = 3
+```
+
+- **Why `RAG_TOP_K = 3`:** in lesson 12, one question found its answer at rank 2. With 1, it would
+  be lost. More than about 5 adds text that is not relevant, and costs tokens.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

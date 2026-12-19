@@ -156,3 +156,14 @@
 - Live: `qwen38-27b` 3/3 and refused the delete by itself; `llama3.1:8b` 2/3 (guessed a table) and
   sent `DELETE`, which the tool refused. Tickets 8 before and after in both runs.
 - DuckDB dropped from the stack for now: no lesson needs it.
+
+## 2026-12-19: lesson 12, RAG
+
+- Added `data/handbook/` (5 made-up policy files), `agentkit.rag` (one chunk for each `##` section,
+  `InMemoryVectorStore`, `search_handbook` with sources) and `get_embeddings` in `agentkit.models`.
+- Found: `InMemoryVectorStore` needs `numpy` (`NameError: name 'np' is not defined`). Added it.
+  Chroma was not needed and left out.
+- Measured with `nomic-embed-text`: hit@1 5/6, hit@3 6/6. Answers with fact and source:
+  `llama3.1:8b` 4/6, `qwen38-27b` 6/6. Out of scope: llama cited a file that does not exist;
+  qwen cited a retrieved but irrelevant file. Top score 0.477 for the out-of-scope question
+  against 0.868 for a real one.

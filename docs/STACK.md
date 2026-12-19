@@ -31,7 +31,7 @@ are in `uv.lock` and, later, in `apps/web/ui/package-lock.json`.
 |---|---|---|---|
 | Sample data | SQLite (stdlib) | | A small app database. DuckDB (SQL on CSV and Parquet) is not used yet: no lesson needs it (2026-12-19) |
 | Text splitting | `langchain-text-splitters` | 1.2.0 | Chunks by tokens and by Markdown headings |
-| Vector store (lessons, CLI) | `langchain-chroma` | 1.2.0 | Local, no server |
+| Vector store (lessons, CLI) | `InMemoryVectorStore` (in `langchain_core`) + `numpy` | 2.5.5 | No server, no extra package. Chroma was not needed (2026-12-19) |
 | Vector store (website) | Postgres with `pgvector` | | One database for chats and vectors |
 | Embeddings | Ollama `nomic-embed-text`, or the provider's model | | Local and free by default |
 | Web page to text | `trafilatura` | 2.4.0 | Takes the main text and drops menus and ads |

@@ -48,3 +48,8 @@ SUMMARY_KEEP_MESSAGES = 6
 
 # Data (lesson 11). The most rows that the SQL tool returns in one result.
 MAX_SQL_ROWS = 50
+
+# RAG (lesson 12). Embeddings turn text into vectors; search returns the TOP_K closest chunks.
+EMBED_MODEL = os.getenv("EMBED_MODEL", "ollama:nomic-embed-text")
+HANDBOOK_PATH = Path("data") / "handbook"
+RAG_TOP_K = 3

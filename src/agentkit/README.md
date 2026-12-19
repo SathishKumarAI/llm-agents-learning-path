@@ -18,6 +18,7 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | Where chats are saved, the thread list, summaries | `memory.py`, settings in `config.py` |
 | The sample shop data | `sample_data.py` |
 | Read-only SQL, the SQL tools | `tools/sql.py` |
+| Split documents, embed them, the search tool | `rag.py`; the embedding model in `models.py` |
 
 ## Rules
 
@@ -38,3 +39,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 09 | `permissions.py` |
 | 10 | `memory.py` |
 | 11 | `sample_data.py`, `tools/sql.py` |
+| 12 | `rag.py`, `get_embeddings` in `models.py` |

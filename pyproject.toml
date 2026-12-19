@@ -13,6 +13,8 @@ dependencies = [
     "langchain-ollama>=1.2",
     "python-dotenv>=1.0",
     "langgraph-checkpoint-sqlite>=3.2",
+    "langchain-text-splitters>=1.2",
+    "numpy>=2.0",
 ]
 
 [dependency-groups]
