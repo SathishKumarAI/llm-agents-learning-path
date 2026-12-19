@@ -97,3 +97,14 @@
   refused it.
 - Measured: `FakeMessagesListChatModel` cycles when its script ends. Two exercise drafts said it
   fails; both were fixed.
+
+## 2026-12-19: lesson 07, create_agent and middleware
+
+- Added `agentkit.agent.build_agent()`: `create_agent` + `ToolErrorMiddleware` +
+  `ModelCallLimitMiddleware(run_limit=12)`. Moved `calculator` to `agentkit/tools/calculator.py`.
+- Measured: `create_agent` with no middleware crashes the whole run on one tool `KeyError`.
+- Found and fixed: the lesson's logging middleware printed nothing for a failed tool call, because
+  the error middleware is outside it. A failure-path test failed first, then passed.
+- Measured: `llama3.1:8b` sent the calculator docstring example `(2 + 3) * 4` as its input. A
+  docstring with no example was worse (the model invented numbers; lesson 06 score 5/6 to 4/6),
+  so the change was reverted. `qwen38-27b` answers the same question right.

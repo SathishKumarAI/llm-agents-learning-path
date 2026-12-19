@@ -51,6 +51,17 @@ OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 - **How to think:** add a setting here only when code reads it. A setting nobody reads is a lie
   in the docs.
 
+### Block 3: the agent brake
+
+```python
+# Agent brake: the most model calls in one run. Each call costs time and money.
+MAX_MODEL_CALLS = 12
+```
+
+- **What:** the default `run_limit` for `build_agent` (lesson 07).
+- **Why a constant and not an environment variable:** nobody needs to change it for one run yet.
+  A constant in this file is still one place to change it.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

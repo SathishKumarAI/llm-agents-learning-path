@@ -1,7 +1,7 @@
 # `lessons/06_tools_manual_loop/test_main.py`
 
 ## What this file does
-It tests the two tools, and the five paths of the agent loop, with no model server.
+It tests `city_population` and the five paths of the agent loop, with no model server.
 
 ## Why it exists
 The loop has five ways to end a turn: a direct answer, a tool result, a tool error, an unknown
@@ -13,20 +13,10 @@ for a tool, on the second call answer. Then the test checks what the loop did be
 
 ## Block by block
 
-### Block 1: the calculator refuses code
+### Block 1: the calculator tests moved
 
-```python
-@pytest.mark.parametrize(
-    "expression", ["__import__('os').system('echo hi')", "open('x')", "a + 1", "[1, 2]"]
-)
-def test_calculator_refuses_anything_that_is_not_arithmetic(expression):
-    with pytest.raises(ValueError, match="only numbers and"):
-        lesson.calculator.invoke({"expression": expression})
-```
-
-- **What:** four inputs that are not arithmetic, each must fail.
-- **Why the first input:** it is what an attack looks like. If someone changes `_eval` to `eval`,
-  this test fails.
+The calculator moved to `agentkit` in lesson 07, and its tests moved with it to
+`tests/test_calculator.py`. This file tests `city_population` and the loop.
 
 ### Block 2: the tool result goes back
 

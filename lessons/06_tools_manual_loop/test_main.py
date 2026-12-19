@@ -16,27 +16,6 @@ _spec.loader.exec_module(lesson)
 # --- the tools ---
 
 
-@pytest.mark.parametrize(
-    ("expression", "expected"),
-    [("2 + 3 * 4", "14"), ("(2 + 3) * 4", "20"), ("-7 / 2", "-3.5"), ("2 ** 10", "1024")],
-)
-def test_calculator_does_arithmetic(expression, expected):
-    assert lesson.calculator.invoke({"expression": expression}) == expected
-
-
-@pytest.mark.parametrize(
-    "expression", ["__import__('os').system('echo hi')", "open('x')", "a + 1", "[1, 2]"]
-)
-def test_calculator_refuses_anything_that_is_not_arithmetic(expression):
-    with pytest.raises(ValueError, match="only numbers and"):
-        lesson.calculator.invoke({"expression": expression})
-
-
-def test_calculator_refuses_a_huge_power():
-    with pytest.raises(ValueError, match="exponent"):
-        lesson.calculator.invoke({"expression": "9 ** 999999"})
-
-
 def test_city_population_finds_a_city_with_any_case():
     assert lesson.city_population.invoke({"city": "brightwater"}) == 48_210
 
