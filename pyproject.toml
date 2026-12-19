@@ -36,6 +36,8 @@ testpaths = ["tests", "lessons"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Explainers quote code exactly as the source has it; ruff must not reflow those quotes.
+extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

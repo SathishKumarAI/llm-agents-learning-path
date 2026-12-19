@@ -108,6 +108,15 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
 - **Why not all rules:** too many rules make noise, and people start to ignore the linter.
 - pyright uses `basic` mode. It finds wrong types without a type on every line.
 
+```toml
+extend-exclude = ["*.md"]
+```
+
+- **What:** ruff does not touch Markdown files.
+- **Why:** ruff 0.17 also formats Python code blocks inside Markdown. An explainer quotes code
+  with its indentation removed, so a wrapped line can fit on one line again. Ruff then joins it,
+  and the quote no longer matches the source. Found on lesson 01, 2026-12-19.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |
