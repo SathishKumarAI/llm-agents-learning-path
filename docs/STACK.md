@@ -40,9 +40,9 @@ are in `uv.lock` and, later, in `apps/web/ui/package-lock.json`.
 
 | Need | Choice | Version | Why this one |
 |---|---|---|---|
-| MCP specification | 2026-07-28 revision | | Stateless: no session handshake, version in each request |
-| MCP client in LangChain | `langchain-mcp-adapters` | 0.3.2 | MCP tools become LangChain tools. Lesson 15 checks that it works with the 2026-07-28 servers |
-| Own MCP server | `mcp` (official Python SDK, `FastMCP`) | 2.4.0 | The reference SDK. `fastmcp` 4.x is the larger third-party option |
+| MCP specification | 2025-11-25 in practice (see the next row); 2026-07-28 is the newest | | The 2026-07-28 revision is stateless, but it needs `mcp` 2.x |
+| MCP client in LangChain | `langchain-mcp-adapters` | 0.3.2 | MCP tools become LangChain tools. It needs `mcp>=1.24,<2`, so `uv` installs `mcp` 1.30.0 (measured in lesson 15) |
+| Own MCP server | `mcp` (official Python SDK, `mcp.server.fastmcp.FastMCP`) | 1.30.0 | The reference SDK, the same version as the client. `mcp` 2.x and `fastmcp` 4.x wait until the adapters support them |
 | Skills | Folders with `SKILL.md` (same layout as Claude Code skills) | | Only the name and description go in the prompt. The body loads on use |
 | Plugins | A folder with `plugin.json`: skills, tools, MCP config, hooks | | Same idea as Claude Code plugins |
 

@@ -45,7 +45,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 12 | [RAG: search a handbook, cite sources](lessons/12_rag/README.md) | done |
 | 13 | [LangGraph: your own graph](lessons/13_langgraph/README.md) | done |
 | 14 | [Multi-agent: supervisor and subagents](lessons/14_multi_agent/README.md) | done |
-| 15 | MCP client: use tools from MCP servers | next |
+| 15 | [MCP client: use tools from MCP servers](lessons/15_mcp_client/README.md) | done |
+| 16 | Build your own MCP server | next |
 
 The full list is in `docs/PLAN.md`.
 
