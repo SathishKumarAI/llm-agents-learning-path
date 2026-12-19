@@ -4,12 +4,12 @@ Date: 2026-12-19.
 
 ## Where I stopped
 
-Step 00 (repo scaffold) is on branch `chore/repo-scaffold`: tooling, CI, the explainer rule and
-its test, `docs/PLAN.md`, `docs/prompts/`.
+Step 00 (scaffold) is merged (PR #1). Lesson 01 (first model call) is on branch
+`feat/lesson-01-first-call`.
 
 ## Next action
 
-Build lesson 01 (`feat/lesson-01-first-call`) with `docs/prompts/build-lesson.md`.
+Build lesson 02 (`feat/lesson-02-messages-prompts`) with `docs/prompts/build-lesson.md`.
 
 ## Environment
 

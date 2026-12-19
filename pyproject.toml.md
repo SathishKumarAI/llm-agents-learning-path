@@ -43,14 +43,14 @@ dependencies = [
     "langchain-anthropic>=1.9",
     "langchain-openai>=1.8",
     "langchain-ollama>=1.2",
-    "pydantic-settings>=2.6",
+    "python-dotenv>=1.0",
 ]
 ```
 
-- **What:** LangChain, one package for each of the three providers, and `pydantic-settings`.
+- **What:** LangChain, one package for each of the three providers, and `python-dotenv`.
 - **Why:** LangChain splits each provider into its own package. We install all three so that you
   can change the provider with one environment variable and no install step.
-  `pydantic-settings` reads `.env` into a typed object (lesson 01).
+  `python-dotenv` copies `.env` into the environment, where the SDKs read the keys (lesson 01).
 - **Why `>=` and not `==`:** the exact versions are in `uv.lock`. The lock file makes every install
   the same. The `>=` here only says the oldest version that the code supports.
 - **How to think:** each dependency is code you did not read. Add one only if it removes more
@@ -107,6 +107,15 @@ select = ["E", "F", "I", "UP", "B", "SIM"]
   syntax. `B`: likely bugs. `SIM`: code that can be simpler.
 - **Why not all rules:** too many rules make noise, and people start to ignore the linter.
 - pyright uses `basic` mode. It finds wrong types without a type on every line.
+
+```toml
+extend-exclude = ["*.md"]
+```
+
+- **What:** ruff does not touch Markdown files.
+- **Why:** ruff 0.17 also formats Python code blocks inside Markdown. An explainer quotes code
+  with its indentation removed, so a wrapped line can fit on one line again. Ruff then joins it,
+  and the quote no longer matches the source. Found on lesson 01, 2026-12-19.
 
 ## What can go wrong
 

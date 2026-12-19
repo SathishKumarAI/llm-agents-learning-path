@@ -53,7 +53,7 @@ Each row is one branch and one pull request.
 
 | # | Branch | You learn | Goes into `agentkit` |
 |---|---|---|---|
-| 01 | `feat/lesson-01-first-call` | `init_chat_model`, three providers, tokens, cost | `config.py`, `models.py` |
+| 01 | `feat/lesson-01-first-call` | raw HTTP call, `init_chat_model`, three providers, tokens | `config.py`, `models.py` |
 | 02 | `feat/lesson-02-messages-prompts` | message roles, `ChatPromptTemplate`, few-shot | none |
 | 03 | `feat/lesson-03-streaming` | `.stream()`, `.astream_events()`, why UIs stream | stream helpers |
 | 04 | `feat/lesson-04-structured-output` | `with_structured_output`, Pydantic, retries | none |
@@ -120,7 +120,7 @@ Each row is one branch and one pull request.
 | # | Branch | Feature |
 |---|---|---|
 | 32 | `build/docker-compose` | Dockerfiles, compose with health checks: api, ui, postgres, ollama |
-| 33 | `feat/observability` | JSON logs, request IDs, token and cost metrics |
+| 33 | `feat/observability` | JSON logs, request IDs, token metrics, cost from a dated price table |
 | 34 | `build/release` | images to GHCR on a tag, version, CHANGELOG |
 
 ## Safety controls (from lesson 08)

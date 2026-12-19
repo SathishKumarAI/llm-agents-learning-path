@@ -11,7 +11,7 @@ dependencies = [
     "langchain-anthropic>=1.9",
     "langchain-openai>=1.8",
     "langchain-ollama>=1.2",
-    "pydantic-settings>=2.6",
+    "python-dotenv>=1.0",
 ]
 
 [dependency-groups]
@@ -36,6 +36,8 @@ testpaths = ["tests", "lessons"]
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+# Explainers quote code exactly as the source has it; ruff must not reflow those quotes.
+extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]

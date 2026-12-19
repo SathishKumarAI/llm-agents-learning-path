@@ -31,7 +31,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | # | Lesson | Status |
 |---|---|---|
 | 00 | Repo setup: uv, tests, CI, explainers | done |
-| 01 | First model call, three providers | next |
+| 01 | [First model call, three providers](lessons/01_first_call/README.md) | done |
+| 02 | Messages and prompts | next |
 
 The full list is in `docs/PLAN.md`.
 

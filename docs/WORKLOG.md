@@ -10,3 +10,15 @@
   The test failed first with 8 files listed, then passed after the explainers were written.
 - Added `docs/PLAN.md` (35 steps) and `docs/prompts/` (build, explain, review, session brief).
 - Not done: lesson code. Removal of the old empty folder, which needs the user's yes.
+
+## 2026-12-19: lesson 01, first model call
+
+- Added `lessons/01_first_call/`: the same question as raw HTTP (stdlib `urllib`) and through
+  LangChain, with token counts. Live run on `ollama:llama3.1:8b`: 69 tokens, 44 s with model load.
+- Added `agentkit.config` (settings from env and `.env`) and `agentkit.models.get_model()`.
+- Changed `pydantic-settings` to `python-dotenv`: the SDKs read keys from `os.environ`, and
+  `pydantic-settings` does not write there.
+- Measured: OpenAI fails at model creation with no key; Anthropic and Ollama fail at the first call.
+- Moved cost per token to step 33. A price table must be dated and checked, not guessed.
+- CI on PR #1 found `.env.example.md` ignored by `.env.*`. Fixed, and the explainer test now
+  checks git's list, not the disk.
