@@ -4,12 +4,13 @@ Date: 2026-12-19.
 
 ## Where I stopped
 
-Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. The plan now has
+Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. Lesson 02 (messages and prompts) is on branch `feat/lesson-02-messages-prompts`.
+The plan now has
 a browser agent part (steps 21 to 26), 41 steps in total.
 
 ## Next action
 
-Build lesson 02 (`feat/lesson-02-messages-prompts`) with `docs/prompts/build-lesson.md`.
+Build lesson 03 (`feat/lesson-03-streaming`) with `docs/prompts/build-lesson.md`.
 
 ## Environment
 
