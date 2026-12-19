@@ -35,7 +35,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 02 | [Messages and prompts](lessons/02_messages_prompts/README.md) | done |
 | 03 | [Streaming](lessons/03_streaming/README.md) | done |
 | 04 | [Structured output](lessons/04_structured_output/README.md) | done |
-| 05 | Runnables and fallbacks | next |
+| 05 | [Runnables and fallbacks](lessons/05_runnables/README.md) | done |
+| 06 | Tools and the agent loop by hand | next |
 
 The full list is in `docs/PLAN.md`.
 
