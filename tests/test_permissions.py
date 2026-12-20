@@ -182,3 +182,11 @@ def test_plan_mode_refuses_writes_and_commands_even_when_always_allowed():
     assert deny._refusal({"name": "run_command", "args": {"command": "git status"}, "id": "2"})
     assert deny._refusal({"name": "read_file", "args": {}, "id": "3"}) is None
     assert deny._refusal({"name": "write_todos", "args": {}, "id": "4"}) is None
+
+
+def test_ask_if_asks_only_when_its_check_says_so():
+    policy = default_policy()
+    policy.ask_if["browser_click"] = lambda args: "risky" if args["ref"] == "e7" else None
+    assert policy.decide("browser_click", {"ref": "e7"}) == "ask"
+    assert policy.decide("browser_click", {"ref": "e2"}) == "allow"
+    assert policy.decide("browser_type", {"ref": "e2"}) == "ask"  # not listed: asks as before

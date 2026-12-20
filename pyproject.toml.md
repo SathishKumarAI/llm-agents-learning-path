@@ -53,6 +53,8 @@ dependencies = [
   `python-dotenv` copies `.env` into the environment, where the SDKs read the keys (lesson 01).
 - **Why `>=` and not `==`:** the exact versions are in `uv.lock`. The lock file makes every install
   the same. The `>=` here only says the oldest version that the code supports.
+- **`python-multipart` (lesson 36):** Starlette needs it to read the upload form. It came before
+  only through `mcp` and `mlflow`. Code that imports a package must list it.
 - **How to think:** each dependency is code you did not read. Add one only if it removes more
   code than it adds.
 
@@ -60,10 +62,15 @@ dependencies = [
 
 ```toml
 [dependency-groups]
-dev = ["pytest>=8.3", "ruff>=0.8", "pyright>=1.1.390"]
+dev = [
+    "pytest>=8.3",
+    "ruff>=0.8",
+    "pyright>=1.1.390",
+    "httpx>=0.28",
+]
 ```
 
-- **What:** the test runner, the linter and formatter, and the type checker.
+- **What:** the test runner, the linter and formatter, the type checker, and `httpx` for the API tests.
 - **Why:** these three are the "build" for a Python project. CI runs all three.
 - **How to think:** a check that is not automatic does not get run. Put each check in CI.
 
@@ -75,7 +82,7 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agentkit"]
+packages = ["src/agentkit", "apps/cli/agent_cli", "apps/web/api/agent_web"]
 ```
 
 - **What:** tells `uv` how to install `agentkit` as a package.
@@ -88,7 +95,7 @@ packages = ["src/agentkit"]
 ```toml
 [tool.pytest.ini_options]
 addopts = "--import-mode=importlib -q"
-testpaths = ["tests", "lessons"]
+testpaths = ["tests", "lessons", "mcp_servers", "evals", "apps"]
 ```
 
 - **What:** pytest looks for tests in `tests/` and in each lesson folder.

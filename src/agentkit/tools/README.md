@@ -35,3 +35,4 @@ Tools that agents can call. One tool family per file. Import each tool from its 
 | 11 | `sql.py` |
 | 21 | `web.py` |
 | 22 | `browser.py` |
+| 36 | `browser.py`: `risky()`, `screenshot()`, `viewport`, the `actions` count |

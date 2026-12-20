@@ -91,3 +91,14 @@ def test_a_click_on_a_parent_of_a_risky_button_asks_and_shows_only_a_short_name(
     finally:
         b.close()
     assert asked and len(asked[0]) <= 61 and "4111" not in asked[0]
+
+
+def test_risky_names_the_risky_button_and_none_for_a_safe_or_bad_ref(site):
+    b = Browser(allow={urlsplit(site).netloc})
+    try:
+        page = b.open(f"{site}/checkout.html")
+        assert b.risky(ref(page, 'button "Buy now"')) == "Buy now"
+        assert b.risky(ref(page, 'button "Save for later"')) is None
+        assert b.risky("e999") is None and b.risky("not a ref") is None
+    finally:
+        b.close()

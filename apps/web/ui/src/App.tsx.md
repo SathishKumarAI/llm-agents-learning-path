@@ -60,6 +60,15 @@ is `hidden` until `menu` is true. Then it is `fixed inset-0` over the page.
 
 - **What:** the lock and Retry come from the items. No second state can disagree with them.
 
+### Block 5: files above the input (lesson 36)
+
+```tsx
+        <FileList files={chat.files} uploading={chat.uploading} />
+```
+
+- **What:** the names of the thread's files show above the input. `Composer` has the Attach
+  button.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

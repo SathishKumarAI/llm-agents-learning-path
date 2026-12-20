@@ -5,7 +5,7 @@ from langchain_core.embeddings import DeterministicFakeEmbedding
 
 from agentkit import config
 from agentkit.models import get_embeddings
-from agentkit.rag import build_store, load_markdown, make_search_tool
+from agentkit.rag import build_store, load_markdown, make_search_tool, split_text
 
 
 @pytest.fixture
@@ -58,3 +58,13 @@ def test_get_embeddings_sends_ollama_to_the_configured_url(monkeypatch):
     monkeypatch.setattr(config, "OLLAMA_BASE_URL", "http://ollama.test:1234")
     embeddings = get_embeddings("ollama:nomic-embed-text")
     assert embeddings.base_url == "http://ollama.test:1234"  # type: ignore[attr-defined]
+
+
+def test_split_text_keeps_text_with_no_heading_and_cuts_a_long_section():
+    plain = split_text("Bring 3 boxes.", "notes.txt")
+    assert [(c.page_content, c.metadata["source"], c.metadata["section"]) for c in plain] == [
+        ("Bring 3 boxes.", "notes.txt", "start")
+    ]
+    long = split_text("## One\n\n" + "word " * 1000, "long.md")
+    assert len(long) > 1 and all(len(c.page_content) <= config.UPLOAD_CHUNK_CHARS for c in long)
+    assert {c.metadata["section"] for c in long} == {"One"}

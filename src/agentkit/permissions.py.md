@@ -61,6 +61,8 @@ def decide(self, name: str, args: dict[str, Any]) -> Decision:
         return self._decide_command(str(args.get("command", "")))
     if name in self.allow_tools:
         return "allow"
+    if name in self.ask_if:
+        return "ask" if self.ask_if[name](args) else "allow"
     return "ask"  # write_file, edit_file, and any tool that the policy does not know
 
 def _decide_command(self, command: str) -> Decision:
@@ -82,6 +84,10 @@ def _decide_command(self, command: str) -> Decision:
   but not `lsblk` or `ls_secret_tool`.
 - **Why `allowed_commands` comes before the joiner check:** "always" is an explicit choice for one
   exact string. If a person said "always" to `ls; echo done`, that exact string runs again.
+- **Why `ask_if` (lesson 36):** some tools are risky only for some arguments. A browser click on
+  a link is safe; a click on "Buy now" is not. `ask_if[name](args)` returns a reason to ask, or
+  None. The reason is the question that the person sees. The check runs again on the resume, so
+  it must give the same answer for the same page.
 
 ### Block 4: always allow
 
@@ -118,12 +124,13 @@ class DenyMiddleware(AgentMiddleware):
   covers it.
 
 ```python
-ask = HumanInTheLoopMiddleware(
-    {
-        t.name: {"allowed_decisions": ["approve", "reject"], "when": needs_a_person}
-        for t in tools
-    }
-)
+def rule(name: str) -> InterruptOnConfig:
+    config = InterruptOnConfig(allowed_decisions=["approve", "reject"], when=needs_a_person)
+    if name in policy.ask_if:  # the reason is the question; else the default text
+        config["description"] = reason
+    return config
+
+ask = HumanInTheLoopMiddleware({t.name: rule(t.name) for t in tools})
 ```
 
 - **What:** the prebuilt middleware pauses the agent for a call when `when(request)` is true.
@@ -131,6 +138,9 @@ ask = HumanInTheLoopMiddleware(
   format, resume, the reject message). Our code only decides **which** calls need a person.
 - **Why every tool is in the map:** a tool with no entry is auto-approved by this middleware. So
   each tool gets an entry, and `when` decides. A new tool cannot slip through by accident.
+- **Why a `description` only for `ask_if` tools (lesson 36):** the HITL default text names the
+  tool and its arguments. For a click that is `{"ref": "e5"}`, which says nothing to a person.
+  The reason says "Click 'Buy now' in the browser?".
 - **Why no "edit" decision:** "edit" lets the person change the call before it runs. It is useful,
   but the terminal prompt would need an editor. It can be added in the CLI (lesson 30).
 

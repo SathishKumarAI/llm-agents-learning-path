@@ -1,14 +1,24 @@
-/* The chat's behaviour: which thread is open, its items, the stream, Stop, Retry, approvals.
+/* The chat's behaviour: which thread is open, its items and files, the stream, Stop, Retry,
+ * approvals and uploads.
  * Owns: all React state of the app and every call to api.ts.
  * Does not own: how events change the items (chat.ts) or any markup (App.tsx, components/). */
 import { useCallback, useEffect, useRef, useState } from "react";
 import * as api from "./api";
-import { type ApiEvent, applyEvent, fromHistory, type Item, lastQuestion } from "./chat";
+import {
+  type ApiEvent,
+  applyEvent,
+  fromHistory,
+  type Item,
+  lastQuestion,
+  withPending,
+} from "./chat";
 
 export function useChat() {
   const [threads, setThreads] = useState<api.Thread[]>([]);
   const [threadId, setThreadId] = useState<string | null>(null);
   const [items, setItems] = useState<Item[]>([]);
+  const [files, setFiles] = useState<api.ThreadFile[]>([]);
+  const [uploading, setUploading] = useState(false);
   const [busy, setBusy] = useState(false);
   const [models, setModels] = useState<string[]>([]);
   const [model, setModel] = useState("");
@@ -52,23 +62,46 @@ export function useChat() {
     [refreshThreads],
   );
 
+  /** The open thread's id. A new chat gets one from the API at its first message or file. */
+  const ensureThread = useCallback(async (): Promise<string | null> => {
+    if (threadId !== null) return threadId;
+    try {
+      const id = await api.newThread();
+      setThreadId(id);
+      return id;
+    } catch (error) {
+      setProblem((error as Error).message);
+      return null;
+    }
+  }, [threadId]);
+
   const send = useCallback(
     async (text: string, keep?: Item[]) => {
-      let id = threadId;
-      if (id === null) {
-        try {
-          id = await api.newThread();
-        } catch (error) {
-          setProblem((error as Error).message);
-          return;
-        }
-        setThreadId(id);
-      }
-      const thread = id;
+      const thread = await ensureThread();
+      if (thread === null) return;
       setItems((now) => [...(keep ?? now), { kind: "user", text }]);
       await run((signal) => api.sendMessage(thread, text, model, signal));
     },
-    [threadId, model, run],
+    [ensureThread, model, run],
+  );
+
+  /** Put one file into the thread's search. A refusal (type, size) shows in the banner. */
+  const attach = useCallback(
+    async (file: File) => {
+      const thread = await ensureThread();
+      if (thread === null) return;
+      setUploading(true);
+      setProblem("");
+      try {
+        const row = await api.uploadFile(thread, file);
+        setFiles((now) => [...now, row]);
+      } catch (error) {
+        setProblem((error as Error).message);
+      } finally {
+        setUploading(false);
+      }
+    },
+    [ensureThread],
   );
 
   const stop = useCallback(() => controller.current?.abort(), []);
@@ -99,9 +132,16 @@ export function useChat() {
     setThreadId(id);
     setProblem("");
     setItems([]);
+    setFiles([]);
     if (id === null) return;
     try {
-      setItems(fromHistory(await api.getMessages(id)));
+      const [saved, pending, attached] = await Promise.all([
+        api.getMessages(id),
+        api.getPending(id),
+        api.listFiles(id),
+      ]);
+      setItems(withPending(fromHistory(saved), pending));
+      setFiles(attached);
     } catch (error) {
       setProblem((error as Error).message);
     }
@@ -120,6 +160,16 @@ export function useChat() {
     [threadId, open, refreshThreads],
   );
 
-  return { threads, threadId, items, busy, models, model, setModel, problem,
-    send, stop, retry, answer, open, remove };
+  // The open thread is in the URL (#<id>), so a reload opens it again: with its approval card.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) void open(id);
+  }, [open]);
+  useEffect(() => {
+    const hash = threadId === null ? "" : `#${encodeURIComponent(threadId)}`;
+    window.history.replaceState(null, "", `${window.location.pathname}${hash}`);
+  }, [threadId]);
+
+  return { threads, threadId, items, files, uploading, busy, models, model, setModel, problem,
+    send, attach, stop, retry, answer, open, remove };
 }

@@ -19,7 +19,7 @@ port, set `AGENT_API=http://127.0.0.1:8735` before `npm run dev`.
 |---|---|
 | `npm run dev` | the dev server, with the `/api` proxy |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Vitest: the SSE parser, the reducer, the two cards |
+| `npm test` | Vitest: the SSE parser, the reducer, the cards |
 | `npm run build` | `dist/`, the files that a web server can send |
 
 The model picker shows `GET /models`. Set `WEB_MODELS=ollama:llama3.1:8b,ollama:gpt-oss:20b` in
@@ -34,7 +34,8 @@ The model picker shows `GET /models`. Set `WEB_MODELS=ollama:llama3.1:8b,ollama:
 | A request, an HTTP error message | `src/api.ts` |
 | How the bytes of a stream become events | `src/sse.ts` |
 | How an event or a saved message becomes an item on screen | `src/chat.ts` |
-| Send, Stop, Retry, Approve, open or delete a thread | `src/useChat.ts` |
+| Send, Stop, Retry, Approve, Attach, open or delete a thread | `src/useChat.ts` |
+| The file types that the picker shows | `src/config.ts` (`UPLOAD_ACCEPT`) |
 | The page layout, the phone menu | `src/App.tsx` |
 | One part of the page | `src/components/` (see its README) |
 | The `/api` proxy, the plugins, the test settings | `vite.config.ts` |

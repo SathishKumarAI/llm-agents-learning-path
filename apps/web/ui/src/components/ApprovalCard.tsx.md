@@ -54,6 +54,18 @@ cannot send a second resume, which the API refuses with 409.
 - **Why `type="button"`:** a button in a form sends the form by default.
 - **One card for all calls:** one click answers each paused call of the turn the same way.
 
+### Block 4: the question (lesson 36)
+
+```tsx
+          {request.description && (
+            <p className="my-1 text-ctp-text">{request.description.split("\n")[0]}</p>
+          )}
+```
+
+- **What:** the policy's question, like "Click 'Buy now' in the browser? It can buy, pay, send or
+  delete.". Only the first line: the default text of other tools repeats the arguments.
+- **Why:** the first live run showed only `"ref": "f2e5"` for a click. A person cannot judge that.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

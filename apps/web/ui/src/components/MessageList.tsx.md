@@ -62,6 +62,18 @@ const code = createCodePlugin({ themes: [CODE_THEME, CODE_THEME] });
 - **What:** a screen reader reads an error when it shows.
 - **Why a notice is not an alert:** "Stopped." is what the person asked for. It is not news.
 
+### Block 4: room at the end (lesson 36)
+
+```tsx
+      <div ref={end} className="h-10 shrink-0" />
+```
+
+- **What:** the scroll anchor has a height of 40 px.
+- **Why:** the scroll to the end stops at the anchor, so the list's own bottom padding never
+  showed. Measured at 375 px wide (2026-12-19): the last item was 17 px from the input before, and
+  56 px after.
+- **The live view:** a `screen` item shows as `ScreenCard`.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

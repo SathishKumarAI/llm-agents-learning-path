@@ -110,3 +110,20 @@ def test_refs_change_after_a_navigation_so_an_old_ref_asks_for_a_new_snapshot(br
     assert re.search(r"\[ref=f\d+e\d+\]", out)
     with pytest.raises(ValueError, match="take a new snapshot"):
         browser.click(products)  # the ref was from the old page
+
+
+def test_a_screenshot_is_a_jpeg_of_the_viewport_and_actions_are_counted(site):
+    b = Browser(allow={urlsplit(site).netloc}, viewport=(400, 300))
+    try:
+        assert b.actions == 0
+        b.open(f"{site}/index.html")
+        b.snapshot()  # reads only: not an action
+        url, jpeg = b.screenshot(quality=40)
+        assert b.actions == 1
+    finally:
+        b.close()
+    assert url == f"{site}/index.html" and jpeg[:3] == b"\xff\xd8\xff"
+    # A JPEG's SOF0 block holds the height and width, each in 2 bytes.
+    at = jpeg.index(b"\xff\xc0")
+    assert int.from_bytes(jpeg[at + 5 : at + 7]) == 300
+    assert int.from_bytes(jpeg[at + 7 : at + 9]) == 400

@@ -1,24 +1,27 @@
 /* The chat as data: the API's events and saved messages become a list of items to show.
- * Owns: the event and item types, applyEvent() (the reducer) and fromHistory().
+ * Owns: the event and item types, applyEvent() (the reducer), fromHistory(), withPending()
+ * and sourcesOf().
  * Does not own: the network (api.ts), React state (useChat.ts) or how an item looks (components). */
 
 export type Args = Record<string, unknown>;
 export type ApprovalRequest = { name: string; args: Args; description?: string };
 
-// The six events of apps/web/api/agent_web/sse.py. `type` is in each event's data.
+// The seven events of apps/web/api/agent_web/sse.py. `type` is in each event's data.
 export type ApiEvent =
   | { type: "text"; text: string }
   | { type: "tool_call"; id: string; name: string; args: Args }
   | { type: "tool_result"; id: string; content: string; error: boolean }
   | { type: "approval"; requests: ApprovalRequest[] }
   | { type: "done"; input_tokens: number; output_tokens: number }
-  | { type: "error"; message: string };
+  | { type: "error"; message: string }
+  | { type: "screenshot"; url: string; data: string }; // data: a base64 JPEG (lesson 36)
 
 export type Item =
   | { kind: "user"; text: string }
   | { kind: "assistant"; text: string }
   | { kind: "tool"; id: string; name: string; args: Args; result?: string; error?: boolean }
   | { kind: "approval"; requests: ApprovalRequest[]; answer?: "approve" | "reject" }
+  | { kind: "screen"; url: string; data: string; frames: number } // the live browser view
   | { kind: "notice"; text: string }
   | { kind: "error"; text: string };
 
@@ -55,6 +58,18 @@ export function applyEvent(items: Item[], event: ApiEvent): Item[] {
       return [...items, { kind: "approval", requests: event.requests }];
     case "error":
       return [...items, { kind: "error", text: event.message }];
+    case "screenshot": {
+      // One live view card for each turn. A new frame replaces its picture and moves the card
+      // to the end, under the newest action, so the person does not scroll up to see it.
+      const turn = items.findLastIndex((item) => item.kind === "user");
+      const at = items.findLastIndex((item, i) => item.kind === "screen" && i > turn);
+      const card = items[at];
+      if (card?.kind !== "screen") {
+        return [...items, { kind: "screen", url: event.url, data: event.data, frames: 1 }];
+      }
+      const next = { ...card, url: event.url, data: event.data, frames: card.frames + 1 };
+      return [...items.filter((_, i) => i !== at), next];
+    }
     case "done":
       return items;
   }
@@ -74,6 +89,18 @@ export function fromHistory(rows: SavedMessage[]): Item[] {
     }
   }
   return items;
+}
+
+/** A saved thread that waits for an approval (GET /threads/{id}/pending): its card again,
+ * so a reload does not lose the question and the next message is not a 409. */
+export function withPending(items: Item[], requests: ApprovalRequest[]): Item[] {
+  return requests.length > 0 ? [...items, { kind: "approval", requests }] : items;
+}
+
+/** The sources in a search_files result, each once: "(source: notes.md > Packing)". */
+export function sourcesOf(result: string): string[] {
+  const found = [...result.matchAll(/\(source: (.+?)\)$/gm)].map((match) => match[1]);
+  return [...new Set(found)];
 }
 
 /** The question to send again on Retry, and the items to keep: all before that question. */

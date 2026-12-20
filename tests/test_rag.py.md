@@ -34,6 +34,15 @@ out = make_search_tool(store, k=2).invoke({"query": "refund"})
 - **Why `DeterministicFakeEmbedding` here:** this test checks the **format** and the **count**, not
   which chunk ranks first. Random vectors are fine for that.
 
+### Block 3: one text, with no heading (lesson 36)
+
+```python
+plain = split_text("Bring 3 boxes.", "notes.txt")
+```
+
+- **What:** a `.txt` with no `##` is kept as one chunk with the section `start`. A long section is
+  cut to chunks of `UPLOAD_CHUNK_CHARS` or fewer, and each keeps its section name.
+
 ## Try it
 
 1. Change `k=1` to `k=10` in the limit test. Check: the count is 3 (there are only 3 chunks).

@@ -71,6 +71,20 @@ export const sendMessage = (id: string, text: string, model: string, signal: Abo
 - **Why also on resume:** after the tool runs, the model answers again. It must be the same one.
   The browser check saw `"model": "ollama:qwen38-27b"` in each POST body.
 
+### Block 4: files and the pending approval (lesson 36)
+
+```ts
+export const uploadFile = async (id: string, file: File): Promise<ThreadFile> => {
+  const form = new FormData();
+  form.append("file", file);
+  return (await call(paths.files(id), { method: "POST", body: form })).json();
+};
+```
+
+- **What:** the browser writes the multipart body, its boundary and its `Content-Length`. No
+  `content-type` header is set here: a hand-made one would have no boundary.
+- **`getPending`:** gives the `requests` of `GET /threads/{id}/pending`.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

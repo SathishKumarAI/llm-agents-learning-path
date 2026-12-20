@@ -1,16 +1,19 @@
-/* The input at the bottom: the question, the model picker, Send or Stop, and Retry.
+/* The input at the bottom: the question, Attach, the model picker, Send or Stop, and Retry.
  * Owns: the keys (Enter sends, Shift+Enter is a new line) and the text being typed.
- * Does not own: what Send, Stop and Retry do (useChat.ts). */
-import { type KeyboardEvent, useState } from "react";
+ * Does not own: what Send, Attach, Stop and Retry do (useChat.ts). */
+import { type KeyboardEvent, useRef, useState } from "react";
+import { UPLOAD_ACCEPT } from "../config";
 
 type Props = {
   busy: boolean;
+  uploading: boolean;
   locked: boolean; // the thread waits for Approve or Reject: a new message would be a 409
   canRetry: boolean;
   models: string[];
   model: string;
   onModel: (name: string) => void;
   onSend: (text: string) => void;
+  onAttach: (file: File) => void;
   onStop: () => void;
   onRetry: () => void;
 };
@@ -19,6 +22,7 @@ const button = "rounded-md px-3 py-1.5 text-sm font-medium disabled:opacity-50";
 
 export function Composer(props: Props) {
   const [text, setText] = useState("");
+  const picker = useRef<HTMLInputElement>(null);
   const blocked = props.busy || props.locked;
 
   const submit = () => {
@@ -56,6 +60,28 @@ export function Composer(props: Props) {
           className="block w-full resize-none bg-transparent px-2 py-1 text-ctp-text placeholder:text-ctp-overlay1 focus:outline-none"
         />
         <div className="flex flex-wrap items-center gap-2 pt-2">
+          {/* A real button opens the hidden file input: it takes focus and Enter like any button. */}
+          <input
+            ref={picker}
+            type="file"
+            accept={UPLOAD_ACCEPT}
+            className="hidden"
+            data-testid="file-input"
+            onChange={(event) => {
+              const file = event.target.files?.[0];
+              event.target.value = ""; // the same file again fires onChange again
+              if (file) props.onAttach(file);
+            }}
+          />
+          <button
+            type="button"
+            disabled={props.uploading}
+            onClick={() => picker.current?.click()}
+            title="Attach a text or Markdown file. The agent can search it."
+            className={`${button} border border-ctp-surface2`}
+          >
+            Attach
+          </button>
           <label htmlFor="model" className="sr-only">
             Model
           </label>

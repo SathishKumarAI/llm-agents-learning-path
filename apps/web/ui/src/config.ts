@@ -11,7 +11,13 @@ export const paths = {
   thread: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}`,
   messages: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}/messages`,
   resume: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}/resume`,
+  pending: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}/pending`,
+  files: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}/files`,
 };
+
+// The file picker shows only these. The API checks again (config.py UPLOAD_SUFFIXES): a browser
+// can send any file.
+export const UPLOAD_ACCEPT = ".md,.markdown,.txt,text/markdown,text/plain";
 
 // Shiki's name for the code colour theme. Light and dark are the same: the page is always dark.
 export const CODE_THEME = "catppuccin-mocha";

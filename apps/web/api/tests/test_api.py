@@ -1,18 +1,23 @@
 import json
 
 from fastapi.testclient import TestClient
+from langchain_core.embeddings import DeterministicFakeEmbedding
 
 from agent_web.agent import make_agent
 from agent_web.app import create_app
 from agent_web.threads import title_of
 from agentkit.testing import ToolCallingFake, fake_model, tool_call
 
+FAKE_EMBEDDINGS = DeterministicFakeEmbedding(size=8)  # no Ollama in a test
+
 
 def client(tmp_path, model) -> TestClient:
     """The real web agent on tmp_path, a scripted model, history in memory."""
-    return TestClient(
-        create_app(lambda saver, _name: make_agent(saver, model=model, root=tmp_path), "")
-    )
+
+    def factory(saver, web, _name):
+        return make_agent(saver, web, model=model, root=tmp_path)
+
+    return TestClient(create_app(factory, "", embeddings=FAKE_EMBEDDINGS))
 
 
 def events(response) -> list[dict]:
@@ -123,14 +128,26 @@ def test_a_long_first_question_is_cut_for_the_title():
 def test_the_model_picker_lists_the_models_and_a_message_uses_the_one_it_names(tmp_path):
     made: list[str] = []
 
-    def factory(saver, name):
+    def factory(saver, web, name):
         made.append(name)
-        return make_agent(saver, model=fake_model(f"I am {name}."), root=tmp_path)
+        return make_agent(saver, web, model=fake_model(f"I am {name}."), root=tmp_path)
 
-    with TestClient(create_app(factory, "", models=["fake:a", "fake:b"])) as c:
+    with TestClient(create_app(factory, "", ["fake:a", "fake:b"], FAKE_EMBEDDINGS)) as c:
         assert c.get("/models").json() == ["fake:a", "fake:b"]
         first = events(c.post("/threads/t1/messages", json={"text": "hi"}))
         second = events(c.post("/threads/t1/messages", json={"text": "hi", "model": "fake:b"}))
         assert c.post("/threads/t1/messages", json={"text": "hi", "model": "x"}).status_code == 422
     assert first[0]["text"] + second[0]["text"] == "I am fake:a.I am fake:b."
     assert made == ["fake:a", "fake:b"]  # one agent for each model, made at its first use
+
+
+def test_pending_shows_the_paused_call_so_a_reload_can_show_the_approval_card(tmp_path):
+    with client(tmp_path, fake_model(write("a.txt"), "Done.")) as c:
+        assert c.get("/threads/t1/pending").json() == {"requests": []}
+        c.post("/threads/t1/messages", json={"text": "write a.txt"})
+        asked = c.get("/threads/t1/pending").json()["requests"]  # a new request, as after reload
+        assert [(r["name"], r["args"]) for r in asked] == [
+            ("write_file", {"path": "a.txt", "content": "hi"})
+        ]
+        c.post("/threads/t1/resume", json={"decisions": [{"type": "approve"}]})
+        assert c.get("/threads/t1/pending").json() == {"requests": []}

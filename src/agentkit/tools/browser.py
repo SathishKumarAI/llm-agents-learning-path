@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 
 from langchain_core.tools import BaseTool, tool
 from playwright.sync_api import Error as PlaywrightError
-from playwright.sync_api import Route, sync_playwright
+from playwright.sync_api import Route, ViewportSize, sync_playwright
 
 from agentkit import config
 from agentkit.tools.web import BlockedURLError, Resolver, check_url, dns
@@ -36,14 +36,20 @@ class Browser:
         approve_site: Callable[[str], bool] | None = None,
         confirm_action: Callable[[str], bool] | None = None,
         trace_path: str | Path | None = None,
+        viewport: tuple[int, int] | None = None,
     ):
         """cdp_endpoint: attach to a running Chrome (lesson 24) instead of starting one.
         approve_site: asked once for each new host before the browser goes there; None = all.
         confirm_action: asked before each click on a risky element (lesson 26); None = refuse.
-        trace_path: write a Playwright trace (actions, screenshots, DOM) there on close."""
+        trace_path: write a Playwright trace (actions, screenshots, DOM) there on close.
+        viewport: (width, height) of the page; None = Playwright's 1280 x 720 (lesson 36)."""
         self.allow, self.resolve, self.headless = set(allow), resolve, headless
         self.cdp_endpoint, self.approve_site = cdp_endpoint, approve_site
         self.confirm_action, self.trace_path = confirm_action, trace_path
+        self.viewport: ViewportSize | None = (
+            {"width": viewport[0], "height": viewport[1]} if viewport else None
+        )
+        self.actions = 0  # open, click and type done so far: a new count = a new page to show
         self.approved: set[str] = set()
         self.refused: set[str] = set()  # a "no" is kept, so the person is not asked again
         self.blocked: list[str] = []  # requests that the guard stopped since the last snapshot
@@ -64,7 +70,7 @@ class Browser:
         self.refused.add(host)
         return False
 
-    def _run(self, fn: Callable[[], str]) -> str:
+    def _run[T](self, fn: Callable[[], T]) -> T:
         return self._worker.submit(fn).result()
 
     def _guard(self, route: Route) -> None:
@@ -97,7 +103,7 @@ class Browser:
                 self._page.route("**/*", self._guard)
             else:
                 browser = self._pw.chromium.launch(headless=self.headless)
-                context = browser.new_context()
+                context = browser.new_context(viewport=self.viewport)  # None = the default size
                 context.route("**/*", self._guard)  # also covers pages that open in a new tab
                 if self.trace_path:
                     # Only in our own browser: in the person's browser it would record their tabs.
@@ -126,6 +132,7 @@ class Browser:
     def _settle(self) -> None:
         # shortcut: a fixed wait for the page's scripts; a site with slow updates needs a wait-for.
         page = self._page_now()
+        self.actions += 1
         page.wait_for_timeout(config.BROWSER_SETTLE_MS)
         if page.url.startswith("chrome-error://"):  # a blocked navigation: back to the last page
             page.go_back()
@@ -149,16 +156,35 @@ class Browser:
     def snapshot(self) -> str:
         return self._run(self._snapshot)
 
+    @staticmethod
+    def _risky_name(element: Any) -> str | None:
+        """The risky line of the element's text, or None. All the text inside counts (a click on a
+        parent lands on what is at its center), but only the risky line is shown: the whole text
+        of a page can hold a card number."""
+        name = element.evaluate(
+            "e => (e.getAttribute('aria-label') || e.innerText || e.value || '').trim()"
+        )
+        if not _RISKY.search(name):
+            return None
+        return next(line for line in name.splitlines() if _RISKY.search(line)).strip()[:60]
+
+    def risky(self, ref: str) -> str | None:
+        """The name that makes a click on this ref risky, or None (also for a bad ref: the click
+        itself then gives the error). For an approval step before the click (lesson 36)."""
+
+        def go() -> str | None:
+            try:
+                return self._risky_name(self._locate(ref))
+            except ValueError:
+                return None
+
+        return self._run(go)
+
     def click(self, ref: str) -> str:
         def go() -> str:
             element = self._locate(ref)
-            name = element.evaluate(
-                "e => (e.getAttribute('aria-label') || e.innerText || e.value || '').trim()"
-            )
-            if _RISKY.search(name):
-                # All the text inside counts (a click on a parent lands on what is at its center),
-                # but show only the risky line: the whole text of a page can hold a card number.
-                name = next(line for line in name.splitlines() if _RISKY.search(line)).strip()[:60]
+            name = self._risky_name(element)
+            if name is not None:
                 if self.confirm_action is None:
                     raise PermissionError(f"clicking {name!r} needs the person's approval")
                 if not self.confirm_action(name):
@@ -166,6 +192,15 @@ class Browser:
             element.click()
             self._settle()
             return self._snapshot()
+
+        return self._run(go)
+
+    def screenshot(self, quality: int = config.SCREENSHOT_QUALITY) -> tuple[str, bytes]:
+        """(the URL, a JPEG of what the page shows now): the viewport, not the whole page."""
+
+        def go() -> tuple[str, bytes]:
+            page = self._page_now()
+            return page.url, page.screenshot(type="jpeg", quality=quality)
 
         return self._run(go)
 

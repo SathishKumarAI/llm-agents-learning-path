@@ -27,6 +27,9 @@ SELECTOR = {"loop_factory": asyncio.SelectorEventLoop}
 - **What:** `TestClient` runs the app on an anyio event loop. On Windows, that is the
   `ProactorEventLoop`, which psycopg refuses. `backend_options` gives it the selector loop.
 
+The factory gets `(saver, web, name)` since lesson 36. `web` holds the shared file store and
+browser; this test passes it on to `make_agent` and does not use it.
+
 ## Try it
 1. Start the container from the lesson README. Run
    `DATABASE_URL=postgresql://agent:lesson34@127.0.0.1:55434/agent uv run pytest apps/web -v`.

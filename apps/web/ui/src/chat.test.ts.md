@@ -44,6 +44,15 @@ const run = (events: ApiEvent[], start: Item[] = []) => events.reduce(applyEvent
 | finds the last question and keeps only the items before it | Retry that keeps the failed answer |
 | locks the input only while the last approval has no answer | a 409 from a send while paused |
 
+### Block 4: the live view and the sources (lesson 36)
+
+```ts
+    expect(items.map((item) => item.kind)).toEqual(["tool", "tool", "screen"]); // under the newest
+```
+
+- **What:** two frames in one turn give one card with `frames: 2`, after the last tool card. A new
+  question starts a new card. `sourcesOf` gives each source once. `withPending` adds the card.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

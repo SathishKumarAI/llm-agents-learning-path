@@ -62,6 +62,20 @@ placeholder says why. Idle: Send and, after a question, Retry.
 - **What:** the names come from `GET /models`. The picked name goes with each message and resume.
 - **Why a native `<select>`:** it has keyboard support and a phone's own picker with no script.
 
+### Block 5: Attach (lesson 36)
+
+```tsx
+          <input
+            ref={picker}
+            type="file"
+            accept={UPLOAD_ACCEPT}
+            className="hidden"
+```
+
+- **What:** a hidden file input, opened by a real Attach button. The button takes focus and
+  Enter like any button.
+- **Why `event.target.value = ""`:** a second pick of the same file must fire `onChange` again.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

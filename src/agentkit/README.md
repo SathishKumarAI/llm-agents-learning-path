@@ -63,3 +63,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 25 | `researcher.py` |
 | 27 | `tracing.py` |
 | 28 | `evals.py` |
+| 36 | `split_text`, `format_hits` in `rag.py`; `Policy.ask_if` in `permissions.py`; `Browser.risky`, `Browser.screenshot` |
