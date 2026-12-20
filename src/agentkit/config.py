@@ -69,3 +69,6 @@ SEARCH_RESULTS = 5
 # Browser (lesson 22). SETTLE_MS: wait after an action, so a page's own scripts can update it.
 BROWSER_TIMEOUT_MS = 10_000
 BROWSER_SETTLE_MS = 500
+# A click on an element whose name has one of these words needs the person's yes (lesson 26).
+RISKY_WORDS = ("buy", "pay", "order", "checkout", "purchase", "delete", "remove", "send",
+               "transfer", "confirm", "cancel", "subscribe")  # fmt: skip

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Checkout - Brightwater Bikes</title></head>
+<body>
+  <h1>Checkout</h1>
+  <p>Item: Volt Cargo, 3150</p>
+  <p>Card on file: 4111 1111 1111 1111. Receipt to ada.rao@example.com.</p>
+  <button id="buy">Buy now</button>
+  <button id="save">Save for later</button>
+  <p id="result" role="status"></p>
+  <script>
+    document.getElementById("buy").onclick = () => { result.textContent = "Order placed: 3150 charged"; };
+    document.getElementById("save").onclick = () => { result.textContent = "Saved for later"; };
+  </script>
+</body>
+</html>

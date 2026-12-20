@@ -127,6 +127,35 @@ if field.evaluate("e => e.type") == "password":
 
 - **Why:** an agent that types passwords must hold them. The person signs in; the agent goes on.
 
+### Block 7: risky clicks and a trace (lesson 26)
+
+```python
+if _RISKY.search(name):
+    # All the text inside counts (a click on a parent lands on what is at its center),
+    # but show only the risky line: the whole text of a page can hold a card number.
+    name = next(line for line in name.splitlines() if _RISKY.search(line)).strip()[:60]
+    if self.confirm_action is None:
+        raise PermissionError(f"clicking {name!r} needs the person's approval")
+    if not self.confirm_action(name):
+        raise PermissionError(f"the person said no to clicking {name!r}")
+```
+
+- **What:** `name` is the element's `aria-label`, text or value. A whole-word match with
+  `config.RISKY_WORDS` stops the click until the person says yes. No `confirm_action` means no.
+- **Why all the text inside:** live, llama3.1:8b clicked the page's container. Playwright clicks at
+  the center, which can be the "Buy now" button. So the container counts as risky.
+- **Why the short name:** the first version showed the container's whole text in the question,
+  with the card number in it.
+
+```python
+if self.trace_path:
+    # Only in our own browser: in the person's browser it would record their tabs.
+    context.tracing.start(screenshots=True, snapshots=True)
+```
+
+- **What:** `close()` writes the trace. `uv run playwright show-trace <path>` shows each action with
+  a screenshot and the DOM before and after.
+
 ## Try it
 
 1. Make a page that calls `fetch("http://127.0.0.1:8765/mcp")` in a script, serve it, and open it.
