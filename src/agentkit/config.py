@@ -57,3 +57,11 @@ RAG_TOP_K = 3
 
 # Hooks (lesson 19). A hook that runs longer than this is stopped, and the tool call is blocked.
 HOOK_TIMEOUT_S = 10
+
+# Web (lesson 21). Wikimedia and most sites ask for a User-Agent with contact details.
+WEB_USER_AGENT = (
+    "llm-agents-learning-path/0.1 (https://github.com/SathishKumarAI/llm-agents-learning-path)"
+)
+WEB_TIMEOUT_S = 15
+MAX_FETCH_BYTES = 3_000_000  # stop reading a page after 3 MB
+SEARCH_RESULTS = 5

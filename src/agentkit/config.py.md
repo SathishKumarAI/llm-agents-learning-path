@@ -131,6 +131,21 @@ HOOK_TIMEOUT_S = 10
 - **Why 10 s:** a hook runs on every matching tool call. A slow hook slows the whole agent. 10 s is
   enough for a formatter or a scanner on one file.
 
+### Block 9: web
+
+```python
+# Web (lesson 21). Wikimedia and most sites ask for a User-Agent with contact details.
+WEB_USER_AGENT = "llm-agents-learning-path/0.1 (https://github.com/SathishKumarAI/llm-agents-learning-path)"
+WEB_TIMEOUT_S = 15
+MAX_FETCH_BYTES = 3_000_000  # stop reading a page after 3 MB
+SEARCH_RESULTS = 5
+```
+
+- **Why the repo URL in the User-Agent:** Wikimedia answered 403 to a User-Agent with no contact.
+  A public project URL is a contact that does not expose anyone's email address.
+- **Why 3 MB:** the Python page on Wikipedia is about 1 MB of HTML. 3 MB fits real pages and stops
+  a huge download.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

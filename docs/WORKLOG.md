@@ -253,3 +253,16 @@
   first. The broken run's model blamed "the warranty system" for our bug.
 - Live after the fix, `qwen38-27b` (15.8 s): loaded the skill, checked the rule with the plugin's
   tool, asked for a photo, then filed claim 1001.
+
+## 2026-12-19: lesson 21, web fetch and search
+
+- Added `agentkit/tools/web.py`: `check_url` (http(s) only; every resolved address must be
+  `is_global`; checked again on each redirect), `fetch` (manual redirects, text types only, 3 MB
+  cap, trafilatura Markdown), `web_search` (Wikipedia API) and `fetch_page`.
+- Live, `qwen38-27b`: "1991, Guido van Rossum" with the Wikipedia URL; the metadata URL was blocked.
+  Real DNS: `localhost` is `::1` on this machine (blocked).
+- Found: Wikimedia 403 with no contact in the User-Agent (fixed with the repo URL); a JavaScript
+  page gave empty text and the model fetched it 8 times (now a clear "no readable text" message;
+  it still came back 3 times, so the call limit is the guard); a search error surfaced as a bare
+  `KeyError: 'query'` (now the API's message).
+- Known limit: DNS rebinding between the check and the connect; noted for step 37.
