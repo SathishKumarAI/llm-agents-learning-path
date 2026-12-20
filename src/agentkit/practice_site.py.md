@@ -29,6 +29,19 @@ def log_message(self, format: str, *args: object) -> None:  # no line for each r
 
 - **Why:** the standard handler prints a line for each request, which hides the lesson's output.
 
+### Block 3: dropped connections are normal
+
+```python
+class _QuietServer(ThreadingHTTPServer):
+    def handle_error(self, request: object, client_address: object) -> None:
+        # A browser often opens a spare connection and drops it. That is normal, not an error.
+        if not isinstance(sys.exc_info()[1], ConnectionError):
+            super().handle_error(request, client_address)  # type: ignore[arg-type]
+```
+
+- **Why:** in lesson 24, Chrome dropped a spare connection, and the server printed a
+  `ConnectionResetError` traceback in the middle of the lesson's output. Other errors still print.
+
 ## Try it
 
 1. Run `uv run python -c "from agentkit.practice_site import serve; import time; s = serve(); print(s.__enter__()); time.sleep(60)"`
