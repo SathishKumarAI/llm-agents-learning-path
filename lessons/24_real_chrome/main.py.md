@@ -16,7 +16,7 @@ the person's own browser.
 ```python
 chrome = subprocess.Popen(
     [executable, f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
-     "--headless=new", "about:blank"],
+     "--headless=new", "about:blank", *NO_SANDBOX],
     ...
 )
 ...
@@ -26,6 +26,9 @@ finally:
 ```
 
 - **What:** Playwright's own Chromium, a free port, a new temporary profile.
+- **Why `NO_SANDBOX` on Linux:** Ubuntu 23.10 and later block Chrome's sandbox for a normal user.
+  Playwright's own launch passes `--no-sandbox` there. Without it, the first CI run got
+  `ECONNREFUSED`, and the wait loop now raises a clear error if the port never opens.
 - **Why we stop it ourselves:** we started this process, so we stop it, by its handle. The lesson
   never stops a process that it did not start.
 

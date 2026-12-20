@@ -36,6 +36,9 @@ TASK = (
     "Then open the 'Bicycles on Wikipedia' link and tell me the first sentence."
 )
 LINK_TASK = "Open {site}/login.html and click the 'Bicycles on Wikipedia' link. What does it say?"
+# On Linux (Ubuntu 23.10+), Chrome's sandbox cannot start for a normal user; Playwright's own
+# launch passes --no-sandbox there too. With no flag, CI got ECONNREFUSED on the debugging port.
+NO_SANDBOX = ["--no-sandbox"] if sys.platform.startswith("linux") else []
 
 
 @contextmanager
@@ -52,7 +55,7 @@ def separate_chrome() -> Iterator[str]:
     profile = tempfile.mkdtemp(prefix="lesson24-profile-")
     chrome = subprocess.Popen(
         [executable, f"--remote-debugging-port={port}", f"--user-data-dir={profile}",
-         "--headless=new", "about:blank"],
+         "--headless=new", "about:blank", *NO_SANDBOX],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )  # fmt: skip
@@ -64,6 +67,8 @@ def separate_chrome() -> Iterator[str]:
                 break
             except httpx.TransportError:
                 time.sleep(0.1)
+        else:  # the loop never broke: say so, instead of a confusing error later
+            raise RuntimeError(f"Chrome did not open its debugging port (exit {chrome.poll()})")
         yield endpoint
     finally:
         chrome.kill()

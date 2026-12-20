@@ -165,7 +165,7 @@ class Browser:
     def close(self) -> None:
         def stop() -> str:
             if self._pw is not None:
-                if self.cdp_endpoint:
+                if self.cdp_endpoint and self._page is not None:
                     self._page.close()  # only our page; the person's browser keeps running
                 self._pw.stop()  # a launched browser stops; an attached one is only disconnected
                 self._pw = self._page = None

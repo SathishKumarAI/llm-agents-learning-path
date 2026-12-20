@@ -29,7 +29,7 @@ assert "/login.html" in out.splitlines()[0]  # still on the first page
 ```python
 chrome = subprocess.Popen(
     [executable, f"--remote-debugging-port={port}", f"--user-data-dir={tmp_path / 'profile'}",
-     "--headless=new", "about:blank"],
+     "--headless=new", "about:blank", *NO_SANDBOX],
     ...
 )
 ...

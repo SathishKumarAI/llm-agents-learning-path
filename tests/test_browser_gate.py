@@ -1,5 +1,6 @@
 import socket
 import subprocess
+import sys
 import time
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -79,6 +80,11 @@ def free_port() -> int:
         return s.getsockname()[1]
 
 
+# On Linux (Ubuntu 23.10+), Chrome's sandbox cannot start for a normal user. Playwright's own
+# launch passes --no-sandbox there too. The first CI run failed with ECONNREFUSED without it.
+NO_SANDBOX = ["--no-sandbox"] if sys.platform.startswith("linux") else []
+
+
 def test_cdp_attaches_to_a_running_chrome_and_leaves_it_running(site, tmp_path):
     # A separate Chromium with its own temporary profile: never the person's real browser.
     with sync_playwright() as p:
@@ -86,7 +92,7 @@ def test_cdp_attaches_to_a_running_chrome_and_leaves_it_running(site, tmp_path):
     port = free_port()
     chrome = subprocess.Popen(
         [executable, f"--remote-debugging-port={port}", f"--user-data-dir={tmp_path / 'profile'}",
-         "--headless=new", "about:blank"],
+         "--headless=new", "about:blank", *NO_SANDBOX],
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
     )  # fmt: skip
@@ -98,6 +104,8 @@ def test_cdp_attaches_to_a_running_chrome_and_leaves_it_running(site, tmp_path):
                 break
             except httpx.TransportError:
                 time.sleep(0.1)
+        else:  # the loop never broke: say so, instead of a confusing error later
+            raise RuntimeError(f"Chrome did not open its debugging port (exit {chrome.poll()})")
         b = Browser(allow={urlsplit(site).netloc}, cdp_endpoint=endpoint)
         try:
             assert "Sign in" in b.open(f"{site}/login.html")
