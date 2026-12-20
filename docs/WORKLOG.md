@@ -464,3 +464,17 @@
   view frame 2 at 5.56 s; approval card at 9.48 s, back 0.05 s after a reload. Open for the live
   batch: the live view card moves to the end of the turn after each frame.
 - Checks: pytest 403 passed, 2 skipped; Vitest 22 passed.
+
+## 2026-12-19: lesson 38, the web app in Docker compose (PR #44)
+
+- Built by a background agent in its own worktree. No model was called.
+- `compose.yaml`: postgres 17.12-alpine, api, ui (nginx 1.30.9), ollama 0.40.22 in the profile
+  "ollama". A health check on each service, `depends_on: service_healthy`; only ui has a port
+  (127.0.0.1:8638).
+- `docker/api.Dockerfile`: two stages, uv 0.11.32, python:3.12.16-slim-trixie, Chromium, user
+  `agent` (uid 1000); 3.39 GB on disk, built in 2 min 21 s. `docker/ui.Dockerfile`: node 24.24.0
+  build, nginx serve, `/api` proxy with no buffering; 114 MB, built in 26 s.
+- `up --wait` 34.6 s, all healthy; `/api/healthz` gave `{"status":"ok","history":"postgres"}`.
+- Found: Playwright's Node needs `libatomic.so.1`; the slim image lacks it.
+- Open for the live batch: one chat through nginx to Ollama (time to first token), the ollama
+  profile, chats kept across a restart. Risk: the API image is 3.39 GB.

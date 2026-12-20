@@ -1,0 +1,20 @@
+# Files that never go into an image (lesson 38). The build context is the repo root.
+# Secrets: compose.yaml gives .env to the container at run time. An image must not hold it.
+.env
+.env.*
+*.bak
+*.orig
+*.export
+# Local state, caches and dependencies: each image installs its own.
+.agent
+.git
+.venv
+**/node_modules
+**/dist
+**/__pycache__
+.pytest_cache
+.ruff_cache
+mlruns
+mlartifacts
+*.sqlite
+*.db

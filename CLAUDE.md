@@ -14,6 +14,7 @@
 | Why does a file look like this? | `<that file>.md` beside it |
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
 | Where is the file upload or the live browser view? | `apps/web/api/agent_web/files.py`, `live.py` |
+| How do the containers start? | `compose.yaml`, `docker/` (lesson 38) |
 | Where is a part of the web page? | `apps/web/ui/README.md` |
 | Where is a part of the web API? | `apps/web/api/agent_web/README.md` |
 | Where is a part of the terminal agent? | `apps/cli/agent_cli/README.md` |
@@ -81,6 +82,11 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
   each worker is its own task: let one holder task own them (`agent_cli/extensions.py`).
 - `HumanInTheLoopMiddleware` runs a `when` predicate again on resume. If it then returns False,
   the tool runs even after a reject. A check like a risky-click test must be stable for the page.
+- Docker API image: Playwright's own Node needs `libatomic1`, and `python:*-slim` does not have it.
+  Install it before `playwright install --with-deps chromium`.
+- In a container, localhost is the container itself. `compose.yaml` sets `DATABASE_URL` to
+  `postgres:5432` and `OLLAMA_BASE_URL` from `COMPOSE_OLLAMA_URL`; these win over `.env`.
+- `docker compose` stops if `POSTGRES_PASSWORD` is empty. Use `-p <name>` for a test run.
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was
