@@ -53,7 +53,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 20 | [Plugins: bundle skills, tools, MCP and hooks](lessons/20_plugins/README.md) | done |
 | 21 | [Web fetch and search](lessons/21_web_fetch_search/README.md) | done |
 | 22 | [Browser tools with Playwright](lessons/22_browser_tools/README.md) | done |
-| 23 | Browser over MCP | next |
+| 23 | [Browser over MCP](lessons/23_browser_mcp/README.md) | done |
+| 24 | Your own Chrome, one site at a time | next |
 
 The full list is in `docs/PLAN.md`.
 

@@ -51,7 +51,7 @@ are in `uv.lock` and, later, in `apps/web/ui/package-lock.json`.
 | Need | Choice | Version | Why this one |
 |---|---|---|---|
 | Browser tools | `playwright` (Python) | 1.66.1 | Accessibility snapshot with element refs: text, not pixels |
-| Browser over MCP | `@playwright/mcp` | 0.0.88 | The same snapshot model over MCP. `--caps=vision` for screenshots |
+| Browser over MCP | `@playwright/mcp` 0.0.88, `chrome-devtools-mcp` 1.17.0 | | Run with `--headless --isolated`; DevTools also `--no-usage-statistics --no-performance-crux`. Lesson 23: 25 and 38 tools cost 9 to 16 times our tokens; keep only the tools you need |
 | Real Chrome | Playwright `connect_over_cdp` | | Your logged-in browser, off by default |
 
 ### Is there something better than Playwright?
