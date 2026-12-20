@@ -16,6 +16,7 @@ A chat is a thread. A turn is one POST that answers with a stream of events. A p
 
 | Route | Does |
 |---|---|
+| `GET /metrics` | Prometheus text. Off (404) with no `METRICS_TOKEN`; else 401 without `Bearer <METRICS_TOKEN>` (lesson 39) |
 | `GET /healthz` | `{"status": "ok", "history": "memory" or "postgres"}`. No login |
 | `POST /auth/register`, `POST /auth/login` | a new user (201, 403, 409); a token (200, 401). No login (lesson 37, `auth.py`) |
 | `GET /models` | `["ollama:qwen38-27b", ...]`: the names that the UI's picker offers (lesson 35) |
@@ -29,7 +30,7 @@ A chat is a thread. A turn is one POST that answers with a stream of events. A p
 | `GET /threads/{id}/files` | `[{"name", "chunks", "chars"}]`: the files attached to the thread (lesson 36) |
 | `POST /threads/{id}/files` | one file in the form field `file` (201), or 409, 411, 413, 415, 422, 502 |
 
-Every route but `/healthz` and `/auth/*` needs `Authorization: Bearer <token>` (401 if not). Every
+Every route but `/healthz`, `/auth/*` and `/metrics` needs `Authorization: Bearer <token>` (401 if not). Every
 route with `{id}` gives 404 for a thread of another user (lesson 37). `test_auth.py` checks both
 rules for each route.
 
@@ -44,6 +45,7 @@ first response. The checkpointer holds the paused run between the two requests.
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     live = LiveBrowser(browser_sites)  # Chromium starts at the first browser call, not here
+    enable_tracing()  # lesson 27: MLflow traces of each run, only when TRACING_URI is set
     app.state.web = WebTools(ThreadFiles(embeddings or get_embeddings()), live)
     try:
         async with open_checkpointer(database_url) as saver:  # one for the app's lifetime
@@ -70,6 +72,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
   `app.state.agents`.
 - **Why the accounts open here (lesson 37):** they use the checkpointer's place. Postgres history
   gives Postgres users; memory history gives memory users. A user and their threads go together.
+- **Tracing (lesson 39):** `enable_tracing()` does nothing when `TRACING_URI` is empty. When it
+  is set, MLflow records each model and tool call of each run (lesson 27).
 - **How to think:** open slow things once, not once for each request.
 
 ### Block 2: the secret, the limits, the middleware (lesson 37)
@@ -96,8 +100,11 @@ if cors_origins:  # added last, so it is outermost: a 413 or a 429 also has the 
         CORSMiddleware,
         allow_origins=cors_origins,
         allow_methods=["GET", "POST", "DELETE"],
-        allow_headers=["authorization", "content-type"],
+        allow_headers=["authorization", "content-type", config.REQUEST_ID_HEADER],
+        expose_headers=[config.REQUEST_ID_HEADER],
     )
+# Last, so outermost: every response gets X-Request-ID, and a 413 or 429 is logged too.
+app.add_middleware(RequestLog, on_done=app.state.metrics.request_done)
 ```
 
 - **What:** a body over its limit is a 413 before FastAPI reads it. CORS is on only when
@@ -108,6 +115,8 @@ if cors_origins:  # added last, so it is outermost: a 413 or a 429 also has the 
   no CORS middleware, a browser on another site cannot read any answer.
 - **Why `allow_headers` names `authorization`:** the page sends the token in that header. A
   cross-site request with it needs the server's yes in the preflight.
+- **Why `RequestLog` is last (lesson 39):** the last middleware added is the outermost. So it
+  times and logs every request, also one that `BodyLimit` refused.
 - **Why no `allow_credentials`:** the token is in a header, not a cookie. Credentials mode is for
   cookies, and it is a bigger risk.
 
@@ -122,13 +131,18 @@ async def post_message(
     body: NewMessage,
     request: Request,
     seen: Annotated[set[str], Depends(idle_thread)],
-    agent: Annotated[Any, Depends(message_agent)],
+    picked: Annotated[Picked, Depends(message_agent)],
 ) -> AsyncIterator[ServerSentEvent]:
-    async for event in sse_turn(agent, body.text, thread_id, seen, request.app.state.web.live):
-        yield event
+    state = request.app.state
+    turn = sse_turn(
+        picked.agent, body.text, thread_id, seen, state.web.live, picked.name,
+        state.metrics.turn_done,
+    )  # fmt: skip
 ```
 
 - **What:** `response_class=EventSourceResponse` tells FastAPI to send each yielded event as SSE.
+- **`picked` (lesson 39):** the model's name and its agent. The name gives the cost and the
+  metric labels.
 - **Why `dependencies=COSTS` (lesson 37):** the owner check, then one token from the user's
   bucket. Then `idle_thread` runs. All of them run before the stream starts, so a 404 or a 429
   is a real status code.
@@ -185,6 +199,7 @@ uvicorn.run(
     port=args.port,
     # psycopg's async mode cannot use Windows' default ProactorEventLoop. This one works on all.
     loop="asyncio:SelectorEventLoop",
+    access_log=False,  # logs.py writes one JSON line for each request instead
 )
 ```
 

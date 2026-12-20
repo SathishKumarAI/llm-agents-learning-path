@@ -31,6 +31,8 @@ def price(model_name: str, tokens_in: int, tokens_out: int) -> str:
 ```
 
 - **Why:** a wrong cost is worse than no cost. `config.PRICES` holds only checked prices.
+- **Since lesson 39:** `agentkit.costs.cost_usd` does the math, so the CLI and the web app give
+  the same number for the same tokens. The longest matching prefix wins.
 
 ### Block 2: compact keeps the last turn whole
 

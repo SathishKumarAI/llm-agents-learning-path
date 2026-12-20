@@ -10,7 +10,7 @@ To cut a release, read `docs/RELEASE.md`.
 ## [0.1.0] - 2026-12-19
 
 The first version. It holds the scaffold, lessons 01 to 36 and 38, and the release workflow.
-Lesson 39 is not merged yet: add it here if it merges before the tag. The date is the planned release date. Change it to the day that you
+The date is the planned release date. Change it to the day that you
 push the tag.
 
 ### Added
@@ -56,6 +56,8 @@ push the tag.
 - Part 9, production:
   - 38: `compose.yaml` with postgres, api, ui (nginx) and an optional ollama, all with health
     checks; `docker/api.Dockerfile` and `docker/ui.Dockerfile`.
+  - 39: JSON logs with request IDs, Prometheus `/metrics` behind `METRICS_TOKEN`, and the cost of
+    each turn from a dated price table.
 - Release (lesson 40): `.github/workflows/release.yml` runs the CI checks on a `v*.*.*` tag,
   pushes the api and ui images to GHCR, and makes a GitHub Release from this file.
 - `docs/SPEED.md`: the speed settings that the learner can choose, each with its cost.

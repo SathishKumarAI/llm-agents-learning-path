@@ -506,3 +506,16 @@
 - Filed, not fixed: all users share the one browser page (lesson 36) and read the same
   `WEB_FILES_ROOT`. The browser is off by default.
 - Live run: not run yet; in the live batch (two real users, one real turn each).
+
+## 2026-12-20: lesson 39, observability (PR #46)
+
+- Built by a background agent in its own worktree. No model was called.
+- stdlib JSON logs (one request line and one turn line, with `X-Request-ID`; no message text,
+  tool arguments, tokens or passwords); prometheus-client `/metrics` behind `METRICS_TOKEN` (nginx
+  gives 404 for `/api/metrics`); `config.PRICES` is a dated table with a source URL for each row,
+  and `agentkit/costs.py` does the math for the web and the CLI `/cost`; `cost_usd` in the done
+  event and the UI.
+- Prices checked 2026-12-19 on platform.claude.com: claude-opus-5-5 $4/$20, claude-sonnet-5-5
+  $2/$10 for each 1M tokens in/out. Not added (not verified): claude-haiku-5-5, gpt-5-mini.
+- Checks: pytest 435 passed, 2 skipped; Vitest 32; `test_postgres` passed.
+- Live run: not run yet; in the live batch.

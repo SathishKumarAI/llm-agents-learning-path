@@ -58,13 +58,15 @@ COSTS = [Depends(own_thread), Depends(turn_budget)]  # the owner check first: a 
 ### Block 3: a model from the server's list only (lesson 35)
 
 ```python
-models = request.app.state.models
+models: list[str] = request.app.state.models
 name = name or models[0]
 if name not in models:
     raise HTTPException(422, f"Unknown model {name!r}. Pick one from GET /models.")
 ```
 
 - **What:** no `model` means the first name of `WEB_MODELS`. Another name is a 422.
+- **`Picked` (lesson 39):** the dependency gives the name and the agent. The route needs the
+  name for the cost in the `done` event and the metric labels.
 - **Why a list from the server:** the browser is not trusted. If it can send any name, it can
   make the server load any model, or call a paid provider.
 

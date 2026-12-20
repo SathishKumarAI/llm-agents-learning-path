@@ -7,6 +7,7 @@ import {
   type Item,
   lastQuestion,
   sourcesOf,
+  usageText,
   waitsForApproval,
   withPending,
 } from "./chat";
@@ -22,6 +23,18 @@ describe("applyEvent", () => {
       { type: "done", input_tokens: 1, output_tokens: 2 },
     ]);
     expect(items).toEqual([{ kind: "assistant", text: "It is 42." }]);
+  });
+
+  it("adds the turn's tokens and cost from a done event that names its model (lesson 39)", () => {
+    const done = { type: "done" as const, input_tokens: 1000, output_tokens: 200 };
+    const items = run([
+      { type: "text", text: "Hi." },
+      { ...done, model: "anthropic:claude-sonnet-5-5", cost_usd: 0.004 },
+    ]);
+    expect(items.at(-1)).toEqual({ kind: "usage", input: 1000, output: 200, cost: 0.004 });
+    expect(usageText({ input: 1000, output: 200, cost: 0.004 })).toBe("1,000 tokens in, 200 out, $0.0040");
+    expect(usageText({ input: 5, output: 1, cost: null })).toBe("5 tokens in, 1 out, no price for this model");
+    expect(usageText({ input: 5, output: 1, cost: 0 })).toBe("5 tokens in, 1 out, $0.0000");
   });
 
   it("puts a result on its own tool card, found by the call id", () => {

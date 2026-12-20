@@ -107,12 +107,16 @@ async def current_user(
     """Every route that needs a login depends on this. Tests can override it."""
     if credentials is None:
         raise unauthorized("Log in first.")
-    return request.app.state.tokens.read(credentials.credentials)
+    user = request.app.state.tokens.read(credentials.credentials)
+    request.state.user = user.name  # for the request log line (logs.py)
+    return user
 ```
 
 - **What:** a dependency. A route that lists it gets a `User`, or the request gets a 401.
 - **Why `auto_error=False` on `HTTPBearer`:** we choose the status and the text. The 401 has
   `WWW-Authenticate: Bearer`, as RFC 6750 asks.
+- **`request.state.user` (lesson 39):** the request log line (`logs.py`) shows who made the
+  request. It reads the name from the request's state after the route ends.
 - **Why no database read here:** the signature proves the claims. A read on each request would
   cost time. The trade: a token stays valid for 15 minutes, even if you remove the user.
 

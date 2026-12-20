@@ -90,7 +90,9 @@ async def current_user(
     """Every route that needs a login depends on this. Tests can override it."""
     if credentials is None:
         raise unauthorized("Log in first.")
-    return request.app.state.tokens.read(credentials.credentials)
+    user = request.app.state.tokens.read(credentials.credentials)
+    request.state.user = user.name  # for the request log line (logs.py)
+    return user
 
 
 router = APIRouter(prefix="/auth", tags=["auth"])

@@ -37,4 +37,5 @@ USER agent
 WORKDIR /workspace
 EXPOSE 8000
 # 0.0.0.0: other containers must reach the API. `agent-web` listens on 127.0.0.1 only.
-CMD ["uvicorn", "agent_web.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+# --no-access-log: the app writes one JSON line for each request (lesson 39).
+CMD ["uvicorn", "agent_web.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]

@@ -6,6 +6,7 @@ Does not own: API keys (the provider SDKs read them from the environment themsel
 
 import os
 from pathlib import Path
+from typing import NamedTuple
 
 from dotenv import load_dotenv
 
@@ -57,10 +58,25 @@ CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
 # so a huge file cannot fill the context.
 PROJECT_PROMPT_FILE = "AGENTS.md"
 PROJECT_PROMPT_MAX_CHARS = 20_000
-# Price per 1M tokens (input, output) in USD, by model name prefix, for /cost (lesson 31).
-# Only prices that someone checked go here, with the date. Lesson 39 adds the dated table.
-PRICES: dict[str, tuple[float, float]] = {
-    "ollama:": (0.0, 0.0),  # local: no price for each token
+
+
+class Price(NamedTuple):
+    """USD for each 1M tokens, the day someone read it on the provider's page, and that page."""
+
+    per_in: float
+    per_out: float
+    checked: str  # YYYY-MM-DD
+    source: str
+
+
+# The price table for /cost (lesson 31) and the web app's cost (lesson 39), by model name prefix.
+# Only prices read on the provider's own page go here, with the date. A model with no row has no
+# cost: a guessed price is worse than none. Check each row again when its date is old.
+ANTHROPIC_PRICES = "https://platform.claude.com/docs/en/about-claude/pricing"
+PRICES: dict[str, Price] = {
+    "ollama:": Price(0.0, 0.0, "2026-12-19", "local: Ollama runs on your own machine"),
+    "anthropic:claude-opus-5-5": Price(4.0, 20.0, "2026-12-19", ANTHROPIC_PRICES),
+    "anthropic:claude-sonnet-5-5": Price(2.0, 10.0, "2026-12-19", ANTHROPIC_PRICES),
 }
 # Summarize old turns past this many tokens; keep the last N messages as they are.
 SUMMARY_TRIGGER_TOKENS = 3000
@@ -150,3 +166,12 @@ MESSAGE_MAX_CHARS = 8_000
 # CORS: the origins that may call the API from another site, comma separated. Empty = none. The
 # page uses the same origin (the Vite proxy, nginx), so it needs none.
 WEB_CORS_ORIGINS = [o.strip() for o in os.getenv("WEB_CORS_ORIGINS", "").split(",") if o.strip()]
+
+# Observability (lesson 39). LOG_LEVEL for the web API's JSON logs. METRICS_TOKEN: the bearer
+# token that a Prometheus scraper sends to GET /metrics. Empty = /metrics is off (404).
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+METRICS_TOKEN = os.getenv("METRICS_TOKEN", "")
+REQUEST_ID_HEADER = "x-request-id"
+REQUEST_ID_MAX_CHARS = 64  # a longer or odd ID from the client is replaced, so logs stay clean
+# Histogram buckets in seconds: a request can be 1 ms (a read) or minutes (a local model turn).
+REQUEST_SECONDS_BUCKETS = (0.005, 0.025, 0.1, 0.5, 1, 2.5, 5, 10, 30, 60, 120, 300)

@@ -11,6 +11,10 @@ The web API's code. How to run it: [`../../README.md`](../../README.md).
 | Password hashes, tokens, `current_user`, `/auth/register`, `/auth/login` | `auth.py` |
 | Where users and thread owners are stored (Postgres or memory) | `accounts.py` |
 | The token bucket, the 429 text, the body size limit (413, 411) | `limits.py` |
+| The JSON log format, the request ID, the request log line | `logs.py` |
+| The Prometheus metrics, `GET /metrics` and its token | `metrics.py` |
+| The `done` event's cost, the turn log line | `sse.py` |
+| A price, its date and its source | `../../../../src/agentkit/config.py` (`PRICES`), `../../../../src/agentkit/costs.py` |
 | The numbers: `JWT_*`, `TURN_*`, `LOGIN_*`, `WEB_MAX_BODY_BYTES`, `MESSAGE_MAX_CHARS`, `WEB_CORS_ORIGINS` | `../../../../src/agentkit/config.py` |
 | The JSON of an event, the `error` event | `sse.py` |
 | The web agent's tools and system prompt | `agent.py` |
@@ -27,4 +31,5 @@ The web API's code. How to run it: [`../../README.md`](../../README.md).
 | Tests (scripted model, no network); the test JWT secret | `../tests/`, `../tests/conftest.py` |
 
 Imports point down: `app.py` -> `checks.py` -> `auth.py` -> `limits.py`; `app.py` -> `accounts.py`,
-`sse.py`, `threads.py`, `store.py`, `agent.py` -> `files.py`, `live.py` -> `agentkit`.
+`metrics.py`, `sse.py` -> `logs.py`; `threads.py`, `store.py`, `agent.py` -> `files.py`, `live.py`
+-> `agentkit`.

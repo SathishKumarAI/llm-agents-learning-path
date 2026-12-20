@@ -5,7 +5,7 @@
 import { createCodePlugin } from "@streamdown/code";
 import { useEffect, useRef } from "react";
 import { Streamdown } from "streamdown";
-import type { Item } from "../chat";
+import { type Item, usageText } from "../chat";
 import { CODE_THEME } from "../config";
 import { ApprovalCard } from "./ApprovalCard";
 import { ScreenCard } from "./ScreenCard";
@@ -61,6 +61,12 @@ export function MessageList({ items, busy, onAnswer }: Props) {
             return (
               <p key={i} className="text-sm text-ctp-subtext">
                 {item.text}
+              </p>
+            );
+          case "usage":
+            return (
+              <p key={i} className="text-xs text-ctp-overlay1">
+                {usageText(item)}
               </p>
             );
           case "error":

@@ -5,6 +5,7 @@ for a model (message_agent, resume_agent), and the OWNED and COSTS lists of rout
 Does not own: the routes (app.py), the token check (auth.py) or the bucket itself (limits.py).
 """
 
+from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, HTTPException, Request
@@ -35,10 +36,16 @@ async def thread_state(request: Request, thread_id: str) -> Any:
     return await request.app.state.agent.aget_state({"configurable": {"thread_id": thread_id}})
 
 
-def _agent_for(request: Request, name: str | None) -> Any:
+@dataclass(frozen=True)
+class Picked:
+    name: str  # for the cost and the logs (lesson 39)
+    agent: Any
+
+
+def _agent_for(request: Request, name: str | None) -> Picked:
     """The agent for one model from the server's list, made at its first use. All of them share
     one checkpointer, so a thread can change its model between two messages."""
-    models = request.app.state.models
+    models: list[str] = request.app.state.models
     name = name or models[0]
     if name not in models:
         raise HTTPException(422, f"Unknown model {name!r}. Pick one from GET /models.")
@@ -46,7 +53,7 @@ def _agent_for(request: Request, name: str | None) -> Any:
     if name not in agents:
         state = request.app.state
         agents[name] = state.agent_factory(state.saver, state.web, name)
-    return agents[name]
+    return Picked(name, agents[name])
 
 
 def _ids(state: Any) -> set[str]:
@@ -92,9 +99,9 @@ async def paused_thread(thread_id: str, body: Resume, request: Request) -> set[s
     return _ids(state)
 
 
-async def message_agent(body: NewMessage, request: Request) -> Any:
+async def message_agent(body: NewMessage, request: Request) -> Picked:
     return _agent_for(request, body.model)
 
 
-async def resume_agent(body: Resume, request: Request) -> Any:
+async def resume_agent(body: Resume, request: Request) -> Picked:
     return _agent_for(request, body.model)

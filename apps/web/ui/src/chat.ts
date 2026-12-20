@@ -1,6 +1,6 @@
 /* The chat as data: the API's events and saved messages become a list of items to show.
- * Owns: the event and item types, applyEvent() (the reducer), fromHistory(), withPending()
- * and sourcesOf().
+ * Owns: the event and item types, applyEvent() (the reducer), fromHistory(), withPending(),
+ * sourcesOf() and usageText().
  * Does not own: the network (api.ts), React state (useChat.ts) or how an item looks (components). */
 
 export type Args = Record<string, unknown>;
@@ -12,7 +12,8 @@ export type ApiEvent =
   | { type: "tool_call"; id: string; name: string; args: Args }
   | { type: "tool_result"; id: string; content: string; error: boolean }
   | { type: "approval"; requests: ApprovalRequest[] }
-  | { type: "done"; input_tokens: number; output_tokens: number }
+  // model and cost_usd since lesson 39. cost_usd is null for a model with no checked price.
+  | { type: "done"; input_tokens: number; output_tokens: number; model?: string; cost_usd?: number | null }
   | { type: "error"; message: string }
   | { type: "screenshot"; url: string; data: string }; // data: a base64 JPEG (lesson 36)
 
@@ -23,6 +24,7 @@ export type Item =
   | { kind: "approval"; requests: ApprovalRequest[]; answer?: "approve" | "reject" }
   | { kind: "screen"; url: string; data: string; frames: number } // the live browser view
   | { kind: "notice"; text: string }
+  | { kind: "usage"; input: number; output: number; cost: number | null } // one turn (lesson 39)
   | { kind: "error"; text: string };
 
 // One row of GET /threads/{id}/messages (apps/web/api/agent_web/threads.py message_json).
@@ -71,7 +73,12 @@ export function applyEvent(items: Item[], event: ApiEvent): Item[] {
       return [...items.filter((_, i) => i !== at), next];
     }
     case "done":
-      return items;
+      // An API from before lesson 39 sends no model: then there is nothing new to show.
+      if (event.model === undefined) return items;
+      return [
+        ...items,
+        { kind: "usage", input: event.input_tokens, output: event.output_tokens, cost: event.cost_usd ?? null },
+      ];
   }
 }
 
@@ -101,6 +108,12 @@ export function withPending(items: Item[], requests: ApprovalRequest[]): Item[] 
 export function sourcesOf(result: string): string[] {
   const found = [...result.matchAll(/\(source: (.+?)\)$/gm)].map((match) => match[1]);
   return [...new Set(found)];
+}
+
+/** "1,000 tokens in, 200 out, $0.0040". No price is said in words: a cost is never guessed. */
+export function usageText(item: { input: number; output: number; cost: number | null }): string {
+  const tokens = `${item.input.toLocaleString("en-US")} tokens in, ${item.output.toLocaleString("en-US")} out`;
+  return `${tokens}, ${item.cost === null ? "no price for this model" : `$${item.cost.toFixed(4)}`}`;
 }
 
 /** The question to send again on Retry, and the items to keep: all before that question. */
