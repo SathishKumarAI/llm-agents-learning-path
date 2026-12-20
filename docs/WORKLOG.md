@@ -448,3 +448,19 @@
   of lessons 33 and later is marked "not run yet" in each README.
 - Flaky, not fixed: `lessons/24_real_chrome/test_main.py` failed once in a full run while Docker
   builds and other browsers ran (Chrome's debugging port waits 10 s); alone it passed, 3 of 3.
+
+## 2026-12-19: lesson 36, web tools, files and a live browser view (PR #42)
+
+- Built by a background agent in its own worktree.
+- Upload: `POST/GET /threads/{id}/files`; Content-Length checked before the form is read; 1 MB;
+  .md, .markdown, .txt; strict UTF-8. One vector store for each thread; `search_files` with sources.
+- Browser: `WEB_BROWSER_SITES` allow list; `Policy.ask_if` pauses risky clicks with the button
+  name; the Browser refuses a risky click that skipped the question. A `screenshot` event (800x500
+  JPEG, 9 kB to 14 kB) after each action.
+- Fixes: `GET /pending` and the thread in the URL hash (the approval card comes back after a
+  reload); the phone gap from 17 px to 56 px; PIIMiddleware masks card numbers (the model had
+  written one into its answer).
+- Live (qwen38-27b, before the "no live runs" rule): file answer with its source in 39.33 s; live
+  view frame 2 at 5.56 s; approval card at 9.48 s, back 0.05 s after a reload. Open for the live
+  batch: the live view card moves to the end of the turn after each frame.
+- Checks: pytest 403 passed, 2 skipped; Vitest 22 passed.

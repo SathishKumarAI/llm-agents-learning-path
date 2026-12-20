@@ -13,6 +13,7 @@
 | How do I make the live runs faster? | `docs/SPEED.md` |
 | Why does a file look like this? | `<that file>.md` beside it |
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
+| Where is the file upload or the live browser view? | `apps/web/api/agent_web/files.py`, `live.py` |
 | Where is a part of the web page? | `apps/web/ui/README.md` |
 | Where is a part of the web API? | `apps/web/api/agent_web/README.md` |
 | Where is a part of the terminal agent? | `apps/cli/agent_cli/README.md` |
@@ -78,6 +79,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - Web UI checks: `cd apps/web/ui && npm ci && npm run typecheck && npm test && npm run build`.
 - MCP sessions (anyio cancel scopes) must close in the asyncio task that opened them. In Textual,
   each worker is its own task: let one holder task own them (`agent_cli/extensions.py`).
+- `HumanInTheLoopMiddleware` runs a `when` predicate again on resume. If it then returns False,
+  the tool runs even after a reject. A check like a risky-click test must be stable for the page.
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was
