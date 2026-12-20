@@ -10,7 +10,9 @@ from agentkit.testing import ToolCallingFake, fake_model, tool_call
 
 def client(tmp_path, model) -> TestClient:
     """The real web agent on tmp_path, a scripted model, history in memory."""
-    return TestClient(create_app(lambda saver: make_agent(saver, model=model, root=tmp_path), ""))
+    return TestClient(
+        create_app(lambda saver, _name: make_agent(saver, model=model, root=tmp_path), "")
+    )
 
 
 def events(response) -> list[dict]:
@@ -116,3 +118,19 @@ def test_a_long_first_question_is_cut_for_the_title():
     title = title_of([HumanMessage("x" * 100)])
     assert len(title) == 60 and title.endswith("...")
     assert title_of([]) == ""
+
+
+def test_the_model_picker_lists_the_models_and_a_message_uses_the_one_it_names(tmp_path):
+    made: list[str] = []
+
+    def factory(saver, name):
+        made.append(name)
+        return make_agent(saver, model=fake_model(f"I am {name}."), root=tmp_path)
+
+    with TestClient(create_app(factory, "", models=["fake:a", "fake:b"])) as c:
+        assert c.get("/models").json() == ["fake:a", "fake:b"]
+        first = events(c.post("/threads/t1/messages", json={"text": "hi"}))
+        second = events(c.post("/threads/t1/messages", json={"text": "hi", "model": "fake:b"}))
+        assert c.post("/threads/t1/messages", json={"text": "hi", "model": "x"}).status_code == 422
+    assert first[0]["text"] + second[0]["text"] == "I am fake:a.I am fake:b."
+    assert made == ["fake:a", "fake:b"]  # one agent for each model, made at its first use

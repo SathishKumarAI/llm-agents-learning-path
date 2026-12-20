@@ -203,6 +203,9 @@ WEB_FILES_ROOT = Path(os.getenv("WEB_FILES_ROOT", "."))
 WEB_HOST = "127.0.0.1"  # local only: the API has no login yet
 WEB_PORT = 8000
 THREAD_TITLE_CHARS = 60  # the first question, cut to this length, is the thread's title
+# The models that the web UI's picker offers (lesson 35), comma separated. LLM_MODEL is first.
+_EXTRA_MODELS = [name.strip() for name in os.getenv("WEB_MODELS", "").split(",") if name.strip()]
+WEB_MODELS = list(dict.fromkeys([LLM_MODEL, *_EXTRA_MODELS]))  # no name twice, order kept
 ```
 
 - **What (lesson 34):** where the web API keeps chats, which folder its file tools see, and where
@@ -211,6 +214,9 @@ THREAD_TITLE_CHARS = 60  # the first question, cut to this length, is the thread
   an in-memory history, which is lost when the server stops.
 - **Why `127.0.0.1`:** the API has no login yet. On `0.0.0.0`, every machine on the network could
   read your files through the agent.
+- **Why `WEB_MODELS` is a list that the server sets (lesson 35):** the UI's model picker can only
+  pick a name from it. A browser that sends any model name could make the server load any model.
+  `dict.fromkeys` removes a name that is in the list two times and keeps the order.
 
 ## What can go wrong
 

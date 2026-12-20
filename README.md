@@ -65,6 +65,7 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 32 | CLI: project context | next |
 | 33 | CLI: extensions | planned |
 | 34 | [Web API](lessons/34_web_api/README.md) | done |
+| 35 | [Web UI: chat](lessons/35_web_ui_chat/README.md) | done |
 
 The full list is in `docs/PLAN.md`.
 

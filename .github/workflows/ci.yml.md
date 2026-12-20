@@ -1,7 +1,8 @@
 # `.github/workflows/ci.yml`
 
 ## What this file does
-It tells GitHub Actions to run the four checks on each push to `main` and on each pull request.
+It tells GitHub Actions to run the four Python checks, and the web UI checks (lesson 35), on each
+push to `main` and on each pull request.
 
 ## Why it exists
 A check that you must remember to run is a check that you will forget. CI runs it each time, on a
@@ -63,12 +64,41 @@ on:
 - **Why no API key:** tests use fake chat models from `langchain_core`. CI never calls a real
   model. Then CI is free, fast, and cannot leak a key.
 
+### Block 4: the web UI job (lesson 35)
+
+```yaml
+ui:
+  runs-on: ubuntu-latest
+  defaults:
+    run:
+      working-directory: apps/web/ui
+  steps:
+    - uses: actions/checkout@v4
+    - uses: actions/setup-node@v4
+      with:
+        node-version: "24"
+        cache: npm
+        cache-dependency-path: apps/web/ui/package-lock.json
+    - run: npm ci
+    - run: npm run typecheck
+    - run: npm test
+    - run: npm run build
+```
+
+- **What:** installs the exact packages of `package-lock.json`, then types, Vitest, and the build.
+- **Why a second job:** it needs no Python and no Chromium. Two jobs run at the same time.
+- **Why `npm ci` and not `npm install`:** `npm ci` fails if `package.json` and the lock file
+  disagree. It is the npm form of `uv sync --locked`.
+- **Why the build is a check:** Vite finds an import that does not exist, which a test that does
+  not import the file can miss.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `ruff format --check` fails | Code not formatted | Run `uv run ruff format .` and commit |
 | `uv sync --locked` fails | `uv.lock` not committed | Run `uv lock`, commit `uv.lock` |
+| `npm ci` fails: "package.json and package-lock.json ... are not in sync" | A package was added without `npm install` | Run `npm install` in `apps/web/ui`, commit both files |
 | Tests pass locally, fail in CI | A test needs a file or key that only your machine has | Make the test create what it needs |
 
 ## Try it

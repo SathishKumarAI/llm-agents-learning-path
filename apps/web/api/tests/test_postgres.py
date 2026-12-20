@@ -18,10 +18,10 @@ SELECTOR = {"loop_factory": asyncio.SelectorEventLoop}
 def test_the_history_is_still_there_after_the_app_restarts(tmp_path):
     thread = uuid.uuid4().hex
     model = fake_model("Hello, Ada.")
-    app = create_app(lambda saver: make_agent(saver, model=model, root=tmp_path))
+    app = create_app(lambda saver, _name: make_agent(saver, model=model, root=tmp_path))
     with TestClient(app, backend_options=SELECTOR) as c:
         c.post(f"/threads/{thread}/messages", json={"text": "I am Ada."})
-    again = create_app(lambda saver: make_agent(saver, model=model, root=tmp_path))
+    again = create_app(lambda saver, _name: make_agent(saver, model=model, root=tmp_path))
     with TestClient(again, backend_options=SELECTOR) as c:  # a new app: a new connection
         assert c.get("/healthz").json()["history"] == "postgres"
         texts = [m["content"] for m in c.get(f"/threads/{thread}/messages").json()]

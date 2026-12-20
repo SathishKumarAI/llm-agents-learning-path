@@ -1,0 +1,105 @@
+/* Tests for chat.ts: the events and saved messages that become the items on screen. */
+import { describe, expect, it } from "vitest";
+import {
+  type ApiEvent,
+  applyEvent,
+  fromHistory,
+  type Item,
+  lastQuestion,
+  waitsForApproval,
+} from "./chat";
+
+const run = (events: ApiEvent[], start: Item[] = []) => events.reduce(applyEvent, start);
+const sum = { expression: "6*7" };
+
+describe("applyEvent", () => {
+  it("grows one assistant item from many text tokens", () => {
+    const items = run([
+      { type: "text", text: "It " },
+      { type: "text", text: "is 42." },
+      { type: "done", input_tokens: 1, output_tokens: 2 },
+    ]);
+    expect(items).toEqual([{ kind: "assistant", text: "It is 42." }]);
+  });
+
+  it("puts a result on its own tool card, found by the call id", () => {
+    const items = run([
+      { type: "tool_call", id: "c1", name: "read_file", args: { path: "a" } },
+      { type: "tool_call", id: "c2", name: "calculator", args: sum },
+      { type: "tool_result", id: "c2", content: "42", error: false },
+      { type: "tool_result", id: "c1", content: "no such file", error: true },
+    ]);
+    expect(items).toEqual([
+      { kind: "tool", id: "c1", name: "read_file", args: { path: "a" }, result: "no such file", error: true },
+      { kind: "tool", id: "c2", name: "calculator", args: sum, result: "42", error: false },
+    ]);
+  });
+
+  it("starts a new assistant item after a tool card, not one long text across it", () => {
+    const items = run([
+      { type: "text", text: "Let me look." },
+      { type: "tool_call", id: "c1", name: "list_files", args: {} },
+      { type: "text", text: "Found it." },
+    ]);
+    expect(items.map((item) => item.kind)).toEqual(["assistant", "tool", "assistant"]);
+  });
+
+  it("does not lose a result whose call is not on screen (a resume after a reload)", () => {
+    const items = run([{ type: "tool_result", id: "w1", content: "wrote 2", error: false }]);
+    expect(items).toEqual([
+      { kind: "tool", id: "w1", name: "tool", args: {}, result: "wrote 2", error: false },
+    ]);
+  });
+
+  it("shows an approval and an error as their own items", () => {
+    const request = { name: "write_file", args: { path: "a.txt" } };
+    const items = run([
+      { type: "approval", requests: [request] },
+      { type: "error", message: "model server is down" },
+    ]);
+    expect(items).toEqual([
+      { kind: "approval", requests: [request] },
+      { kind: "error", text: "model server is down" },
+    ]);
+  });
+});
+
+describe("fromHistory", () => {
+  it("gives the same items as the live stream of the same turn", () => {
+    const saved = fromHistory([
+      { role: "human", content: "6*7?" },
+      { role: "ai", content: "", tool_calls: [{ id: "c1", name: "calculator", args: sum }] },
+      { role: "tool", content: "42", tool_call_id: "c1", error: false },
+      { role: "ai", content: "It is 42." },
+    ]);
+    const live = run(
+      [
+        { type: "tool_call", id: "c1", name: "calculator", args: sum },
+        { type: "tool_result", id: "c1", content: "42", error: false },
+        { type: "text", text: "It is 42." },
+      ],
+      [{ kind: "user", text: "6*7?" }],
+    );
+    expect(saved).toEqual(live);
+  });
+});
+
+describe("lastQuestion and waitsForApproval", () => {
+  it("finds the last question and keeps only the items before it", () => {
+    const items: Item[] = [
+      { kind: "user", text: "one" },
+      { kind: "assistant", text: "1" },
+      { kind: "user", text: "two" },
+      { kind: "error", text: "model server is down" },
+    ];
+    expect(lastQuestion(items)).toEqual({ text: "two", before: items.slice(0, 2) });
+    expect(lastQuestion([])).toBeNull();
+  });
+
+  it("locks the input only while the last approval has no answer", () => {
+    const card: Item = { kind: "approval", requests: [] };
+    expect(waitsForApproval([card])).toBe(true);
+    expect(waitsForApproval([{ ...card, answer: "reject" }])).toBe(false);
+    expect(waitsForApproval([])).toBe(false);
+  });
+});

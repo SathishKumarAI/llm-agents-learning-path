@@ -413,3 +413,15 @@
 - Added `docs/SPEED.md` (hosted model, API keys, `OLLAMA_NUM_PARALLEL`, `LIVE_REPEATS`, CI
   auto-merge, each with its cost) and `config.LIVE_REPEATS` (read by lessons 26 and 28; 0 = the
   lesson's own number).
+## 2026-12-19: lesson 35, the React chat page (PR #38)
+
+- Built by a background agent in its own worktree; screenshots reviewed before the merge.
+- `apps/web/ui`: React 19.3.1, Vite 8.4.4, TypeScript 7.1.2, Tailwind 4.3.5, Catppuccin Mocha in
+  `src/theme.css`. Sidebar, streamed Markdown with Shiki code colour (streamdown 2.8.3), tool
+  cards, approval card, Stop, Retry, model picker. API: `GET /models`; "model" in the message and
+  resume bodies (another name: 422). CI: a `ui` job (npm ci, typecheck, Vitest, build).
+- Real Chromium, qwen38-27b: tool turn 4.21 s, approval 1.84 s, resume 1.37 s, `scrollWidth` 375 at
+  375 px. pytest 367 passed, Vitest 16 passed.
+- Found: Chromium's `scrollIntoView` returns a Promise, and an arrow `useEffect` that returned it
+  crashed the list. Open: a reload during an approval gives a 409 on the next message (needs a
+  `/pending` route); on a phone the last card can sit under the composer (scroll position).
