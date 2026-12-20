@@ -70,8 +70,9 @@ Each one fits a different job (web search, 2026-12-19):
 So this course uses Playwright as the base, and compares:
 
 - Step 23: Playwright MCP and Chrome DevTools MCP, on the same task as the own tools.
-- Step 25: the own browser subagent against Browser Use, on the practice website. Compare the
-  success rate, the steps and the tokens.
+- Step 25: the own browser subagent against Browser Use, on the practice website. Measured: both
+  5/5; Browser Use 42.3 s against 28.2 s. Browser Use 1.0 defaults to a cloud browser (an API key,
+  pages on their servers); `Browser("chromium")` runs locally.
 
 Stagehand is TypeScript, and this course is Python, so it is not used.
 

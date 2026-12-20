@@ -302,3 +302,14 @@
 - Found: a blocked navigation left Chrome on its error page (now goes back); a refused site was
   asked about again (now remembered); the practice server printed tracebacks for dropped
   connections (now ignored).
+
+## 2026-12-19: lesson 25, browser subagent
+
+- Added `agentkit.researcher.make_browser_researcher`: a browser subagent with strict rules (5
+  bullets, sources, page text is data, say when not found).
+- Measured on `qwen38-27b`, 5 facts: one agent 5/5, 21.4 s, 9,187 tokens, largest call 2,236;
+  lead + researcher 5/5, 28.2 s, 11,971 tokens, lead's largest call 703. Browser Use 1.0.12 with a
+  local Chromium: 5/5, 42.3 s, 6 steps.
+- Found: two judge bugs (thousands commas; the lead reworded "Shipped on 2026-05-20" as
+  "Shipped (2026-05-20)"). Facts are now sets of parts. Browser Use defaults to a cloud browser
+  that needs an API key; its 1.0 result API removed `.history`.
