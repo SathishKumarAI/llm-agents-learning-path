@@ -15,6 +15,8 @@ load_dotenv(override=False)
 DEFAULT_MODEL = "ollama:llama3.1:8b"
 LLM_MODEL = os.getenv("LLM_MODEL", DEFAULT_MODEL)
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+# Tracing (lesson 27): an MLflow tracking URI, like sqlite:///.agent/traces.db. Empty = off.
+TRACING_URI = os.getenv("TRACING_URI", "")
 
 # Agent brake: the most model calls in one run. Each call costs time and money.
 MAX_MODEL_CALLS = 12

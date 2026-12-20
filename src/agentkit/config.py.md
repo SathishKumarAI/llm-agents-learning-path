@@ -51,6 +51,14 @@ OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
 - **How to think:** add a setting here only when code reads it. A setting nobody reads is a lie
   in the docs.
 
+```python
+# Tracing (lesson 27): an MLflow tracking URI, like sqlite:///.agent/traces.db. Empty = off.
+TRACING_URI = os.getenv("TRACING_URI", "")
+```
+
+- **What:** where `agentkit.tracing.enable_tracing()` sends traces. Empty: it does nothing, and
+  `mlflow` (3.4 s to import) is never imported.
+
 ### Block 3: the agent brake
 
 ```python
