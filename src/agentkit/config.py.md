@@ -157,6 +157,14 @@ BROWSER_SETTLE_MS = 500
 - **Why 500 ms:** the practice site's product table appears 300 ms after load.
 - **Why a 10 s timeout:** a click on an element that never appears must fail, not wait for ever.
 
+```python
+RISKY_WORDS = ("buy", "pay", "order", "checkout", "purchase", "delete", "remove", "send",
+               "transfer", "confirm", "cancel", "subscribe")  # fmt: skip
+```
+
+- **What (lesson 26):** a click on an element whose text has one of these whole words needs the
+  person's yes. Too many questions ("Order history") is the safe side of the trade.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

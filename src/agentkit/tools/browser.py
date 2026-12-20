@@ -1,12 +1,13 @@
 """Browser tools: open a page, read it as an accessibility snapshot, click and type by ref.
 
 Owns: the Browser (one Playwright page on one worker thread), the request guard, and the tools.
-Does not own: the URL rules (tools/web.py check_url) or what the agent may do on a page (lesson 26).
+Does not own: the URL rules (tools/web.py check_url) or the risky words (config.RISKY_WORDS).
 """
 
 import re
 from collections.abc import Callable, Collection
 from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
 from typing import Any
 from urllib.parse import urlsplit
 
@@ -19,6 +20,7 @@ from agentkit.tools.web import BlockedURLError, Resolver, check_url, dns
 
 # e12 is an element; f2e12 is element 12 inside frame 2 (an iframe), as Playwright writes it.
 _REF = re.compile(r"(f\d+)?e\d+")
+_RISKY = re.compile(rf"\b({'|'.join(config.RISKY_WORDS)})\b", re.IGNORECASE)
 
 
 class Browser:
@@ -32,11 +34,16 @@ class Browser:
         headless: bool = True,
         cdp_endpoint: str | None = None,
         approve_site: Callable[[str], bool] | None = None,
+        confirm_action: Callable[[str], bool] | None = None,
+        trace_path: str | Path | None = None,
     ):
         """cdp_endpoint: attach to a running Chrome (lesson 24) instead of starting one.
-        approve_site: asked once for each new host before the browser goes there; None = all."""
+        approve_site: asked once for each new host before the browser goes there; None = all.
+        confirm_action: asked before each click on a risky element (lesson 26); None = refuse.
+        trace_path: write a Playwright trace (actions, screenshots, DOM) there on close."""
         self.allow, self.resolve, self.headless = set(allow), resolve, headless
         self.cdp_endpoint, self.approve_site = cdp_endpoint, approve_site
+        self.confirm_action, self.trace_path = confirm_action, trace_path
         self.approved: set[str] = set()
         self.refused: set[str] = set()  # a "no" is kept, so the person is not asked again
         self.blocked: list[str] = []  # requests that the guard stopped since the last snapshot
@@ -92,6 +99,9 @@ class Browser:
                 browser = self._pw.chromium.launch(headless=self.headless)
                 context = browser.new_context()
                 context.route("**/*", self._guard)  # also covers pages that open in a new tab
+                if self.trace_path:
+                    # Only in our own browser: in the person's browser it would record their tabs.
+                    context.tracing.start(screenshots=True, snapshots=True)
                 self._page = context.new_page()
             self._page.set_default_timeout(config.BROWSER_TIMEOUT_MS)
         return self._page
@@ -141,7 +151,19 @@ class Browser:
 
     def click(self, ref: str) -> str:
         def go() -> str:
-            self._locate(ref).click()
+            element = self._locate(ref)
+            name = element.evaluate(
+                "e => (e.getAttribute('aria-label') || e.innerText || e.value || '').trim()"
+            )
+            if _RISKY.search(name):
+                # All the text inside counts (a click on a parent lands on what is at its center),
+                # but show only the risky line: the whole text of a page can hold a card number.
+                name = next(line for line in name.splitlines() if _RISKY.search(line)).strip()[:60]
+                if self.confirm_action is None:
+                    raise PermissionError(f"clicking {name!r} needs the person's approval")
+                if not self.confirm_action(name):
+                    raise PermissionError(f"the person said no to clicking {name!r}")
+            element.click()
             self._settle()
             return self._snapshot()
 
@@ -167,6 +189,8 @@ class Browser:
             if self._pw is not None:
                 if self.cdp_endpoint and self._page is not None:
                     self._page.close()  # only our page; the person's browser keeps running
+                elif self.trace_path and self._page is not None:
+                    self._page.context.tracing.stop(path=str(self.trace_path))
                 self._pw.stop()  # a launched browser stops; an attached one is only disconnected
                 self._pw = self._page = None
             return ""
