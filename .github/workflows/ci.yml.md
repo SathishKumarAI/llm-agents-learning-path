@@ -1,8 +1,8 @@
 # `.github/workflows/ci.yml`
 
 ## What this file does
-It tells GitHub Actions to run the four Python checks, and the web UI checks (lesson 35), on each
-push to `main` and on each pull request.
+It tells GitHub Actions to run the four Python checks, and the web UI checks (lesson 35). They run
+on each push to `main`, on each pull request, and when `release.yml` calls it.
 
 ## Why it exists
 A check that you must remember to run is a check that you will forget. CI runs it each time, on a
@@ -21,22 +21,28 @@ on:
   push:
     branches: [main]
   pull_request:
+  # release.yml calls this file, so a release runs the same checks first.
+  workflow_call:
 ```
 
 - **What:** each pull request, and each push to `main` (the squash merge).
 - **Why not on each branch push:** the pull request already runs it. Two runs for one push is waste.
+- **Why `workflow_call`:** `release.yml` (lesson 40) calls this file as its first job. A release
+  then runs the same checks as a pull request, from one file. A copy of the steps would drift.
 
 ### Block 2: the machine
 
 ```yaml
-- uses: actions/checkout@v4
-- uses: astral-sh/setup-uv@v6
+- uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+- uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
   with:
     python-version: "3.12"
 - run: uv sync --locked
 ```
 
 - **What:** gets the code, installs `uv` and Python 3.12, installs the exact locked dependencies.
+- **Why a SHA and not `@v4`:** a tag can move to new code. A commit SHA cannot. The comment says
+  which version the SHA is. Lesson 40 tests that each `uses:` has a 40-character SHA.
 - **Why `--locked`:** if `pyproject.toml` and `uv.lock` disagree, the step fails. Without it, CI
   could install different versions than your laptop, and a bug could hide.
 
@@ -73,8 +79,8 @@ ui:
     run:
       working-directory: apps/web/ui
   steps:
-    - uses: actions/checkout@v4
-    - uses: actions/setup-node@v4
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+    - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
       with:
         node-version: "24"
         cache: npm
@@ -99,6 +105,7 @@ ui:
 | `ruff format --check` fails | Code not formatted | Run `uv run ruff format .` and commit |
 | `uv sync --locked` fails | `uv.lock` not committed | Run `uv lock`, commit `uv.lock` |
 | `npm ci` fails: "package.json and package-lock.json ... are not in sync" | A package was added without `npm install` | Run `npm install` in `apps/web/ui`, commit both files |
+| `test_every_action_is_pinned_to_a_full_commit_sha` fails | A new `uses:` has a tag, not a SHA | Run `gh api repos/<owner>/<repo>/git/ref/tags/<tag>`, use the commit SHA |
 | Tests pass locally, fail in CI | A test needs a file or key that only your machine has | Make the test create what it needs |
 
 ## Try it

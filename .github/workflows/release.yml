@@ -1,0 +1,81 @@
+name: release
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+# No job gets a permission that it does not name below.
+permissions: {}
+
+env:
+  IMAGE_PREFIX: ghcr.io/sathishkumarai/llm-agents-learning-path
+
+jobs:
+  # The same checks as each pull request. pytest also runs lessons/40_release: tag = versions.
+  checks:
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  images:
+    needs: checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write # push to GHCR
+      id-token: write # sign the provenance with Sigstore
+      attestations: write # save the provenance on GitHub
+    strategy:
+      matrix:
+        # The Dockerfile paths must match lesson 38 (docker compose).
+        include:
+          - image: api
+            file: docker/api.Dockerfile
+          - image: ui
+            file: docker/ui.Dockerfile
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      - id: tags
+        run: |
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          echo "short=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - id: build
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          file: ${{ matrix.file }}
+          push: true
+          # No "latest": a tag that moves cannot be rolled back to. See docs/RELEASE.md.
+          tags: |
+            ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}:${{ steps.tags.outputs.version }}
+            ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}:sha-${{ steps.tags.outputs.short }}
+      - uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-name: ${{ env.IMAGE_PREFIX }}-${{ matrix.image }}
+          subject-digest: ${{ steps.build.outputs.digest }}
+          push-to-registry: true
+          # Storage records are for organization repos only. This repo belongs to a user.
+          create-storage-record: false
+
+  release:
+    needs: images
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub Release
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          persist-credentials: false
+      # Fails (exit 1) if the tag, the versions and CHANGELOG.md do not agree.
+      - run: python3 lessons/40_release/main.py "$GITHUB_REF_NAME" > notes.md
+      - run: gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
