@@ -69,6 +69,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 36 | [Web: tools and files](lessons/36_web_tools_files/README.md) | done |
 | 37 | Web: auth and limits | next |
 | 38 | [Docker compose](lessons/38_docker_compose/README.md) | done |
+| 39 | Observability | next |
+| 40 | [Release](lessons/40_release/README.md) | done |
 
 The full list is in `docs/PLAN.md`.
 
