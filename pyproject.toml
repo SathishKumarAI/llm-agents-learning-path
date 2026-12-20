@@ -20,6 +20,8 @@ dependencies = [
     "httpx>=0.28",
     "playwright>=1.66",
     "mlflow>=3.18.2",
+    "openevals>=0.2.6",
+    "agentevals>=0.0.9",
 ]
 
 [dependency-groups]
@@ -40,7 +42,7 @@ packages = ["src/agentkit"]
 [tool.pytest.ini_options]
 # importlib mode: every lesson has its own main.py, so same-named modules must not clash.
 addopts = "--import-mode=importlib -q"
-testpaths = ["tests", "lessons", "mcp_servers"]
+testpaths = ["tests", "lessons", "mcp_servers", "evals"]
 # trafilatura imports urllib3's SOCKS add-on, which warns when PySocks is missing. We use no SOCKS proxy.
 filterwarnings = ["ignore::urllib3.exceptions.DependencyWarning"]
 
@@ -54,6 +56,6 @@ extend-exclude = ["*.md"]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
 [tool.pyright]
-include = ["src", "lessons", "tests", "mcp_servers"]
+include = ["src", "lessons", "tests", "mcp_servers", "evals"]
 pythonVersion = "3.12"
 typeCheckingMode = "basic"

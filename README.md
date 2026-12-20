@@ -58,7 +58,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 25 | [Browser subagent](lessons/25_browser_subagent/README.md) | done |
 | 26 | [Browser safety](lessons/26_browser_safety/README.md) | done |
 | 27 | [Tracing](lessons/27_tracing/README.md) | done |
-| 28 | Evals | next |
+| 28 | [Evals](lessons/28_evals/README.md) | done |
+| 29 | CLI: the REPL | next |
 
 The full list is in `docs/PLAN.md`.
 
@@ -75,6 +76,7 @@ The full list is in `docs/PLAN.md`.
 | Explainer sections | `docs/EXPLAINER-TEMPLATE.md` |
 | Reusable agent code | `src/agentkit/` |
 | Our MCP servers | `mcp_servers/` |
+| Eval cases and the eval gate | `evals/shop.jsonl`, `evals/run.py` |
 
 ## License
 
