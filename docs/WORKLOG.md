@@ -405,3 +405,11 @@
   merge: a read + calculator turn in 4.6 s, answer "100 apples (4 crates x 25)".
 - Open, out of scope: `pyproject.toml.md` and `config.py.md` quote some code blocks that no longer
   match their source (stale before this branch). Filed for a docs fix.
+
+## 2026-12-19: speed settings, the learner's choice
+
+- The user asked that the learner decide each speed setting. Nothing was changed on this
+  machine: no environment variable, no Ollama restart, no GitHub setting.
+- Added `docs/SPEED.md` (hosted model, API keys, `OLLAMA_NUM_PARALLEL`, `LIVE_REPEATS`, CI
+  auto-merge, each with its cost) and `config.LIVE_REPEATS` (read by lessons 26 and 28; 0 = the
+  lesson's own number).
