@@ -279,3 +279,14 @@
 - Found: my order page ignored Enter (not a `<form>`; fixed the page); my ref check refused real
   Playwright refs like `f3e3` (refs get a frame prefix after navigation; fixed); a double click was
   a stale ref, not a wait bug (a test proved the click returns the new page).
+
+## 2026-12-19: lesson 23, browser over MCP
+
+- Lesson compares one task 4 ways on `qwen38-27b`, all right: our tools 4 tools 4,608 input
+  tokens; Playwright MCP 25 tools 41,800; Playwright MCP with 4 tools kept 15,052 (64% fewer);
+  Chrome DevTools MCP 38 tools 75,344. Tool schemas are the main cost.
+- Found: both servers default to a visible browser and a saved profile; DevTools MCP sends usage
+  statistics and CrUX data to Google by default. `mcp.json` sets `--headless --isolated` and the
+  two opt-out flags; tests pin each flag.
+- Playwright MCP's own help: `--allowed-origins` "does not serve as a security boundary". With an
+  MCP browser, our request guard does not apply; the boundary must be a sandbox (step 38).
