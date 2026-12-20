@@ -28,3 +28,4 @@ ApprovalScreen { align: center middle; background: $base 60%; }
 #answers { height: auto; }
 #answers Button { margin-right: 2; }
 .error { color: $red; }
+.notice { color: $subtext; padding: 0 1; margin: 0 0 1 0; }

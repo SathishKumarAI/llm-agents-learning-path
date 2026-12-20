@@ -17,3 +17,4 @@ See [`agent_cli/README.md`](agent_cli/README.md).
 |---|---|
 | 29 | The REPL: input, streamed Markdown, a panel for each tool call |
 | 30 | Write and shell tools, the approval modal, "always" saved to `.agent/settings.json` |
+| 31 | Slash commands; conversations saved in `.agent/memory.sqlite` |

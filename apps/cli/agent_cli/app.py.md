@@ -86,6 +86,29 @@ middleware=permission_middleware(policy, tools),
 
 - **What:** reads run; writes and commands ask; denied commands are refused before they run.
 
+### Block 7: input routing (lesson 31)
+
+```python
+if text.startswith("/"):
+    self.run_slash(text)
+else:
+    self.run_turn(text)
+```
+
+- **What:** a slash command never goes to the model. It runs in its own worker, so a slow
+  `/compact` does not freeze the screen.
+
+### Block 8: the agent is built at start
+
+```python
+async def on_mount(self) -> None:
+    if self.agent is None and self.factory is not None:
+        self.agent = self.factory(self.model_name, await open_saver(self.sessions_path))
+```
+
+- **Why:** the SQLite connection must open in the app's event loop. `factory` is kept, so `/model`
+  can build a new agent on the same checkpointer.
+
 ## Try it
 1. Run `uv run agent ollama:qwen38-27b` in an empty folder. Ask it to create and run `hello.py`.
    Answer `n` to the write. Check: no file, and the agent asks what you want.

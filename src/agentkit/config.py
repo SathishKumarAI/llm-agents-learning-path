@@ -46,6 +46,11 @@ SKIP_DIRS = frozenset(
 MEMORY_PATH = Path(".agent") / "memory.sqlite"
 # The CLI's project settings: the allow rules saved with "always" (lesson 30).
 CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
+# Price per 1M tokens (input, output) in USD, by model name prefix, for /cost (lesson 31).
+# Only prices that someone checked go here, with the date. Lesson 39 adds the dated table.
+PRICES: dict[str, tuple[float, float]] = {
+    "ollama:": (0.0, 0.0),  # local: no price for each token
+}
 # Summarize old turns past this many tokens; keep the last N messages as they are.
 SUMMARY_TRIGGER_TOKENS = 3000
 SUMMARY_KEEP_MESSAGES = 6

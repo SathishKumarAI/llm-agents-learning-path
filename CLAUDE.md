@@ -56,6 +56,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - LangGraph's default recursion limit is 10007 steps (1.3.5). Bound loops in the state.
 - Windows: piped stdout is cp1252 and crashes on model text like `−`. A script that prints
   model output calls `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`.
+- Textual: never name an `App` method `log`; `App.log` is its logger. A script that drives the
+  CLI must answer each `ApprovalScreen`, or it waits for ever.
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was
