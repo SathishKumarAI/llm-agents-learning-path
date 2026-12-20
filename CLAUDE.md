@@ -12,6 +12,7 @@
 | What was done and when? | `docs/WORKLOG.md` |
 | Why does a file look like this? | `<that file>.md` beside it |
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
+| Where is a part of the web API? | `apps/web/api/agent_web/README.md` |
 | Where is a part of the terminal agent? | `apps/cli/agent_cli/README.md` |
 | Is the agent still good after a change? | `uv run python evals/run.py <model>` (exit 1 = worse) |
 
@@ -58,6 +59,16 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
   model output calls `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`.
 - Textual: never name an `App` method `log`; `App.log` is its logger. A script that drives the
   CLI must answer each `ApprovalScreen`, or it waits for ever.
+- psycopg async refuses Windows' ProactorEventLoop. Run the web API with `uv run agent-web`, or give
+  uvicorn `--loop asyncio:SelectorEventLoop`; tests pass `backend_options={"loop_factory":
+  asyncio.SelectorEventLoop}` to `TestClient`.
+- A route that yields SSE has already sent 200 when its body runs. Put 409/422 checks in FastAPI
+  dependencies.
+- Over HTTP, a resume is a new request: give `turn_events` the saved thread's message IDs as
+  `seen`, or the paused tool call streams twice.
+- `netstat` in this shell does not show every listener. Probe a port with a socket connect.
+- On Windows, `json.load(sys.stdin)` reads a pipe as cp1252, so a non-ASCII character like `×`
+  turns into two wrong ones. Decode `sys.stdin.buffer` as UTF-8 before you blame the server.
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was

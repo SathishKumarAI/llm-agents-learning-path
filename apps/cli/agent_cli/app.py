@@ -1,7 +1,7 @@
 """The terminal agent: a Textual app with a scrolling conversation and an input line.
 
 Owns: the layout, the turn worker (events to widgets, approvals), input routing, and main().
-Does not own: the stream (events.py), commands (commands.py), sessions (sessions.py), looks.
+Does not own: the stream (agentkit.events), commands, sessions (sessions.py), the looks.
 """
 
 import argparse
@@ -19,12 +19,12 @@ from textual.containers import VerticalScroll
 from textual.widgets import Footer, Input, Static
 
 from agent_cli.commands import run_command
-from agent_cli.events import Approval, Done, Text, ToolCall, ToolResult, turn_events
 from agent_cli.sessions import SessionsMixin, open_saver
 from agent_cli.settings import load_policy, save_always
 from agent_cli.widgets import ApprovalScreen, AssistantMessage, ToolPanel, UserMessage
 from agentkit import config
 from agentkit.agent import build_agent
+from agentkit.events import Approval, Done, Text, ToolCall, ToolResult, turn_events
 from agentkit.models import get_model
 from agentkit.permissions import Policy, permission_middleware
 from agentkit.tools.files import make_file_tools

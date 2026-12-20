@@ -1,7 +1,7 @@
 """Turn one agent run into plain UI events: text, a tool call, its result, a pause, the end.
 
-Owns: turn_events(), the only place in the CLI that knows LangGraph's stream format.
-Does not own: how events are shown (widgets.py, app.py) or the agent (agentkit.agent).
+Owns: turn_events(), the only place in the repo that knows LangGraph's stream format.
+Does not own: how events are shown (the CLI's widgets, the web API's SSE) or the agent (agent.py).
 """
 
 from collections.abc import AsyncIterator

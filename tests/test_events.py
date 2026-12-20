@@ -2,8 +2,8 @@ import asyncio
 
 from langgraph.checkpoint.memory import InMemorySaver
 
-from agent_cli.events import Done, Text, ToolCall, ToolResult, turn_events
 from agentkit.agent import build_agent
+from agentkit.events import Done, Text, ToolCall, ToolResult, turn_events
 from agentkit.testing import fake_model, tool_call
 from agentkit.tools.calculator import calculator
 
@@ -42,7 +42,7 @@ def test_the_second_turn_remembers_the_first():
 def test_a_paused_call_gives_an_approval_and_the_resume_shows_its_call_once(tmp_path):
     from langgraph.types import Command
 
-    from agent_cli.events import Approval
+    from agentkit.events import Approval
     from agentkit.permissions import default_policy, permission_middleware
     from agentkit.tools.files import make_file_tools
 

@@ -387,3 +387,21 @@
 - Found: a method named `log()` hid Textual's logger (all tests failed); `/resume` titled a
   compacted thread with its summary (fixed, test red first); a "hang" that was an unanswered
   approval modal in the driving script.
+
+## 2026-12-19: lesson 34, the web API (PR #36)
+
+- Built by a background agent in its own worktree; reviewed, rebased on lesson 31, and checked
+  again before the merge.
+- Added `apps/web/api/agent_web` (FastAPI 0.168.3 with its built-in `fastapi.sse`; uvicorn 0.58.0;
+  langgraph-checkpoint-postgres 3.3.0; psycopg 3.3.10): SSE turns (text, tool_call, tool_result,
+  approval, done, error), `POST /resume` with decisions, thread create, list, get and delete,
+  `/healthz`, `uv run agent-web`.
+- Moved `apps/cli/agent_cli/events.py` to `src/agentkit/events.py` (a second user).
+- Found: the resume streamed the paused tool call again (no in-memory `seen` across requests; fixed
+  with the saved thread's message IDs); an HTTPException in a yielding route comes after 200
+  (checks moved into dependencies); psycopg refuses Windows' ProactorEventLoop.
+- Measured by the agent (qwen38-27b, Postgres 17): read + calculator turn 4.48 s; write paused
+  2.06 s; resume 1.28 s with no second tool call; history survived a restart. Checked again at the
+  merge: a read + calculator turn in 4.6 s, answer "100 apples (4 crates x 25)".
+- Open, out of scope: `pyproject.toml.md` and `config.py.md` quote some code blocks that no longer
+  match their source (stale before this branch). Filed for a docs fix.

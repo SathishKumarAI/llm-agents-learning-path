@@ -63,6 +63,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 30 | [CLI: permissions](lessons/30_cli_permissions/README.md) | done |
 | 31 | [CLI: slash commands](lessons/31_cli_slash_commands/README.md) | done |
 | 32 | CLI: project context | next |
+| 33 | CLI: extensions | planned |
+| 34 | [Web API](lessons/34_web_api/README.md) | done |
 
 The full list is in `docs/PLAN.md`.
 

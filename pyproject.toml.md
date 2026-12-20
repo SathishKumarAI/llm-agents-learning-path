@@ -117,6 +117,29 @@ extend-exclude = ["*.md"]
   with its indentation removed, so a wrapped line can fit on one line again. Ruff then joins it,
   and the quote no longer matches the source. Found on lesson 01, 2026-12-19.
 
+### Block 7: the apps (lessons 29 and 34)
+
+```toml
+agent = "agent_cli.app:main"
+agent-web = "agent_web.app:main"
+```
+
+```toml
+packages = ["src/agentkit", "apps/cli/agent_cli", "apps/web/api/agent_web"]
+```
+
+```toml
+known-first-party = ["agentkit", "agent_cli", "agent_web"]
+```
+
+- **What:** two commands, `uv run agent` and `uv run agent-web`. The wheel holds the core and the
+  two apps. Ruff sorts the three packages as our own code.
+- **Why `known-first-party`:** the apps are not in `src/`, so ruff cannot find them from the
+  folder layout. Without it, ruff sorts `agent_web` with the third-party imports.
+- **Web dependencies (lesson 34):** `fastapi`, `uvicorn`, `langgraph-checkpoint-postgres` and
+  `psycopg[binary]`. The `binary` extra brings `libpq`, so the API machine needs no Postgres
+  install.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

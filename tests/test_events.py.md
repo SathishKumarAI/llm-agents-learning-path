@@ -1,4 +1,4 @@
-# `apps/cli/tests/test_events.py`
+# `tests/test_events.py`
 
 ## What this file does
 It runs scripted turns through `turn_events` and checks the events: the tool call with its
