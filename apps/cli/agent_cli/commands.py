@@ -12,6 +12,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, Remove
 from langgraph.graph.message import REMOVE_ALL_MESSAGES
 
 from agentkit import config
+from agentkit.costs import cost_usd
 from agentkit.models import get_model
 from agentkit.plugins import load_plugin
 from agentkit.tools.browser import Browser
@@ -27,10 +28,8 @@ SUMMARY_PREFIX = "Summary of the earlier conversation:"  # /compact's first mess
 
 def price(model_name: str, tokens_in: int, tokens_out: int) -> str:
     """Cost text, from config.PRICES. A model with no price says so; a price is never guessed."""
-    for prefix, (per_in, per_out) in config.PRICES.items():
-        if model_name.startswith(prefix):
-            return f"${(tokens_in * per_in + tokens_out * per_out) / 1e6:.4f}"
-    return "no price for this model in config.PRICES"
+    cost = cost_usd(model_name, tokens_in, tokens_out)
+    return "no price for this model in config.PRICES" if cost is None else f"${cost:.4f}"
 
 
 async def help_(app: Any, arg: str) -> None:

@@ -27,3 +27,4 @@ The API: [`api/agent_web/README.md`](api/agent_web/README.md). The page:
 | 35 | The React chat page, `GET /models` and a `model` in each message |
 | 36 | File upload into the chat's search, a browser with a live view, risky clicks through approvals, `GET /pending` |
 | 37 | Login with JWT, users and thread owners, 404 for another user's thread, rate and size limits, CORS, the login page |
+| 39 | JSON logs with request IDs, Prometheus metrics, the cost of each turn from a dated price table |

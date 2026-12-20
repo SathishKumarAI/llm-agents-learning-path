@@ -113,19 +113,13 @@ CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
 # so a huge file cannot fill the context.
 PROJECT_PROMPT_FILE = "AGENTS.md"
 PROJECT_PROMPT_MAX_CHARS = 20_000
-# Price per 1M tokens (input, output) in USD, by model name prefix, for /cost (lesson 31).
-# Only prices that someone checked go here, with the date. Lesson 39 adds the dated table.
-PRICES: dict[str, tuple[float, float]] = {
-    "ollama:": (0.0, 0.0),  # local: no price for each token
-}
+...
 # Summarize old turns past this many tokens; keep the last N messages as they are.
 SUMMARY_TRIGGER_TOKENS = 3000
 SUMMARY_KEEP_MESSAGES = 6
 ```
 
-- **`PRICES` (lesson 31):** USD per 1M tokens (input, output), by model name prefix. Only checked
-  prices go in, with their date; a model with no price shows "no price", never a guess. Lesson 39
-  adds the dated table.
+- **`PRICES`:** see Block 14 (lesson 39 made it a dated table).
 - **`PROJECT_PROMPT_FILE`, `PROJECT_PROMPT_MAX_CHARS` (lesson 32):** `AGENTS.md` is the shared name
   that many coding agents read. 20,000 characters is about 5,000 tokens: room for real rules, not
   a whole manual.
@@ -298,6 +292,39 @@ WEB_CORS_ORIGINS = [o.strip() for o in os.getenv("WEB_CORS_ORIGINS", "").split("
   them. A control character in JSON is 6 bytes (`\u0000`), so there is room for that too.
 - **Why CORS is empty by default:** the page and the API share one origin through the proxy. No
   other site needs to call the API, so no other site may.
+
+### Block 14: the dated price table (lesson 39)
+
+```python
+ANTHROPIC_PRICES = "https://platform.claude.com/docs/en/about-claude/pricing"
+PRICES: dict[str, Price] = {
+    "ollama:": Price(0.0, 0.0, "2026-12-19", "local: Ollama runs on your own machine"),
+    "anthropic:claude-opus-5-5": Price(4.0, 20.0, "2026-12-19", ANTHROPIC_PRICES),
+    "anthropic:claude-sonnet-5-5": Price(2.0, 10.0, "2026-12-19", ANTHROPIC_PRICES),
+}
+```
+
+- **What:** USD for each 1M tokens in and out, by model name prefix. Each row has the day the
+  price was read, and the page. `agentkit.costs` uses it for the CLI's `/cost` and the web
+  app's `done` event.
+- **Why a date and a source:** prices change. A number with no date looks right for ever. With a
+  date, a reader sees that `2026-12-19` is old, and the URL says where to check again.
+- **Why only these rows (2026-12-19):** both prices were read on Anthropic's pricing page that day.
+  Claude Haiku 5.5 has two prices, by prompt length, so one row would be wrong for some prompts.
+  `openai:gpt-5-mini` (in `.env.example`) is not on OpenAI's pricing page today, so it has no row.
+- **Why base prices only:** cache reads, batch and US-only inference change the price. The table
+  gives the plain price. The cost is a good estimate, not the bill.
+- **`tests/test_costs.py`** fails on a row with no source, or a `checked` date in the future.
+
+```python
+LOG_LEVEL = os.getenv("LOG_LEVEL", "INFO")
+METRICS_TOKEN = os.getenv("METRICS_TOKEN", "")
+REQUEST_ID_HEADER = "x-request-id"
+REQUEST_ID_MAX_CHARS = 64  # a longer or odd ID from the client is replaced, so logs stay clean
+```
+
+- **What (lesson 39):** the level of the JSON logs, the scraper's key for `GET /metrics` (empty =
+  off), and the request ID rules.
 
 ## What can go wrong
 

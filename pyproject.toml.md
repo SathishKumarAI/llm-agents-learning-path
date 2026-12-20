@@ -58,6 +58,8 @@ dependencies = [
 - **`pyjwt` and `pwdlib[argon2]` (lesson 37):** signed login tokens and password hashes. Both
   are small and maintained (`docs/STACK.md`). A hand-written token or hash is a classic security
   bug. `pwdlib[argon2]` pulls in `argon2-cffi`.
+- **`prometheus-client` (lesson 39):** the official Python client for Prometheus. It writes the
+  text format of `GET /metrics`. The JSON logs need no package: stdlib `logging` does it.
 - **How to think:** each dependency is code you did not read. Add one only if it removes more
   code than it adds.
 

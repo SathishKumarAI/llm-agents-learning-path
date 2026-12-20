@@ -99,6 +99,7 @@ when other orders are also correct. `agentevals` was not used: no release since 
 | Agent to UI events | AG-UI protocol (`ag-ui-langgraph`, `@ag-ui/client`) | 0.1.0, 1.0.5 | Text, tool calls, state and interrupts (approvals) as standard events |
 | Database | Postgres 17, `sqlalchemy` 2.1, `alembic`, `psycopg` 3 | 2.1.10, 1.20.1, 3.3.10 | One database for users, chats, checkpoints and vectors |
 | Auth | `pyjwt`, `pwdlib` (Argon2) | 2.15.1, 0.4.2 | Small, maintained libraries |
+| Logs and metrics | stdlib `logging` (JSON), `prometheus-client` | 0.27.0 | No log package needed; the official Prometheus client (lesson 39) |
 | Front end | React 19, Vite 8, TypeScript, Tailwind CSS 4, shadcn/ui, TanStack Query | 19.3.1, 8.4.4, 7.1.2, 4.3.5, 5.108.9 | Modern, fast, typed. Catppuccin Mocha theme |
 
 Why AG-UI and not the Vercel AI SDK stream: the backend is Python (LangGraph), and the website

@@ -107,7 +107,8 @@ USER agent
 WORKDIR /workspace
 EXPOSE 8000
 # 0.0.0.0: other containers must reach the API. `agent-web` listens on 127.0.0.1 only.
-CMD ["uvicorn", "agent_web.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000"]
+# --no-access-log: the app writes one JSON line for each request (lesson 39).
+CMD ["uvicorn", "agent_web.app:create_app", "--factory", "--host", "0.0.0.0", "--port", "8000", "--no-access-log"]
 ```
 
 - **What:** the API runs as `agent` (uid 1000) in `/workspace`, the folder of the file tools.
@@ -115,6 +116,8 @@ CMD ["uvicorn", "agent_web.app:create_app", "--factory", "--host", "0.0.0.0", "-
   can only change what `agent` can change.
 - **Why `uvicorn` and not `agent-web`:** `agent-web` uses `WEB_HOST`, which is `127.0.0.1`. In a
   container, that address is not open to the page container. This line changes no API code.
+- **Why `--no-access-log` (lesson 39):** uvicorn's own access line is plain text, with no user
+  and no request ID. `logs.py` writes a JSON line with both. Two lines for each request is noise.
 - **Why no `--loop` here:** the Windows `SelectorEventLoop` trap of `CLAUDE.md` does not apply.
   The container is Linux, and its default loop works with psycopg.
 

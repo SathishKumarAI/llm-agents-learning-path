@@ -74,6 +74,18 @@ const code = createCodePlugin({ themes: [CODE_THEME, CODE_THEME] });
   56 px after.
 - **The live view:** a `screen` item shows as `ScreenCard`.
 
+### Block 5: the cost line (lesson 39)
+
+```tsx
+<p key={i} className="text-xs text-ctp-overlay1">
+  {usageText(item)}
+</p>
+```
+
+- **What:** a small line under the answer: tokens and cost.
+- **Why `overlay1`:** it is a detail, not part of the answer. Measured in Chromium (2026-12-19):
+  `rgb(127, 132, 156)` on the Mocha base.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

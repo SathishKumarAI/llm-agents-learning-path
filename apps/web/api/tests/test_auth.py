@@ -135,7 +135,7 @@ def test_two_users_never_see_or_touch_each_others_threads(tmp_path):
 
 
 def test_every_route_needs_a_login_and_every_thread_route_checks_the_owner(tmp_path):
-    public = {"/healthz", "/auth/register", "/auth/login"}
+    public = {"/healthz", "/auth/register", "/auth/login", "/metrics"}  # /metrics: its own token
 
     def calls(dependant) -> set:
         found = {dependant.call}
@@ -146,7 +146,7 @@ def test_every_route_needs_a_login_and_every_thread_route_checks_the_owner(tmp_p
     # FastAPI 0.168 keeps an included router as one entry of app.routes: add its routes here.
     every = [*app_for(tmp_path).routes, *auth_router.routes]
     routes = [r for r in every if isinstance(r, APIRoute)]
-    assert len(routes) == 13
+    assert len(routes) == 14
     for route in routes:
         used = calls(route.dependant)
         if route.path not in public:

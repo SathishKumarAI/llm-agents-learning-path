@@ -37,6 +37,19 @@ One origin for the page and the API means no CORS. The browser sees only
 - **Why `600s`:** the default is 60 s. A slow local model can be quiet for longer than that, and
   nginx would close the stream.
 
+### Block 1b: no metrics for the browser (lesson 39)
+
+```nginx
+    location = /api/metrics {
+        return 404;
+    }
+```
+
+- **What:** `GET /api/metrics` from the page's port is a 404, before the API sees it.
+- **Why:** metrics are for a scraper inside the compose network (`http://api:8000/metrics`). The
+  API also asks for `METRICS_TOKEN`; this rule is a second wall.
+- **Why `location =`:** an exact match wins over the `/api/` prefix rule.
+
 ### Block 2: the page
 
 ```nginx

@@ -36,7 +36,8 @@ export type ApiEvent =
   | { type: "tool_call"; id: string; name: string; args: Args }
   | { type: "tool_result"; id: string; content: string; error: boolean }
   | { type: "approval"; requests: ApprovalRequest[] }
-  | { type: "done"; input_tokens: number; output_tokens: number }
+  // model and cost_usd since lesson 39. cost_usd is null for a model with no checked price.
+  | { type: "done"; input_tokens: number; output_tokens: number; model?: string; cost_usd?: number | null }
   | { type: "error"; message: string }
   | { type: "screenshot"; url: string; data: string }; // data: a base64 JPEG (lesson 36)
 ```
@@ -136,6 +137,21 @@ export function withPending(items: Item[], requests: ApprovalRequest[]): Item[] 
   `waitsForApproval` locks the input, and the person can answer.
 - **`sourcesOf`:** finds each `(source: file > section)` line of a `search_files` result once.
   `ToolCard.tsx` shows them on the card.
+
+### Block 8: the cost of a turn (lesson 39)
+
+```ts
+case "done":
+  // An API from before lesson 39 sends no model: then there is nothing new to show.
+  if (event.model === undefined) return items;
+```
+
+- **What:** a `done` with a model adds a `usage` item: tokens in, tokens out, and the cost.
+  `usageText()` writes "1,000 tokens in, 200 out, $0.0040".
+- **Why `null` says "no price for this model":** the server has no checked price for it. A guess
+  would look like a fact. `$0.0000` means a local model, which costs nothing for each token.
+- **After a reload:** the history has no usage, so the lines are gone. Metrics (`/metrics`) keep
+  the totals.
 
 ## What can go wrong
 
