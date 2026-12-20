@@ -67,8 +67,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - Over HTTP, a resume is a new request: give `turn_events` the saved thread's message IDs as
   `seen`, or the paused tool call streams twice.
 - `netstat` in this shell does not show every listener. Probe a port with a socket connect.
-- On Windows, `json.load(sys.stdin)` reads a pipe as cp1252, so `×` becomes `Ã—`. Decode
-  `sys.stdin.buffer` as UTF-8 before you blame the server.
+- On Windows, `json.load(sys.stdin)` reads a pipe as cp1252, so a non-ASCII character like `×`
+  turns into two wrong ones. Decode `sys.stdin.buffer` as UTF-8 before you blame the server.
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was
