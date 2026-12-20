@@ -13,6 +13,7 @@
 | How do I make the live runs faster? | `docs/SPEED.md` |
 | Why does a file look like this? | `<that file>.md` beside it |
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
+| Where is a part of the web page? | `apps/web/ui/README.md` |
 | Where is a part of the web API? | `apps/web/api/agent_web/README.md` |
 | Where is a part of the terminal agent? | `apps/cli/agent_cli/README.md` |
 | Is the agent still good after a change? | `uv run python evals/run.py <model>` (exit 1 = worse) |
@@ -70,6 +71,9 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - `netstat` in this shell does not show every listener. Probe a port with a socket connect.
 - On Windows, `json.load(sys.stdin)` reads a pipe as cp1252, so a non-ASCII character like `×`
   turns into two wrong ones. Decode `sys.stdin.buffer` as UTF-8 before you blame the server.
+- React effects: write braces. Chromium's `scrollIntoView` returns a Promise, and an arrow
+  effect that returns it crashes ("destroy is not a function").
+- Web UI checks: `cd apps/web/ui && npm ci && npm run typecheck && npm test && npm run build`.
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was
