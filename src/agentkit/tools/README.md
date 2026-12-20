@@ -11,6 +11,7 @@ Tools that agents can call. One tool family per file. Import each tool from its 
 | Run a shell command; timeout; output limit | `shell.py` |
 | Read-only SQL; the schema tool | `sql.py` |
 | Web search, fetch a page, the URL (SSRF) guard | `web.py` |
+| A real browser: snapshot, click and type by ref, request guard | `browser.py` |
 | Limits (lines, characters, rows, seconds) | `../config.py` |
 | Which calls need a person | `../permissions.py` |
 
@@ -33,3 +34,4 @@ Tools that agents can call. One tool family per file. Import each tool from its 
 | 08 | `files.py`, `shell.py` |
 | 11 | `sql.py` |
 | 21 | `web.py` |
+| 22 | `browser.py` |

@@ -266,3 +266,16 @@
   it still came back 3 times, so the call limit is the guard); a search error surfaced as a bare
   `KeyError: 'query'` (now the API's message).
 - Known limit: DNS rebinding between the check and the connect; noted for step 37.
+
+## 2026-12-19: lesson 22, browser tools
+
+- Added `agentkit/tools/browser.py` (Playwright on one worker thread; `aria_snapshot(mode="ai")`
+  with refs; click and type by `aria-ref`; a `route()` guard on every page request) and
+  `agentkit.practice_site.serve` with 3 practice pages. CI installs Chromium.
+- Measured: a plain GET of the JavaScript products page has no products; the snapshot (1,132
+  characters) has them; a screenshot is 15,264 bytes of PNG.
+- Live: `qwen38-27b` found the price (3150) and the order status (Out for delivery) in 18.4 s.
+  `llama3.1:8b` used wrong refs and gave up.
+- Found: my order page ignored Enter (not a `<form>`; fixed the page); my ref check refused real
+  Playwright refs like `f3e3` (refs get a frame prefix after navigation; fixed); a double click was
+  a stale ref, not a wait bug (a test proved the click returns the new page).

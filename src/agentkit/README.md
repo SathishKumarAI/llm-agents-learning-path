@@ -25,6 +25,7 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | Hooks before and after tool calls | `hooks.py` |
 | `${NAME}` in config files | `expand.py` |
 | Plugins: load, review, install, enable, merge | `plugins.py` |
+| Serve the local practice website | `practice_site.py` |
 
 ## Rules
 
@@ -53,3 +54,5 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 18 | `skills.py` |
 | 19 | `hooks.py`, `expand.py`; `run_process` in `tools/shell.py` |
 | 20 | `plugins.py` |
+| 21 | `tools/web.py` |
+| 22 | `tools/browser.py`, `practice_site.py` |

@@ -1,0 +1,95 @@
+# `src/agentkit/tools/browser.py`
+
+## What this file does
+`Browser` drives one headless Chromium page through Playwright. It reads the page as an
+accessibility snapshot with refs, clicks and types by ref, and guards every request. Four tools wrap
+it: `browser_open`, `browser_snapshot`, `browser_click`, `browser_type`.
+
+## Why it exists
+Pages built by JavaScript, forms, and clicks need a real browser. This is the browser layer of the
+course (lesson 22), used again by the browser subagent (lesson 25).
+
+## How to think about it
+Three rules make a browser safe and usable for an agent:
+
+1. **Text, not pixels:** the snapshot is what the model reads.
+2. **Refs, not positions:** a click names an element from the latest snapshot.
+3. **Every request is checked:** not only the URL the agent asked for.
+
+## Block by block
+
+### Block 1: one worker thread
+
+```python
+self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="browser")
+...
+def _run(self, fn: Callable[[], str]) -> str:
+    return self._worker.submit(fn).result()
+```
+
+- **What:** every browser action runs on the same one thread.
+- **Why:** Playwright's sync API must be used from the thread that started it. LangGraph can run
+  tools on other threads, and an async agent runs sync tools in a thread pool. One worker thread
+  makes all of that safe.
+
+### Block 2: the request guard
+
+```python
+def _guard(self, route: Route) -> None:
+    """Every request of the page: navigation, redirect, image, script, the page's own fetch."""
+    url = route.request.url
+    if urlsplit(url).scheme in ("data", "blob", "about"):
+        route.continue_()
+        return
+    try:
+        check_url(url, self.resolve, self.allow)
+    except BlockedURLError:
+        self.blocked.append(url)
+        route.abort("blockedbyclient")
+        return
+    route.continue_()
+```
+
+- **What:** `context.route("**/*", self._guard)` sends every request of the page here first.
+- **Why:** a page can load `<img src="http://169.254.169.254/...">` or call `fetch()` to your LAN.
+  A test serves such a page; the request is aborted and named in the snapshot.
+- **Why `data`, `blob`, `about` pass:** they never leave the browser.
+
+### Block 3: the snapshot
+
+```python
+text = page.aria_snapshot(mode="ai")  # Playwright's AI mode: each element has [ref=eN]
+```
+
+- **What:** a YAML-like tree of roles and names: `textbox "Order number" [ref=e4]`.
+- **Measured:** 1,132 characters for the products page, against 15,264 bytes for a screenshot.
+
+### Block 4: refs
+
+```python
+# e12 is an element; f2e12 is element 12 inside frame 2 (an iframe), as Playwright writes it.
+_REF = re.compile(r"(f\d+)?e\d+")
+...
+locator = self._page_now().locator(f"aria-ref={ref}")
+if locator.count() == 0:
+    raise ValueError(f"no element {ref} on this page now; take a new snapshot")
+```
+
+- **What:** a ref must have the right form, and must exist on the page now.
+- **Why the `f` prefix:** after a navigation, Playwright prefixes refs (`f1e3`). The first version
+  accepted only `e\d+` and refused real refs that the model sent.
+
+### Block 5: settle
+
+```python
+# shortcut: a fixed wait for the page's scripts; a site with slow updates needs a wait-for.
+self._page_now().wait_for_timeout(config.BROWSER_SETTLE_MS)
+```
+
+- **Why a fixed wait:** the products table appears 300 ms after load. 500 ms covers it. A real site
+  with slow updates needs a wait for a specific element.
+
+## Try it
+
+1. Make a page that calls `fetch("http://127.0.0.1:8765/mcp")` in a script, serve it, and open it.
+   Check: the snapshot ends with "Blocked requests: http://127.0.0.1:8765/mcp".

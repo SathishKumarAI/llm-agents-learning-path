@@ -49,6 +49,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
   async (MCP) agent with "Asynchronous implementation of awrap_tool_call is not available".
 - MCP tools are async only: `await agent.ainvoke(...)`. Keep sessions open with
   `agentkit.mcp.mcp_tools` (a new session per call is about 0.8 s). `mcp` is 1.30 (adapter pin `<2`).
+- Browser tests need Chromium: `uv run playwright install chromium`. Snapshot refs change on each
+  navigation (`e5` becomes `f1e5`); a ref from an old page fails on purpose.
 - LangGraph's default recursion limit is 10007 steps (1.3.5). Bound loops in the state.
 - Windows: piped stdout is cp1252 and crashes on model text like `−`. A script that prints
   model output calls `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`.

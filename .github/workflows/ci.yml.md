@@ -39,6 +39,16 @@ on:
 - **Why `--locked`:** if `pyproject.toml` and `uv.lock` disagree, the step fails. Without it, CI
   could install different versions than your laptop, and a bug could hide.
 
+### Block 2b: a browser for the browser tests
+
+```yaml
+# The browser tests (lesson 22) need Chromium and its system libraries.
+- run: uv run playwright install --with-deps chromium
+```
+
+- **What:** downloads Chromium and installs the Linux libraries it needs.
+- **Why `--with-deps`:** a fresh Ubuntu runner lacks some libraries that Chromium needs to start.
+
 ### Block 3: the checks
 
 ```yaml

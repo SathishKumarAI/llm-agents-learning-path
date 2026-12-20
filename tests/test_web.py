@@ -122,3 +122,12 @@ def test_web_search_reports_an_api_error_instead_of_a_bare_key_error():
     tools = {t.name: t for t in make_web_tools(client({}), resolve, search_client=search)}
     with pytest.raises(ValueError, match="search failed: You've exceeded your rate limit"):
         tools["web_search"].invoke({"query": "volt"})
+
+
+def test_check_url_allows_a_local_host_only_when_it_is_named_in_allow():
+    # The browser lesson's practice site runs on 127.0.0.1. It must be allowed on purpose.
+    with pytest.raises(BlockedURLError):
+        check_url("http://localhost:8000/", resolve)
+    check_url("http://localhost:8000/", resolve, allow={"localhost:8000"})
+    with pytest.raises(BlockedURLError):  # another port on the same host is still blocked
+        check_url("http://localhost:8765/mcp", resolve, allow={"localhost:8000"})
