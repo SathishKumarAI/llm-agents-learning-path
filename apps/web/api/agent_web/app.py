@@ -1,9 +1,10 @@
 """The web API: threads, one agent turn streamed as server-sent events, approvals, and files.
 
-Owns: create_app() (the routes and the app's lifetime), the model list that the UI picks from,
-and main() (the `agent-web` command).
+Owns: create_app() (the routes, the middleware and the app's lifetime), the model list that the
+UI picks from, and main() (the `agent-web` command).
 Does not own: the event JSON (sse.py), the agent (agent.py), the history (store.py, threads.py),
-the upload rules and the file store (files.py), or the browser (live.py).
+the upload rules and the file store (files.py), the browser (live.py), the login (auth.py), the
+users (accounts.py), the limits (limits.py), or the checks before a route (checks.py).
 """
 
 import argparse
@@ -12,18 +13,34 @@ import sys
 import uuid
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any
 
 import uvicorn
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from langchain_core.embeddings import Embeddings
 from langgraph.types import Command
-from pydantic import BaseModel, Field
 from starlette.datastructures import UploadFile
 
+from agent_web.accounts import accounts_for
 from agent_web.agent import WebTools, make_agent
+from agent_web.auth import Tokens, current_user
+from agent_web.auth import router as auth_router
+from agent_web.checks import (
+    COSTS,
+    OWNED,
+    NewMessage,
+    Resume,
+    SignedIn,
+    idle_thread,
+    message_agent,
+    paused_thread,
+    resume_agent,
+    thread_state,
+)
 from agent_web.files import ThreadFiles, UploadError, check_upload
+from agent_web.limits import BodyLimit, TokenBucket
 from agent_web.live import LiveBrowser
 from agent_web.sse import sse_turn
 from agent_web.store import open_checkpointer
@@ -35,79 +52,20 @@ from agentkit.models import get_embeddings
 AgentFactory = Callable[[Any, WebTools, str], Any]
 
 
-class NewMessage(BaseModel):
-    text: str = Field(min_length=1)
-    model: str | None = None  # a name from GET /models; None = the first one
-
-
-class Decision(BaseModel):
-    type: Literal["approve", "reject"]
-    message: str | None = None  # for a reject: what the model is told
-
-
-class Resume(BaseModel):
-    decisions: list[Decision] = Field(min_length=1)  # one for each paused call, in order
-    model: str | None = None  # the model that answers after the tool runs
-
-
-async def _state(request: Request, thread_id: str) -> Any:
-    return await request.app.state.agent.aget_state({"configurable": {"thread_id": thread_id}})
-
-
-def _agent_for(request: Request, name: str | None) -> Any:
-    """The agent for one model from the server's list, made at its first use. All of them share
-    one checkpointer, so a thread can change its model between two messages."""
-    models = request.app.state.models
-    name = name or models[0]
-    if name not in models:
-        raise HTTPException(422, f"Unknown model {name!r}. Pick one from GET /models.")
-    agents = request.app.state.agents
-    if name not in agents:
-        state = request.app.state
-        agents[name] = state.agent_factory(state.saver, state.web, name)
-    return agents[name]
-
-
-def _ids(state: Any) -> set[str]:
-    return {m.id for m in state.values.get("messages", []) if m.id}
-
-
-# The checks are dependencies, not code in the route: FastAPI runs them before the stream
-# starts, so a bad request still gets a real 409 or 422, not a 200 with an error event.
-async def idle_thread(thread_id: str, request: Request) -> set[str]:
-    state = await _state(request, thread_id)
-    if state.interrupts:
-        raise HTTPException(409, "This thread waits for an approval. POST to its /resume first.")
-    return _ids(state)
-
-
-async def paused_thread(thread_id: str, body: Resume, request: Request) -> set[str]:
-    state = await _state(request, thread_id)
-    if not state.interrupts:
-        raise HTTPException(409, "Nothing to resume: this thread does not wait for an approval.")
-    asked = len(state.interrupts[0].value["action_requests"])
-    if len(body.decisions) != asked:
-        raise HTTPException(422, f"Send {asked} decisions, one for each paused call.")
-    return _ids(state)
-
-
-async def message_agent(body: NewMessage, request: Request) -> Any:
-    return _agent_for(request, body.model)
-
-
-async def resume_agent(body: Resume, request: Request) -> Any:
-    return _agent_for(request, body.model)
-
-
 def create_app(
     agent_factory: AgentFactory = make_agent,
     database_url: str = config.DATABASE_URL,
     models: list[str] = config.WEB_MODELS,
     embeddings: Embeddings | None = None,
     browser_sites: list[str] = config.WEB_BROWSER_SITES,
+    jwt_secret: str | None = None,
+    allow_register: bool = config.WEB_REGISTER,
+    cors_origins: list[str] = config.WEB_CORS_ORIGINS,
 ) -> FastAPI:
     """Tests pass a factory with a scripted model, and fake embeddings. The default is the real
-    web agent with EMBED_MODEL. browser_sites: "host:port" pairs; empty = no browser tools."""
+    web agent with EMBED_MODEL. browser_sites: "host:port" pairs; empty = no browser tools.
+    jwt_secret: None = JWT_SECRET, read now. A missing or short one stops the start here."""
+    tokens = Tokens(config.JWT_SECRET if jwt_secret is None else jwt_secret)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -116,6 +74,8 @@ def create_app(
         try:
             async with open_checkpointer(database_url) as saver:  # one for the app's lifetime
                 app.state.saver = saver
+                app.state.accounts = accounts_for(saver)
+                await app.state.accounts.setup()
                 # This one also reads the state of any thread.
                 app.state.agent = agent_factory(saver, app.state.web, models[0])
                 app.state.agents = {models[0]: app.state.agent}
@@ -126,42 +86,65 @@ def create_app(
     app = FastAPI(title="agent web API", lifespan=lifespan)
     app.state.models = models
     app.state.agent_factory = agent_factory
+    app.state.tokens = tokens
+    app.state.allow_register = allow_register
+    app.state.turn_limit = TokenBucket(config.TURN_BURST, config.TURN_PER_MIN)
+    app.state.login_limit = TokenBucket(config.LOGIN_BURST, config.LOGIN_PER_MIN)
+    app.include_router(auth_router)
+    # The upload route has a larger limit, and its own check of the file (files.py).
+    upload_limit = config.UPLOAD_MAX_BYTES + config.UPLOAD_FORM_OVERHEAD
+    app.add_middleware(
+        BodyLimit,
+        limit_for=lambda path: (
+            upload_limit if path.endswith("/files") else config.WEB_MAX_BODY_BYTES
+        ),
+    )
+    if cors_origins:  # added last, so it is outermost: a 413 or a 429 also has the CORS headers
+        app.add_middleware(
+            CORSMiddleware,
+            allow_origins=cors_origins,
+            allow_methods=["GET", "POST", "DELETE"],
+            allow_headers=["authorization", "content-type"],
+        )
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "history": "postgres" if database_url else "memory"}
 
-    @app.get("/models")
+    @app.get("/models", dependencies=[Depends(current_user)])
     async def model_names() -> list[str]:
         return models
 
     @app.post("/threads", status_code=201)
-    async def new_thread() -> dict[str, str]:
-        # Nothing is saved yet: a thread exists in the history from its first message.
-        return {"id": uuid.uuid4().hex}
+    async def new_thread(request: Request, user: SignedIn) -> dict[str, str]:
+        # The owner is saved now. The history has the thread from its first message.
+        thread_id = uuid.uuid4().hex
+        await request.app.state.accounts.claim(thread_id, user.id)
+        return {"id": thread_id}
 
     @app.get("/threads")
-    async def threads(request: Request) -> list[dict[str, str]]:
-        return await list_threads(request.app.state.saver)
+    async def threads(request: Request, user: SignedIn) -> list[dict[str, str]]:
+        mine = await request.app.state.accounts.threads_of(user.id)
+        return await list_threads(request.app.state.saver, mine)
 
-    @app.get("/threads/{thread_id}/messages")
+    @app.get("/threads/{thread_id}/messages", dependencies=OWNED)
     async def messages(thread_id: str, request: Request) -> list[dict[str, Any]]:
-        state = await _state(request, thread_id)
+        state = await thread_state(request, thread_id)
         return [message_json(m) for m in state.values.get("messages", [])]
 
-    @app.get("/threads/{thread_id}/pending")
+    @app.get("/threads/{thread_id}/pending", dependencies=OWNED)
     async def pending(thread_id: str, request: Request) -> dict[str, list[dict[str, Any]]]:
         """The calls that wait for Approve or Reject; empty if none. After a reload, the page
         asks this, so it can show the approval card again (and not get a 409 on the next send)."""
-        state = await _state(request, thread_id)
+        state = await thread_state(request, thread_id)
         asked = state.interrupts[0].value["action_requests"] if state.interrupts else []
         return {"requests": asked}
 
-    @app.get("/threads/{thread_id}/files")
+    @app.get("/threads/{thread_id}/files", dependencies=OWNED)
     async def files(thread_id: str, request: Request) -> list[dict[str, object]]:
         return request.app.state.web.files.listed(thread_id)
 
-    @app.post("/threads/{thread_id}/files", status_code=201)
+    @app.post("/threads/{thread_id}/files", status_code=201, dependencies=COSTS)
     async def upload(thread_id: str, request: Request) -> dict[str, object]:
         """One file in the form field `file`. Not an UploadFile parameter: FastAPI would read the
         whole body before any check. Here a body that is too large is refused unread."""
@@ -184,13 +167,16 @@ def create_app(
         except Exception as error:  # the embedding model: Ollama stopped, model not pulled
             raise HTTPException(502, f"Could not embed the file: {error}") from None
 
-    @app.delete("/threads/{thread_id}", status_code=204)
+    @app.delete("/threads/{thread_id}", status_code=204, dependencies=OWNED)
     async def delete_thread(thread_id: str, request: Request) -> Response:
         await request.app.state.saver.adelete_thread(thread_id)
         request.app.state.web.files.drop(thread_id)
+        await request.app.state.accounts.forget(thread_id)
         return Response(status_code=204)
 
-    @app.post("/threads/{thread_id}/messages", response_class=EventSourceResponse)
+    @app.post(
+        "/threads/{thread_id}/messages", response_class=EventSourceResponse, dependencies=COSTS
+    )
     async def post_message(
         thread_id: str,
         body: NewMessage,
@@ -201,7 +187,7 @@ def create_app(
         async for event in sse_turn(agent, body.text, thread_id, seen, request.app.state.web.live):
             yield event
 
-    @app.post("/threads/{thread_id}/resume", response_class=EventSourceResponse)
+    @app.post("/threads/{thread_id}/resume", response_class=EventSourceResponse, dependencies=COSTS)
     async def resume(
         thread_id: str,
         body: Resume,

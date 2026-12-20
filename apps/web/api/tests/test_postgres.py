@@ -13,19 +13,35 @@ pytestmark = pytest.mark.skipif(not config.DATABASE_URL, reason="set DATABASE_UR
 
 # psycopg's async mode cannot use the ProactorEventLoop, Windows' default.
 SELECTOR = {"loop_factory": asyncio.SelectorEventLoop}
+PASSWORD = "correct horse battery"  # a test value
 
 
-def test_the_history_is_still_there_after_the_app_restarts(tmp_path):
-    thread = uuid.uuid4().hex
+def login(c: TestClient, name: str, register: bool) -> dict[str, str]:
+    if register:
+        body = {"name": name, "password": PASSWORD}
+        assert c.post("/auth/register", json=body).status_code == 201
+    r = c.post("/auth/login", json={"name": name, "password": PASSWORD})
+    return {"authorization": f"Bearer {r.json()['access_token']}"}
+
+
+def test_the_history_the_user_and_the_owner_are_still_there_after_a_restart(tmp_path):
+    name = f"ada-{uuid.uuid4().hex[:8]}"  # the database outlives the test: a new name each run
     model = fake_model("Hello, Ada.")
     app = create_app(lambda saver, web, _name: make_agent(saver, web, model=model, root=tmp_path))
     with TestClient(app, backend_options=SELECTOR) as c:
-        c.post(f"/threads/{thread}/messages", json={"text": "I am Ada."})
+        ada = login(c, name, register=True)
+        thread = c.post("/threads", headers=ada).json()["id"]
+        c.post(f"/threads/{thread}/messages", json={"text": "I am Ada."}, headers=ada)
     again = create_app(lambda saver, web, _name: make_agent(saver, web, model=model, root=tmp_path))
     with TestClient(again, backend_options=SELECTOR) as c:  # a new app: a new connection
         assert c.get("/healthz").json()["history"] == "postgres"
-        texts = [m["content"] for m in c.get(f"/threads/{thread}/messages").json()]
+        ada = login(c, name, register=False)  # the user is in web_users, not in memory
+        texts = [m["content"] for m in c.get(f"/threads/{thread}/messages", headers=ada).json()]
         assert texts == ["I am Ada.", "Hello, Ada."]
-        assert {"id": thread, "title": "I am Ada."}.items() <= c.get("/threads").json()[0].items()
-        c.delete(f"/threads/{thread}")
-        assert c.get(f"/threads/{thread}/messages").json() == []
+        listed = c.get("/threads", headers=ada).json()
+        assert [(t["id"], t["title"]) for t in listed] == [(thread, "I am Ada.")]
+        bob = login(c, f"bob-{uuid.uuid4().hex[:8]}", register=True)
+        assert c.get(f"/threads/{thread}/messages", headers=bob).status_code == 404
+        assert c.get("/threads", headers=bob).json() == []
+        assert c.delete(f"/threads/{thread}", headers=ada).status_code == 204
+        assert c.get(f"/threads/{thread}/messages", headers=ada).status_code == 404

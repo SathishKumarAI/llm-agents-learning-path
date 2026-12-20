@@ -215,7 +215,7 @@ RISKY_WORDS = ("buy", "pay", "order", "checkout", "purchase", "delete", "remove"
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 # The folder that the web agent's file tools can read. Writes in it need the person's yes.
 WEB_FILES_ROOT = Path(os.getenv("WEB_FILES_ROOT", "."))
-WEB_HOST = "127.0.0.1"  # local only: the API has no login yet
+WEB_HOST = "127.0.0.1"  # local only: `agent-web` is for one machine. Compose has its own host
 WEB_PORT = 8000
 THREAD_TITLE_CHARS = 60  # the first question, cut to this length, is the thread's title
 # The models that the web UI's picker offers (lesson 35), comma separated. LLM_MODEL is first.
@@ -227,8 +227,8 @@ WEB_MODELS = list(dict.fromkeys([LLM_MODEL, *_EXTRA_MODELS]))  # no name twice, 
   it listens.
 - **Why `DATABASE_URL` is empty by default:** tests and a first run need no Postgres. Empty means
   an in-memory history, which is lost when the server stops.
-- **Why `127.0.0.1`:** the API has no login yet. On `0.0.0.0`, every machine on the network could
-  read your files through the agent.
+- **Why `127.0.0.1`:** `agent-web` is for one machine. The login of lesson 37 sends passwords
+  with no TLS, and all users share the agent's files. On `0.0.0.0`, the whole network could try.
 - **Why `WEB_MODELS` is a list that the server sets (lesson 35):** the UI's model picker can only
   pick a name from it. A browser that sends any model name could make the server load any model.
   `dict.fromkeys` removes a name that is in the list two times and keeps the order.
@@ -256,6 +256,48 @@ UPLOAD_FORM_OVERHEAD = 10_000
   practice site (2026-12-19): 9,373 to 13,691 bytes for each JPEG.
 - **Why `UPLOAD_FORM_OVERHEAD`:** the multipart form adds a boundary and headers around the file.
   A body larger than the limit plus this is refused before it is read.
+
+### Block 13: login and limits (lesson 37)
+
+```python
+JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_MIN_SECRET_BYTES = 32  # HS256 uses SHA-256: RFC 7518 asks for a key of 256 bits or more
+JWT_ALGORITHM = "HS256"
+JWT_TTL_S = 15 * 60  # an access token is good for 15 minutes; then the page asks for a login
+```
+
+- **What:** the key that signs the login tokens, its least size, the one algorithm that the API
+  accepts, and how long a token lives.
+- **Why no default:** a default secret in a public repo is a known secret. Anyone could sign a
+  token for any user. `Tokens()` refuses an empty or short value, so the API does not start.
+- **Why 15 minutes:** a stolen token works only until it expires. There is no refresh token yet:
+  the page asks for the password again. That is the simple version; a refresh token is the next step.
+
+```python
+TURN_BURST = 5
+TURN_PER_MIN = 10
+# Login and register attempts, for each user name: this slows a password guesser.
+LOGIN_BURST = 5
+LOGIN_PER_MIN = 5
+```
+
+- **What:** a token bucket for each user (turns and uploads) and for each login name. Five at
+  once, then one each 6 s (turns) or each 12 s (logins).
+- **Why reads do not count:** opening a thread makes three requests. A limit on reads would hit
+  a person who only clicks around.
+
+```python
+WEB_MAX_BODY_BYTES = 64_000
+MESSAGE_MAX_CHARS = 8_000
+# CORS: the origins that may call the API from another site, comma separated. Empty = none. The
+# page uses the same origin (the Vite proxy, nginx), so it needs none.
+WEB_CORS_ORIGINS = [o.strip() for o in os.getenv("WEB_CORS_ORIGINS", "").split(",") if o.strip()]
+```
+
+- **Why 64,000 bytes:** 8,000 characters are 32,000 bytes at most in UTF-8, plus the JSON around
+  them. A control character in JSON is 6 bytes (`\u0000`), so there is room for that too.
+- **Why CORS is empty by default:** the page and the API share one origin through the proxy. No
+  other site needs to call the API, so no other site may.
 
 ## What can go wrong
 

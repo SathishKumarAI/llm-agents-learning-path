@@ -1,15 +1,24 @@
-/* The page layout: the sidebar, the conversation and the input. On a phone the sidebar is a
- * panel that the Menu button opens.
- * Owns: the layout and the open state of that panel. Does not own: chat state (useChat.ts). */
+/* The page layout: the login page, or the sidebar, the conversation and the input. On a phone
+ * the sidebar is a panel that the Menu button opens.
+ * Owns: the layout and the open state of that panel. Does not own: chat state (useChat.ts) or
+ * the login state (session.ts). */
 import { useState } from "react";
 import { lastQuestion, waitsForApproval } from "./chat";
 import { Composer } from "./components/Composer";
 import { FileList } from "./components/FileList";
+import { LoginPage } from "./components/LoginPage";
 import { MessageList } from "./components/MessageList";
 import { Sidebar } from "./components/Sidebar";
+import { endSession, useSession } from "./session";
 import { useChat } from "./useChat";
 
 export function App() {
+  const session = useSession();
+  // The chat mounts only after a login, so its first requests already have the token.
+  return session ? <Chat user={session.name} /> : <LoginPage />;
+}
+
+function Chat({ user }: { user: string }) {
   const chat = useChat();
   const [menu, setMenu] = useState(false); // phone width only: md and up always show the sidebar
   const openThread = (id: string | null) => {
@@ -35,6 +44,12 @@ export function App() {
           onNew={() => openThread(null)}
           onOpen={openThread}
           onDelete={(id) => void chat.remove(id)}
+          user={user}
+          onLogout={() => {
+            chat.stop();
+            window.history.replaceState(null, "", window.location.pathname); // no thread in the URL
+            endSession();
+          }}
         />
       </aside>
       <main className="flex min-w-0 flex-1 flex-col">

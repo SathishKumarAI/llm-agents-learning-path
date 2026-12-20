@@ -49,6 +49,19 @@ attribute gives it its colour, so the screen reader and the eye see the same sta
 - **Why:** a screenshot on 2026-12-19 showed the ring of the delete button cut at the right edge.
   The ring is 2 px, 2 px away from the button.
 
+### Block 4: who is logged in, and Log out (lesson 37)
+
+```tsx
+<span className="min-w-0 flex-1 truncate text-ctp-subtext">{user}</span>
+<button
+  type="button"
+  onClick={onLogout}
+```
+
+- **What:** the user name at the bottom of the list, and a Log out button. `App.tsx` decides what
+  Log out does.
+- **Why `truncate`:** a 40 character name must not push the button out of the sidebar.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

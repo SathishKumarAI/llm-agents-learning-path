@@ -20,6 +20,8 @@ messages.
 ```python
 async for item in saver.alist(None):
     thread = item.config.get("configurable", {})["thread_id"]
+    if thread not in only:
+        continue
     if thread not in latest or item.checkpoint["ts"] > latest[thread].checkpoint["ts"]:
         latest[thread] = item
 ```
@@ -53,6 +55,10 @@ row: dict[str, Any] = {"role": message.type, "content": message.text}
 
 - **What:** `human`, `ai` or `tool`, and the text. An AI message adds its tool calls. A tool
   message adds the call ID and the error flag, so the page can draw the tool card again.
+
+- **`only` (lesson 37):** the IDs of the user's own threads, from `accounts.threads_of()`. The
+  checkpointer has no owner column, so the filter is here. A thread of another user is never in
+  the list.
 
 ## What can go wrong
 

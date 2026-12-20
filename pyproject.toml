@@ -28,6 +28,8 @@ dependencies = [
     "langgraph-checkpoint-postgres>=3.3.0",
     "psycopg[binary]>=3.3.10",
     "python-multipart>=0.0.20",
+    "pyjwt>=2.15.1",
+    "pwdlib[argon2]>=0.4.2",
 ]
 
 [dependency-groups]

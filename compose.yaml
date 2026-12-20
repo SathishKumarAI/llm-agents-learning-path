@@ -33,6 +33,8 @@ services:
       DATABASE_URL: postgresql://agent:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/agent
       OLLAMA_BASE_URL: ${COMPOSE_OLLAMA_URL:-http://host.docker.internal:11434}
       WEB_FILES_ROOT: /workspace
+      # Signs the login tokens (lesson 37). From .env. Compose stops if it is not set.
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
     # Linux needs this line for host.docker.internal. Docker Desktop has the name already.
     extra_hosts:
       - host.docker.internal:host-gateway
@@ -54,7 +56,8 @@ services:
       context: .
       dockerfile: docker/ui.Dockerfile
     image: agent-web-ui:0.1.0
-    # 127.0.0.1 only: the API has no login yet.
+    # 127.0.0.1 only. The API has a login now (lesson 37), but it sends no TLS: put a TLS proxy
+    # in front before you open this port to a network.
     ports:
       - 127.0.0.1:${UI_PORT:-8638}:80
     depends_on:

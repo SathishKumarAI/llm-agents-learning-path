@@ -93,12 +93,16 @@ name: agent-web
       DATABASE_URL: postgresql://agent:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/agent
       OLLAMA_BASE_URL: ${COMPOSE_OLLAMA_URL:-http://host.docker.internal:11434}
       WEB_FILES_ROOT: /workspace
+      # Signs the login tokens (lesson 37). From .env. Compose stops if it is not set.
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
     # Linux needs this line for host.docker.internal. Docker Desktop has the name already.
     extra_hosts:
       - host.docker.internal:host-gateway
 ```
 
-- **What:** three settings that win over the same names in `.env`.
+- **What:** four settings that win over the same names in `.env`.
+- **`JWT_SECRET` (lesson 37):** the same `:?` rule as `POSTGRES_PASSWORD`. No secret, no start:
+  `required variable JWT_SECRET is missing a value: set JWT_SECRET in .env`.
 - **Why:** your `.env` says `localhost`. In a container, `localhost` is the container itself. The
   database is at `postgres`, and your own Ollama is at `host.docker.internal`.
 - **Why the password is not a literal:** `tests/test_compose.py` fails on a password in this file.
@@ -138,7 +142,8 @@ name: agent-web
       context: .
       dockerfile: docker/ui.Dockerfile
     image: agent-web-ui:0.1.0
-    # 127.0.0.1 only: the API has no login yet.
+    # 127.0.0.1 only. The API has a login now (lesson 37), but it sends no TLS: put a TLS proxy
+    # in front before you open this port to a network.
     ports:
       - 127.0.0.1:${UI_PORT:-8638}:80
     depends_on:
@@ -148,7 +153,7 @@ name: agent-web
 
 - **What:** the only service with a port on your machine. The API and Postgres have no port.
 - **Why `127.0.0.1`:** a port with no address is open to your whole network. The API can write
-  files and has no login.
+  files, and its login (lesson 37) has no TLS.
 - **Why 8638:** 8080 is often in use by another app. Set `UI_PORT` in `.env` for another port.
 
 ### Block 7: Ollama, as an option
