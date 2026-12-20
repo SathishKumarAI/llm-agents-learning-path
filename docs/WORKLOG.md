@@ -436,3 +436,15 @@
   (19.2 s); the file was not changed; the plan's last step came from `AGENTS.md`.
 - Found: Textual's markup ate `[x]` in the todo list; in plan mode the person would have been
   asked about a write that was then refused (the ask predicate is off in plan mode now).
+
+## 2026-12-19: lesson 33, CLI extensions
+
+- `apps/cli/agent_cli/extensions.py` loads project skills, enabled plugins (skills, hooks, MCP),
+  `.mcp.json`, and a headless browser; `/skills`, `/plugin install|enable|disable`, `/mcp`,
+  `/browser on|off`. A plugin installs disabled and shows its commands first.
+- Found: MCP sessions opened in one Textual worker and closed in another raised "Attempted to
+  exit cancel scope in a different task than it was entered in"; one holder task owns them now.
+- The user asked to build the code first and run the live checks later in one batch: the live run
+  of lessons 33 and later is marked "not run yet" in each README.
+- Flaky, not fixed: `lessons/24_real_chrome/test_main.py` failed once in a full run while Docker
+  builds and other browsers ran (Chrome's debugging port waits 10 s); alone it passed, 3 of 3.

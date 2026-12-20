@@ -47,6 +47,10 @@ SKIP_DIRS = frozenset(
 
 # Memory (lesson 10). The SQLite file is gitignored (*.sqlite): it holds private chats.
 MEMORY_PATH = Path(".agent") / "memory.sqlite"
+# The CLI's folder in a project (lesson 33): skills/, plugins/, plugins.json live here.
+CLI_HOME = Path(".agent")
+# MCP servers of a project, in Claude Code's .mcp.json format (lesson 17).
+MCP_CONFIG_FILE = ".mcp.json"
 # The CLI's project settings: the allow rules saved with "always" (lesson 30).
 CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
 # The project's own instructions for agents (lesson 32), read from the project root, and a cap

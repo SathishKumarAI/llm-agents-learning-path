@@ -128,6 +128,23 @@ if event.name == "write_todos":  # the plan: shown above the status line, too
 - **What:** the plan is the call's arguments. The panel in the log keeps the history; the list
   above the status line shows the current plan.
 
+### Block 10: extensions at start and on change (lesson 33)
+
+```python
+async def reload_extensions(self, rebuild: bool = False) -> None:
+```
+
+- **What:** load skills, plugins and MCP servers again, keep the browser, and (with `rebuild`)
+  build a new agent on the same checkpointer and thread.
+
+```python
+hooks = [hook_middleware(ext.hooks, root)] if ext.hooks else []
+...
+middleware=[TodoListMiddleware(), *permission_middleware(policy, tools), *hooks],
+```
+
+- **Why hooks last:** a call that the policy denies never reaches a plugin's hook.
+
 ## Try it
 1. Run `uv run agent ollama:qwen38-27b` in an empty folder. Ask it to create and run `hello.py`.
    Answer `n` to the write. Check: no file, and the agent asks what you want.

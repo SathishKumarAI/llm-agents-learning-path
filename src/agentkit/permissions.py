@@ -17,7 +17,17 @@ Decision = Literal["allow", "ask", "deny"]
 
 SHELL_TOOL = "run_command"
 # The only tools that run in plan mode (lesson 32): they read, or they only plan.
-READ_ONLY_TOOLS = frozenset({"read_file", "list_files", "search", "calculator", "write_todos"})
+READ_ONLY_TOOLS = frozenset(
+    {
+        "read_file",
+        "list_files",
+        "search",
+        "calculator",
+        "write_todos",
+        "load_skill",
+        "read_skill_file",
+    }
+)
 
 # Commands that are never run, whatever the person says. Checked before every other rule.
 DENY_PATTERNS = [
@@ -74,7 +84,15 @@ class Policy:
 
 def default_policy() -> Policy:
     return Policy(
-        allow_tools={"read_file", "list_files", "search", "calculator"},
+        # Reads only. load_skill and read_skill_file read a skill's own files (lesson 33).
+        allow_tools={
+            "read_file",
+            "list_files",
+            "search",
+            "calculator",
+            "load_skill",
+            "read_skill_file",
+        },
         allow_command_prefixes=[
             "pytest",
             "python -m pytest",

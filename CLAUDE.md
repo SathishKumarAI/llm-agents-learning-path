@@ -76,6 +76,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - React effects: write braces. Chromium's `scrollIntoView` returns a Promise, and an arrow
   effect that returns it crashes ("destroy is not a function").
 - Web UI checks: `cd apps/web/ui && npm ci && npm run typecheck && npm test && npm run build`.
+- MCP sessions (anyio cancel scopes) must close in the asyncio task that opened them. In Textual,
+  each worker is its own task: let one holder task own them (`agent_cli/extensions.py`).
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was
