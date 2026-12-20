@@ -54,6 +54,15 @@ def test_a_denied_command_never_runs_and_never_asks():
 - **Why the tools here are fakes that record:** `ran` proves that the tool body never ran. A real
   `rm -rf /` in a test is the wrong way to find out.
 
+```python
+policy.always_allow("write_file", {})
+policy.plan_mode = True
+...
+assert refused is not None and "Plan mode is on" in str(refused.content)
+```
+
+- **What (lesson 32):** plan mode wins over "always", and still lets reads and `write_todos` run.
+
 ## Try it
 
 1. Remove `$` from `SHELL_JOINERS`. Run this file. Check: only the `pytest $(whoami)` case fails.

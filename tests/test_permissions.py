@@ -168,3 +168,17 @@ def test_a_denied_command_is_also_refused_in_an_async_agent():
     result = asyncio.run(agent.ainvoke({"messages": [("user", "go")]}, CONFIG))
     assert ran == []
     assert result["messages"][2].content.startswith("Denied by policy")
+
+
+def test_plan_mode_refuses_writes_and_commands_even_when_always_allowed():
+    from agentkit.permissions import DenyMiddleware
+
+    policy = default_policy()
+    policy.always_allow("write_file", {})
+    policy.plan_mode = True
+    deny = DenyMiddleware(policy)
+    refused = deny._refusal({"name": "write_file", "args": {}, "id": "1"})
+    assert refused is not None and "Plan mode is on" in str(refused.content)
+    assert deny._refusal({"name": "run_command", "args": {"command": "git status"}, "id": "2"})
+    assert deny._refusal({"name": "read_file", "args": {}, "id": "3"}) is None
+    assert deny._refusal({"name": "write_todos", "args": {}, "id": "4"}) is None

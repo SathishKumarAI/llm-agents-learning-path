@@ -59,6 +59,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - LangGraph's default recursion limit is 10007 steps (1.3.5). Bound loops in the state.
 - Windows: piped stdout is cp1252 and crashes on model text like `−`. A script that prints
   model output calls `sys.stdout.reconfigure(encoding="utf-8", errors="replace")`.
+- Textual reads `[x]` in a `Static` as markup and drops it: `markup=False` for any text that is
+  not markup.
 - Textual: never name an `App` method `log`; `App.log` is its logger. A script that drives the
   CLI must answer each `ApprovalScreen`, or it waits for ever.
 - psycopg async refuses Windows' ProactorEventLoop. Run the web API with `uv run agent-web`, or give

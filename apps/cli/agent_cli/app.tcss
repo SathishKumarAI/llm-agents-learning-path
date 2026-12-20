@@ -29,3 +29,4 @@ ApprovalScreen { align: center middle; background: $base 60%; }
 #answers Button { margin-right: 2; }
 .error { color: $red; }
 .notice { color: $subtext; padding: 0 1; margin: 0 0 1 0; }
+#todos { height: auto; max-height: 10; padding: 0 1; background: $mantle; color: $text; border-top: solid $surface; }

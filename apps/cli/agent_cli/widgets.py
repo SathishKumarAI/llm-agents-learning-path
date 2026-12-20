@@ -5,6 +5,7 @@ Does not own: the layout and the colours (app.tcss), or when widgets are made (a
 """
 
 import json
+from typing import Any
 
 from textual.app import ComposeResult
 from textual.containers import Horizontal, Vertical
@@ -80,3 +81,24 @@ class ApprovalScreen(ModalScreen[str]):
 
     def action_answer(self, answer: str) -> None:
         self.dismiss(answer)
+
+
+TODO_MARKS = {"pending": "[ ]", "in_progress": "[~]", "completed": "[x]"}
+
+
+class TodoList(Static):
+    """The agent's plan from its last write_todos call. Hidden while there is no plan."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        # markup=False: Textual reads "[x]" as a markup tag and drops it (a test found this).
+        super().__init__(markup=False, **kwargs)
+
+    def show(self, todos: list[dict]) -> None:
+        lines = [
+            f"{TODO_MARKS.get(t.get('status', ''), '[?]')} {t.get('content', '')}" for t in todos
+        ]
+        self.update("\n".join(lines))
+        self.display = bool(lines)
+
+    def on_mount(self) -> None:
+        self.display = False

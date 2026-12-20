@@ -53,5 +53,15 @@ new = [
 - **Why "Understood.":** the history must go person, assistant, person. A summary as a person's
   message, then the kept turn, would put two person messages in a row.
 
+### Block 3: `/plan` (lesson 32)
+
+```python
+app.policy.plan_mode = not app.policy.plan_mode
+app.update_status()
+```
+
+- **What:** one flag on the policy. `DenyMiddleware` reads it on each tool call, so the change works
+  at once, with no new agent.
+
 ## Try it
 1. Add `/tokens` that prints only the token counts. Check: `/help` lists it with no other change.
