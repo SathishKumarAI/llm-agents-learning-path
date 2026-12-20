@@ -353,3 +353,12 @@
   quotes; no wrong reasons listed). After the fixes, the same judge went from 12/14 to 14/14.
 - Not done: a CI job with a real model (CI has no model key); the gate is tested in CI with a
   scripted model.
+
+## 2026-12-19: lesson 29, the CLI REPL
+
+- Added `apps/cli/agent_cli` (Textual 8.2.8, 4 packages): `events.py` (LangGraph `messages` +
+  `updates` streams to Text, ToolCall, ToolResult, Done), `widgets.py`, `app.tcss` (Catppuccin
+  Mocha), `app.py` (`uv run agent`, read-only file tools, InMemorySaver). pytest, pyright and
+  hatch now include `apps/`.
+- Live, headless pilot, qwen38-27b: turn 1 with `read_file` 10.3 s, turn 2 from memory 4.2 s,
+  4,869 tokens; no doubled text. Screenshot checked.
