@@ -109,6 +109,25 @@ async def on_mount(self) -> None:
 - **Why:** the SQLite connection must open in the app's event loop. `factory` is kept, so `/model`
   can build a new agent on the same checkpointer.
 
+### Block 9: project context and todos (lesson 32)
+
+```python
+system_prompt=SYSTEM + project_prompt(root),
+# TodoListMiddleware (LangChain) adds the write_todos tool and a "todos" state key.
+middleware=[TodoListMiddleware(), *permission_middleware(policy, tools)],
+```
+
+- **`project_prompt(root)`:** the project's `AGENTS.md`, read once at start.
+- **`TodoListMiddleware`:** LangChain's own todo tool and prompt. We wrote no todo tool.
+
+```python
+if event.name == "write_todos":  # the plan: shown above the status line, too
+    self.query_one("#todos", TodoList).show(event.args.get("todos", []))
+```
+
+- **What:** the plan is the call's arguments. The panel in the log keeps the history; the list
+  above the status line shows the current plan.
+
 ## Try it
 1. Run `uv run agent ollama:qwen38-27b` in an empty folder. Ask it to create and run `hello.py`.
    Answer `n` to the write. Check: no file, and the agent asks what you want.

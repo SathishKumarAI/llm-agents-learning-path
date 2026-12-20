@@ -425,3 +425,14 @@
 - Found: Chromium's `scrollIntoView` returns a Promise, and an arrow `useEffect` that returned it
   crashed the list. Open: a reload during an approval gives a 409 on the next message (needs a
   `/pending` route); on a phone the last card can sit under the composer (scroll position).
+
+## 2026-12-19: lesson 32, CLI project context
+
+- `AGENTS.md` joins the system prompt (`agent_cli/context.py`, cap 20,000 characters); LangChain's
+  `TodoListMiddleware` gives `write_todos`, shown as a list above the status line; `/plan` sets
+  `Policy.plan_mode`, and `DenyMiddleware` refuses every tool not in `READ_ONLY_TOOLS`.
+- Live, qwen38-27b: the agent named the project from `AGENTS.md` (9.5 s); in plan mode it read,
+  planned, had one write refused, marked the todo "blocked: plan mode on" and asked for `/plan`
+  (19.2 s); the file was not changed; the plan's last step came from `AGENTS.md`.
+- Found: Textual's markup ate `[x]` in the todo list; in plan mode the person would have been
+  asked about a write that was then refused (the ask predicate is off in plan mode now).

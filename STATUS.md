@@ -5,14 +5,14 @@ Date: 2026-12-19.
 ## Where I stopped
 
 Step 00 (scaffold, PR #1) and lesson 01 (first model call, PR #2) are merged. Lesson 02 (messages and prompts, PR #4) is merged.
-The tech stack is in `docs/STACK.md`. Lessons 03 to 31, 34 and 35 are merged (Parts 1 to 6 done; Part 7, the CLI, and Part 8, the web, started). Lesson 34 (the web API) needs Postgres for saved chats: Docker `postgres:17-alpine`, `DATABASE_URL` (empty = in memory). Lesson 35 (the React page in `apps/web/ui`) needs Node 24 and npm: run `uv run agent-web`, then `npm run dev` in `apps/web/ui`. Lesson 22 needs `uv run playwright install chromium`. Lesson 17 needs `npx` (Node). Lesson 12 needs `ollama pull nomic-embed-text`. From lesson 08 on, use `ollama:qwen38-27b` for live runs:
+The tech stack is in `docs/STACK.md`. Lessons 03 to 32, 34 and 35 are merged (Parts 1 to 6 done; Part 7, the CLI, and Part 8, the web, started). Lesson 34 (the web API) needs Postgres for saved chats: Docker `postgres:17-alpine`, `DATABASE_URL` (empty = in memory). Lesson 35 (the React page in `apps/web/ui`) needs Node 24 and npm: run `uv run agent-web`, then `npm run dev` in `apps/web/ui`. Lesson 22 needs `uv run playwright install chromium`. Lesson 17 needs `npx` (Node). Lesson 12 needs `ollama pull nomic-embed-text`. From lesson 08 on, use `ollama:qwen38-27b` for live runs:
 `llama3.1:8b` fails multi-step tasks and reports false success.
 The plan now has
 a browser agent part (steps 21 to 26), 41 steps in total.
 
 ## Next action
 
-Build lesson 32 (`feat/lesson-32-cli-project-context`) with `docs/prompts/build-lesson.md`.
+Build lesson 33 (`feat/lesson-33-cli-extensions`) with `docs/prompts/build-lesson.md`.
 
 ## Environment
 

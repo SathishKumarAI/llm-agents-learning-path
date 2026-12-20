@@ -11,6 +11,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from langchain.agents.middleware import TodoListMiddleware
 from langgraph.checkpoint.memory import InMemorySaver
 from langgraph.types import Command
 from textual import work
@@ -19,9 +20,10 @@ from textual.containers import VerticalScroll
 from textual.widgets import Footer, Input, Static
 
 from agent_cli.commands import run_command
+from agent_cli.context import project_prompt
 from agent_cli.sessions import SessionsMixin, open_saver
 from agent_cli.settings import load_policy, save_always
-from agent_cli.widgets import ApprovalScreen, AssistantMessage, ToolPanel, UserMessage
+from agent_cli.widgets import ApprovalScreen, AssistantMessage, TodoList, ToolPanel, UserMessage
 from agentkit import config
 from agentkit.agent import build_agent
 from agentkit.events import Approval, Done, Text, ToolCall, ToolResult, turn_events
@@ -82,11 +84,13 @@ class AgentApp(SessionsMixin, App):
 
     def update_status(self) -> None:
         tokens = self.tokens_in + self.tokens_out
-        status = f"{self.model_name}  |  {tokens:,} tokens this session  |  /help"
+        mode = "PLAN MODE (/plan to leave)  |  " if self.policy and self.policy.plan_mode else ""
+        status = f"{mode}{self.model_name}  |  {tokens:,} tokens this session  |  /help"
         self.query_one("#status", Static).update(status)
 
     def compose(self) -> ComposeResult:
         yield VerticalScroll(id="log")
+        yield TodoList(id="todos")
         yield Static(f"{self.model_name}  |  /help", id="status")
         yield Input(placeholder="Ask about this project. Ctrl+Q to quit.", id="prompt")
         yield Footer()
@@ -166,6 +170,8 @@ class AgentApp(SessionsMixin, App):
                 await log.mount(reply)
             await reply.add(event.text)
         elif isinstance(event, ToolCall):
+            if event.name == "write_todos":  # the plan: shown above the status line, too
+                self.query_one("#todos", TodoList).show(event.args.get("todos", []))
             if reply is not None:
                 await reply.finish()
                 reply = None
@@ -182,14 +188,15 @@ class AgentApp(SessionsMixin, App):
 
 
 def make_agent(model_name: str, root: Path, policy: Policy, checkpointer: Any = None) -> Any:
-    """All file tools and the shell. The policy allows reads, asks for writes and commands,
-    and denies the commands in permissions.DENY_PATTERNS."""
+    """All file tools, the shell and a todo list. The policy allows reads, asks for writes and
+    commands, and denies the commands in permissions.DENY_PATTERNS. AGENTS.md joins the prompt."""
     tools = [*make_file_tools(root), make_shell_tool(root)]
     return build_agent(
         get_model(model_name, temperature=0),
         tools,
-        system_prompt=SYSTEM,
-        middleware=permission_middleware(policy, tools),
+        system_prompt=SYSTEM + project_prompt(root),
+        # TodoListMiddleware (LangChain) adds the write_todos tool and a "todos" state key.
+        middleware=[TodoListMiddleware(), *permission_middleware(policy, tools)],
         # A paused run waits here for the person's answer; /resume reads old threads from it.
         checkpointer=checkpointer if checkpointer is not None else InMemorySaver(),
     )

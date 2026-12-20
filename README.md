@@ -62,8 +62,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 29 | [CLI: the REPL](lessons/29_cli_repl/README.md) | done |
 | 30 | [CLI: permissions](lessons/30_cli_permissions/README.md) | done |
 | 31 | [CLI: slash commands](lessons/31_cli_slash_commands/README.md) | done |
-| 32 | CLI: project context | next |
-| 33 | CLI: extensions | planned |
+| 32 | [CLI: project context](lessons/32_cli_project_context/README.md) | done |
+| 33 | CLI: extensions | next |
 | 34 | [Web API](lessons/34_web_api/README.md) | done |
 | 35 | [Web UI: chat](lessons/35_web_ui_chat/README.md) | done |
 

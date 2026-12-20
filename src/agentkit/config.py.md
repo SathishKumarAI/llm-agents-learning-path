@@ -105,6 +105,10 @@ SHELL_TIMEOUT_S = 30
 MEMORY_PATH = Path(".agent") / "memory.sqlite"
 # The CLI's project settings: the allow rules saved with "always" (lesson 30).
 CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
+# The project's own instructions for agents (lesson 32), read from the project root, and a cap
+# so a huge file cannot fill the context.
+PROJECT_PROMPT_FILE = "AGENTS.md"
+PROJECT_PROMPT_MAX_CHARS = 20_000
 # Price per 1M tokens (input, output) in USD, by model name prefix, for /cost (lesson 31).
 # Only prices that someone checked go here, with the date. Lesson 39 adds the dated table.
 PRICES: dict[str, tuple[float, float]] = {
@@ -118,6 +122,9 @@ SUMMARY_KEEP_MESSAGES = 6
 - **`PRICES` (lesson 31):** USD per 1M tokens (input, output), by model name prefix. Only checked
   prices go in, with their date; a model with no price shows "no price", never a guess. Lesson 39
   adds the dated table.
+- **`PROJECT_PROMPT_FILE`, `PROJECT_PROMPT_MAX_CHARS` (lesson 32):** `AGENTS.md` is the shared name
+  that many coding agents read. 20,000 characters is about 5,000 tokens: room for real rules, not
+  a whole manual.
 - **`CLI_SETTINGS_PATH`:** relative to the project folder that the CLI starts in. It is not
   gitignored: like Claude Code's `.claude/settings.json`, a team can share its allow rules.
 - **Why 3000 tokens:** small local models have a context of about 8000 tokens. Compaction at 3000

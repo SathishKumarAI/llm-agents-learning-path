@@ -49,6 +49,10 @@ SKIP_DIRS = frozenset(
 MEMORY_PATH = Path(".agent") / "memory.sqlite"
 # The CLI's project settings: the allow rules saved with "always" (lesson 30).
 CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
+# The project's own instructions for agents (lesson 32), read from the project root, and a cap
+# so a huge file cannot fill the context.
+PROJECT_PROMPT_FILE = "AGENTS.md"
+PROJECT_PROMPT_MAX_CHARS = 20_000
 # Price per 1M tokens (input, output) in USD, by model name prefix, for /cost (lesson 31).
 # Only prices that someone checked go here, with the date. Lesson 39 adds the dated table.
 PRICES: dict[str, tuple[float, float]] = {

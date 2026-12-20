@@ -134,6 +134,31 @@ ask = HumanInTheLoopMiddleware(
 - **Why no "edit" decision:** "edit" lets the person change the call before it runs. It is useful,
   but the terminal prompt would need an editor. It can be added in the CLI (lesson 30).
 
+### Block 6: plan mode (lesson 32)
+
+```python
+if self.policy.plan_mode and call["name"] not in READ_ONLY_TOOLS:
+    content = (
+        f"Plan mode is on: {call['name']} does not run. Describe this change in the plan. "
+        "The person turns plan mode off with /plan when the plan is good."
+    )
+```
+
+- **What:** in plan mode, only `READ_ONLY_TOOLS` run. A write is refused even when the person said
+  "always" for it: plan mode is about this task, "always" is about the project.
+- **Why the message tells the model what to do:** a bare "denied" made models try another way. This
+  one says where the change goes (the plan) and who ends plan mode.
+
+```python
+# In plan mode DenyMiddleware refuses the call anyway: a question first would be noise.
+return not policy.plan_mode and policy.decide(call["name"], call["args"]) == "ask"
+```
+
+- **Why:** `HumanInTheLoopMiddleware` asks in `after_model`, before any tool runs. Without this line
+  the person would approve a write that is then refused.
+- **`write_todos`:** it comes from `TodoListMiddleware`, not from the `tools` list, so it has no
+  entry in the map and runs with no question. It only writes the plan into the agent's state.
+
 ## Try it
 
 1. Print `default_policy().decide("run_command", {"command": "lsblk"})`. Check: `ask`, not `allow`.

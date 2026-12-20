@@ -37,5 +37,18 @@ class ApprovalScreen(ModalScreen[str]):
 - **Why the arguments in full JSON:** the person must see the exact command or file content before
   they say yes.
 
+```python
+class TodoList(Static):
+    """The agent's plan from its last write_todos call. Hidden while there is no plan."""
+
+    def __init__(self, **kwargs: Any) -> None:
+        # markup=False: Textual reads "[x]" as a markup tag and drops it (a test found this).
+        super().__init__(markup=False, **kwargs)
+```
+
+- **What (lesson 32):** each todo as `[ ]` pending, `[~]` in progress, `[x]` completed, above the
+  status line.
+- **Found:** the first version showed " Read app.py" with no mark. Textual's markup ate `[x]`.
+
 ## Try it
 1. Set `collapsed=False`. Run a turn that reads a file. Compare.

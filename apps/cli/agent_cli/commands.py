@@ -1,4 +1,4 @@
-"""Slash commands: /help /clear /model /cost /resume /compact.
+"""Slash commands: /help /clear /model /cost /resume /compact /plan.
 
 Owns: the command table, each command's behaviour, and the summary prompt of /compact.
 Does not own: how a line or an old message is drawn (app.py: note, replay) or the agent.
@@ -91,6 +91,18 @@ async def compact(app: Any, arg: str) -> None:
     app.note(f"Compacted {len(old)} messages into one summary; kept the last turn.")
 
 
+async def plan(app: Any, arg: str) -> None:
+    if app.policy is None:
+        app.note("Plan mode needs a policy; this app has none.", error=True)
+        return
+    app.policy.plan_mode = not app.policy.plan_mode
+    app.update_status()
+    if app.policy.plan_mode:
+        app.note("Plan mode on: the agent reads and plans; writes and commands do not run.")
+    else:
+        app.note("Plan mode off: the agent can act again (writes and commands still ask).")
+
+
 COMMANDS: dict[str, tuple[str, Handler]] = {
     "help": ("show the commands", help_),
     "clear": ("start a new conversation (the old one is saved)", clear),
@@ -98,6 +110,7 @@ COMMANDS: dict[str, tuple[str, Handler]] = {
     "cost": ("tokens used in this session, and the cost if the price is known", cost),
     "resume": ("list saved conversations, or open one: /resume 2", resume),
     "compact": ("replace the old turns with a summary, keep the last turn", compact),
+    "plan": ("plan mode on or off: read and plan only, no writes or commands", plan),
 }
 
 

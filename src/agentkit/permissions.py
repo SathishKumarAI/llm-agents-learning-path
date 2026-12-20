@@ -16,6 +16,8 @@ from langchain_core.tools import BaseTool
 Decision = Literal["allow", "ask", "deny"]
 
 SHELL_TOOL = "run_command"
+# The only tools that run in plan mode (lesson 32): they read, or they only plan.
+READ_ONLY_TOOLS = frozenset({"read_file", "list_files", "search", "calculator", "write_todos"})
 
 # Commands that are never run, whatever the person says. Checked before every other rule.
 DENY_PATTERNS = [
@@ -41,6 +43,7 @@ class Policy:
     deny: list[re.Pattern] = field(
         default_factory=lambda: [re.compile(p, re.IGNORECASE) for p in DENY_PATTERNS]
     )
+    plan_mode: bool = False  # on: only READ_ONLY_TOOLS run, even if "always" allowed others
 
     def decide(self, name: str, args: dict[str, Any]) -> Decision:
         if name == SHELL_TOOL:
@@ -92,7 +95,8 @@ def permission_middleware(
 
     def needs_a_person(request) -> bool:
         call = request.tool_call
-        return policy.decide(call["name"], call["args"]) == "ask"
+        # In plan mode DenyMiddleware refuses the call anyway: a question first would be noise.
+        return not policy.plan_mode and policy.decide(call["name"], call["args"]) == "ask"
 
     ask = HumanInTheLoopMiddleware(
         {
@@ -111,10 +115,17 @@ class DenyMiddleware(AgentMiddleware):
         self.policy = policy
 
     def _refusal(self, call: dict[str, Any]) -> ToolMessage | None:
-        if self.policy.decide(call["name"], call["args"]) != "deny":
+        if self.policy.plan_mode and call["name"] not in READ_ONLY_TOOLS:
+            content = (
+                f"Plan mode is on: {call['name']} does not run. Describe this change in the plan. "
+                "The person turns plan mode off with /plan when the plan is good."
+            )
+        elif self.policy.decide(call["name"], call["args"]) == "deny":
+            content = f"Denied by policy: {call['name']} {call['args']} is never allowed."
+        else:
             return None
         return ToolMessage(
-            content=f"Denied by policy: {call['name']} {call['args']} is never allowed.",
+            content=content,
             tool_call_id=call["id"],
             name=call["name"],
             status="error",
