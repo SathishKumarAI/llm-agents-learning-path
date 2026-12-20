@@ -28,6 +28,7 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | Serve the local practice website | `practice_site.py` |
 | The browser researcher subagent | `researcher.py` |
 | Trace agent runs (MLflow) | `tracing.py` |
+| Eval cases and the code judges | `evals.py` |
 
 ## Rules
 
@@ -60,3 +61,4 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | 22 | `tools/browser.py`, `practice_site.py` |
 | 25 | `researcher.py` |
 | 27 | `tracing.py` |
+| 28 | `evals.py` |

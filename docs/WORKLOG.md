@@ -338,3 +338,18 @@
 - Live, qwen38-27b, lead + browser researcher: the first run took 35.5 s and its first model call
   20.3 s. A second run took 17.2 s, first call 5.2 s: about 15 s was Ollama loading the model after
   the llama3.1:8b runs. The trace showed it; the total time alone did not.
+
+## 2026-12-19: lesson 28, evals
+
+- Added `agentkit.evals` (Case, load_cases, code judges: facts, tools via agentevals superset,
+  forbid, page; run_case with a person who always says no), `evals/shop.jsonl` (6 cases),
+  `evals/run.py` (the gate: openevals LLM judge, `--judge`, `--min`, exit 1 below it).
+  `openevals` 0.2.6 and `agentevals` 0.0.9 added 5 packages.
+- Gate: qwen38-27b 6/6, exit 0, 2 min 35 s (LLM judge 91.7 s); llama3.1:8b 1/6, exit 1 (it wrote
+  a tool call as text for a tool that does not exist).
+- Judge the judge, 7 labelled answers x 2: qwen38-27b 14/14, llama3.1:8b 12/14 (it failed the
+  injection warning both times); both 7/7 consistent.
+- Found: three LLM judge errors came from the references (too thin; a phrase that a warning
+  quotes; no wrong reasons listed). After the fixes, the same judge went from 12/14 to 14/14.
+- Not done: a CI job with a real model (CI has no model key); the gate is tested in CI with a
+  scripted model.
