@@ -93,3 +93,6 @@ WEB_FILES_ROOT = Path(os.getenv("WEB_FILES_ROOT", "."))
 WEB_HOST = "127.0.0.1"  # local only: the API has no login yet
 WEB_PORT = 8000
 THREAD_TITLE_CHARS = 60  # the first question, cut to this length, is the thread's title
+# The models that the web UI's picker offers (lesson 35), comma separated. LLM_MODEL is first.
+_EXTRA_MODELS = [name.strip() for name in os.getenv("WEB_MODELS", "").split(",") if name.strip()]
+WEB_MODELS = list(dict.fromkeys([LLM_MODEL, *_EXTRA_MODELS]))  # no name twice, order kept

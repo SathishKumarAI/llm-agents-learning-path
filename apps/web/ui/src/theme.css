@@ -1,0 +1,57 @@
+/* Catppuccin Mocha. The one place for every colour of the web UI (the CLI's is app.tcss).
+ * Owns: the colour tokens, the focus ring, and the page background.
+ * Does not own: layout or spacing; components use Tailwind classes with these tokens. */
+@import "tailwindcss";
+
+/* Tailwind must see the classes inside the Markdown renderer's own components. */
+@source "../node_modules/streamdown/dist/*.js";
+@source "../node_modules/@streamdown/code/dist/*.js";
+
+@theme {
+  --color-ctp-crust: #11111b;
+  --color-ctp-mantle: #181825;
+  --color-ctp-base: #1e1e2e;
+  --color-ctp-surface0: #313244;
+  --color-ctp-surface1: #45475a;
+  --color-ctp-surface2: #585b70;
+  --color-ctp-overlay1: #7f849c;
+  --color-ctp-subtext: #a6adc8;
+  --color-ctp-text: #cdd6f4;
+  --color-ctp-blue: #89b4fa;
+  --color-ctp-green: #a6e3a1;
+  --color-ctp-red: #f38ba8;
+  --color-ctp-yellow: #f9e2af;
+  --color-ctp-mauve: #cba6f7;
+
+  /* The shadcn/ui names that streamdown's classes use (bg-muted, border-border, ...). */
+  --color-background: var(--color-ctp-base);
+  --color-foreground: var(--color-ctp-text);
+  --color-muted: var(--color-ctp-mantle);
+  --color-muted-foreground: var(--color-ctp-subtext);
+  --color-border: var(--color-ctp-surface1);
+  --color-primary: var(--color-ctp-mauve);
+  --color-primary-foreground: var(--color-ctp-crust);
+  --color-sidebar: var(--color-ctp-mantle);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-ctp-base);
+  color: var(--color-ctp-text);
+  font-family: ui-sans-serif, system-ui, sans-serif;
+}
+
+/* A visible ring on every control reached by the keyboard (WCAG 2.4.7). In the base layer, so a
+ * utility like the input's focus:outline-none still wins: its box shows the ring instead. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ctp-mauve);
+    outline-offset: 2px;
+  }
+}

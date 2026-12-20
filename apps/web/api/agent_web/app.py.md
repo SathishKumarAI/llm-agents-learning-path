@@ -1,8 +1,8 @@
 # `apps/web/api/agent_web/app.py`
 
 ## What this file does
-`create_app()` builds the FastAPI app: the routes, and one checkpointer and one agent for the
-app's lifetime. `main()` is the `agent-web` command: it starts uvicorn.
+`create_app()` builds the FastAPI app: the routes, one checkpointer for the app's lifetime, and
+one agent for each model that the UI picks. `main()` is the `agent-web` command: it starts uvicorn.
 
 ## Why it exists
 The website (lesson 35) needs an HTTP API. This file is that API. Every route is a few lines,
@@ -15,12 +15,13 @@ A chat is a thread. A turn is one POST that answers with a stream of events. A p
 | Route | Does |
 |---|---|
 | `GET /healthz` | `{"status": "ok", "history": "memory" or "postgres"}` |
+| `GET /models` | `["ollama:qwen38-27b", ...]`: the names that the UI's picker offers (lesson 35) |
 | `POST /threads` | a new thread ID (201) |
 | `GET /threads` | `[{"id", "title", "updated"}]`, newest first |
 | `GET /threads/{id}/messages` | the saved messages |
 | `DELETE /threads/{id}` | removes the thread's history (204) |
-| `POST /threads/{id}/messages` `{"text"}` | one turn, as server-sent events |
-| `POST /threads/{id}/resume` `{"decisions"}` | the rest of a paused turn, as server-sent events |
+| `POST /threads/{id}/messages` `{"text", "model"?}` | one turn, as server-sent events |
+| `POST /threads/{id}/resume` `{"decisions", "model"?}` | the rest of a paused turn, as server-sent events |
 
 The CLI asks and resumes in one loop, in one process. HTTP has no such loop: the pause ends the
 first response. The checkpointer holds the paused run between the two requests.
@@ -34,7 +35,8 @@ first response. The checkpointer holds the paused run between the two requests.
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     async with open_checkpointer(database_url) as saver:  # one for the app's lifetime
         app.state.saver = saver
-        app.state.agent = agent_factory(saver)
+        app.state.agent = agent_factory(saver, models[0])  # reads the state of any thread
+        app.state.agents = {models[0]: app.state.agent}
         yield
 ```
 
@@ -42,7 +44,27 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 - **Why `agent_factory`:** tests give a factory with a scripted model. The default is
   `make_agent`, the real web agent. A FastAPI dependency override was the other option. A
   parameter is simpler to read.
+- **Why the factory takes a model name (lesson 35):** the UI's picker sends a name with each
+  message. `_agent_for` makes the agent for that name once, then keeps it in `app.state.agents`.
 - **How to think:** open slow things once, not once for each request.
+
+### Block 1b: a model from the server's list only
+
+```python
+models = request.app.state.models
+name = name or models[0]
+if name not in models:
+    raise HTTPException(422, f"Unknown model {name!r}. Pick one from GET /models.")
+```
+
+- **What:** no `model` in the body means the first name of `WEB_MODELS`. A name that is not in
+  the list is a 422, before the stream starts.
+- **Why a list from the server:** the browser is not trusted. If it can send any name, it can make
+  the server load any model, or call a paid provider.
+- **Why all agents share one checkpointer:** a thread is the same history for each model. The
+  person can change the model between two messages of one chat.
+- **Other option, not used:** one agent with a dynamic model (middleware that changes the model
+  for each call). It hides the choice in the run's context. A dict of agents is easier to read.
 
 ### Block 2: the checks run before the stream
 
@@ -73,8 +95,9 @@ async def post_message(
     body: NewMessage,
     request: Request,
     seen: Annotated[set[str], Depends(idle_thread)],
+    agent: Annotated[Any, Depends(message_agent)],
 ) -> AsyncIterator[ServerSentEvent]:
-    async for event in sse_turn(request.app.state.agent, body.text, thread_id, seen):
+    async for event in sse_turn(agent, body.text, thread_id, seen):
         yield event
 ```
 
@@ -109,6 +132,7 @@ uvicorn.run(
 | Symptom | Cause | Fix |
 |---|---|---|
 | `409` on `POST /messages` | The thread waits for an approval | Send `POST /resume` first |
+| `422 Unknown model 'x'. Pick one from GET /models.` | The body names a model that is not in `WEB_MODELS` | Add it to `WEB_MODELS` in `.env`, then restart |
 | `422 Send 1 decisions, one for each paused call.` | Too many or too few decisions | One decision for each item of `approval.requests` |
 | `psycopg.InterfaceError: Psycopg cannot use the 'ProactorEventLoop' ...` | `uv run uvicorn ...` on Windows with Postgres | Add `--loop asyncio:SelectorEventLoop`, or use `uv run agent-web` |
 | Two tabs post to one thread at once | No lock for each thread | Do not do that yet. The UI sends one turn at a time |

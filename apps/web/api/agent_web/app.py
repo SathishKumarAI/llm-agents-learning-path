@@ -1,6 +1,7 @@
 """The web API: threads, one agent turn streamed as server-sent events, and approvals.
 
-Owns: create_app() (the routes and the app's lifetime) and main() (the `agent-web` command).
+Owns: create_app() (the routes and the app's lifetime), the model list that the UI picks from,
+and main() (the `agent-web` command).
 Does not own: the event JSON (sse.py), the agent (agent.py), the history (store.py, threads.py).
 """
 
@@ -23,11 +24,12 @@ from agent_web.store import open_checkpointer
 from agent_web.threads import list_threads, message_json
 from agentkit import config
 
-AgentFactory = Callable[[Any], Any]  # a checkpointer in, an agent out
+AgentFactory = Callable[[Any, str], Any]  # a checkpointer and a model name in, an agent out
 
 
 class NewMessage(BaseModel):
     text: str = Field(min_length=1)
+    model: str | None = None  # a name from GET /models; None = the first one
 
 
 class Decision(BaseModel):
@@ -37,10 +39,24 @@ class Decision(BaseModel):
 
 class Resume(BaseModel):
     decisions: list[Decision] = Field(min_length=1)  # one for each paused call, in order
+    model: str | None = None  # the model that answers after the tool runs
 
 
 async def _state(request: Request, thread_id: str) -> Any:
     return await request.app.state.agent.aget_state({"configurable": {"thread_id": thread_id}})
+
+
+def _agent_for(request: Request, name: str | None) -> Any:
+    """The agent for one model from the server's list, made at its first use. All of them share
+    one checkpointer, so a thread can change its model between two messages."""
+    models = request.app.state.models
+    name = name or models[0]
+    if name not in models:
+        raise HTTPException(422, f"Unknown model {name!r}. Pick one from GET /models.")
+    agents = request.app.state.agents
+    if name not in agents:
+        agents[name] = request.app.state.agent_factory(request.app.state.saver, name)
+    return agents[name]
 
 
 def _ids(state: Any) -> set[str]:
@@ -66,8 +82,18 @@ async def paused_thread(thread_id: str, body: Resume, request: Request) -> set[s
     return _ids(state)
 
 
+async def message_agent(body: NewMessage, request: Request) -> Any:
+    return _agent_for(request, body.model)
+
+
+async def resume_agent(body: Resume, request: Request) -> Any:
+    return _agent_for(request, body.model)
+
+
 def create_app(
-    agent_factory: AgentFactory = make_agent, database_url: str = config.DATABASE_URL
+    agent_factory: AgentFactory = make_agent,
+    database_url: str = config.DATABASE_URL,
+    models: list[str] = config.WEB_MODELS,
 ) -> FastAPI:
     """Tests pass a factory with a scripted model. The default is the real web agent."""
 
@@ -75,14 +101,21 @@ def create_app(
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         async with open_checkpointer(database_url) as saver:  # one for the app's lifetime
             app.state.saver = saver
-            app.state.agent = agent_factory(saver)
+            app.state.agent = agent_factory(saver, models[0])  # reads the state of any thread
+            app.state.agents = {models[0]: app.state.agent}
             yield
 
     app = FastAPI(title="agent web API", lifespan=lifespan)
+    app.state.models = models
+    app.state.agent_factory = agent_factory
 
     @app.get("/healthz")
     async def healthz() -> dict[str, str]:
         return {"status": "ok", "history": "postgres" if database_url else "memory"}
+
+    @app.get("/models")
+    async def model_names() -> list[str]:
+        return models
 
     @app.post("/threads", status_code=201)
     async def new_thread() -> dict[str, str]:
@@ -109,8 +142,9 @@ def create_app(
         body: NewMessage,
         request: Request,
         seen: Annotated[set[str], Depends(idle_thread)],
+        agent: Annotated[Any, Depends(message_agent)],
     ) -> AsyncIterator[ServerSentEvent]:
-        async for event in sse_turn(request.app.state.agent, body.text, thread_id, seen):
+        async for event in sse_turn(agent, body.text, thread_id, seen):
             yield event
 
     @app.post("/threads/{thread_id}/resume", response_class=EventSourceResponse)
@@ -119,6 +153,7 @@ def create_app(
         body: Resume,
         request: Request,
         seen: Annotated[set[str], Depends(paused_thread)],
+        agent: Annotated[Any, Depends(resume_agent)],
     ) -> AsyncIterator[ServerSentEvent]:
         decisions = [
             {"type": "approve"}
@@ -127,7 +162,7 @@ def create_app(
             for d in body.decisions
         ]
         command = Command(resume={"decisions": decisions})
-        async for event in sse_turn(request.app.state.agent, command, thread_id, seen):
+        async for event in sse_turn(agent, command, thread_id, seen):
             yield event
 
     return app

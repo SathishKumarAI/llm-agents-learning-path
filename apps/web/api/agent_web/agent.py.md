@@ -25,7 +25,7 @@ the person's yes. There is no shell at all.
 ```python
 tools = [*make_file_tools(root), calculator]
 return build_agent(
-    model or get_model(config.LLM_MODEL, temperature=0),
+    get_model(model, temperature=0) if isinstance(model, str) else model,
     tools,
     system_prompt=SYSTEM,
     middleware=permission_middleware(default_policy(), tools),
@@ -35,9 +35,10 @@ return build_agent(
 
 - **What:** the same `build_agent` and `permission_middleware` as the CLI. Only the tool list and
   the prompt are different.
-- **Why `model` is a parameter:** tests give a scripted model. Real runs read `LLM_MODEL`.
-- **Why `checkpointer` is the first parameter:** `create_app` calls `agent_factory(saver)`. The
-  checkpointer is the one thing the app must give.
+- **Why `model` is a model or a name:** tests give a scripted model. The web app gives a name
+  from the UI's picker (lesson 35). The default name is `LLM_MODEL`.
+- **Why `checkpointer` is the first parameter:** `create_app` calls `agent_factory(saver, name)`.
+  The checkpointer is the one thing the app must give.
 - **Why the file tools still include writes:** the plan says writes go behind approvals. The
   policy makes them ask. `resolve_inside` keeps every path inside `root`.
 

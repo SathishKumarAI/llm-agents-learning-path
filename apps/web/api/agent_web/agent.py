@@ -25,14 +25,15 @@ SYSTEM = (
 
 def make_agent(
     checkpointer: Any,
-    model: BaseChatModel | None = None,
+    model: BaseChatModel | str = config.LLM_MODEL,
     root: Path = config.WEB_FILES_ROOT,
 ) -> Any:
     """Reads, lists, searches and math run at once; write_file and edit_file ask first
-    (default_policy). No shell: a web page is a bigger risk than your own terminal."""
+    (default_policy). No shell: a web page is a bigger risk than your own terminal.
+    model: a chat model (tests), or a "<provider>:<model>" name (the web UI's picker)."""
     tools = [*make_file_tools(root), calculator]
     return build_agent(
-        model or get_model(config.LLM_MODEL, temperature=0),
+        get_model(model, temperature=0) if isinstance(model, str) else model,
         tools,
         system_prompt=SYSTEM,
         middleware=permission_middleware(default_policy(), tools),
