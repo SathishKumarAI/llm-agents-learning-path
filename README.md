@@ -55,7 +55,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 22 | [Browser tools with Playwright](lessons/22_browser_tools/README.md) | done |
 | 23 | [Browser over MCP](lessons/23_browser_mcp/README.md) | done |
 | 24 | [Your own Chrome, one site at a time](lessons/24_real_chrome/README.md) | done |
-| 25 | Browser subagent | next |
+| 25 | [Browser subagent](lessons/25_browser_subagent/README.md) | done |
+| 26 | Browser safety | next |
 
 The full list is in `docs/PLAN.md`.
 
