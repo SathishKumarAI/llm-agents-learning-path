@@ -22,6 +22,7 @@ dependencies = [
     "mlflow>=3.18.2",
     "openevals>=0.2.6",
     "agentevals>=0.0.9",
+    "textual>=8.2.8",
 ]
 
 [dependency-groups]
@@ -32,17 +33,20 @@ dev = [
     "httpx>=0.28",
 ]
 
+[project.scripts]
+agent = "agent_cli.app:main"
+
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/agentkit"]
+packages = ["src/agentkit", "apps/cli/agent_cli"]
 
 [tool.pytest.ini_options]
 # importlib mode: every lesson has its own main.py, so same-named modules must not clash.
 addopts = "--import-mode=importlib -q"
-testpaths = ["tests", "lessons", "mcp_servers", "evals"]
+testpaths = ["tests", "lessons", "mcp_servers", "evals", "apps"]
 # trafilatura imports urllib3's SOCKS add-on, which warns when PySocks is missing. We use no SOCKS proxy.
 filterwarnings = ["ignore::urllib3.exceptions.DependencyWarning"]
 
@@ -55,7 +59,11 @@ extend-exclude = ["*.md"]
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 
+[tool.ruff.lint.isort]
+# agent_cli lives in apps/cli, so ruff cannot find it from the folder layout.
+known-first-party = ["agentkit", "agent_cli"]
+
 [tool.pyright]
-include = ["src", "lessons", "tests", "mcp_servers", "evals"]
+include = ["src", "lessons", "tests", "mcp_servers", "evals", "apps"]
 pythonVersion = "3.12"
 typeCheckingMode = "basic"

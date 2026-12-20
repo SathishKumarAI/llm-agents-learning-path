@@ -1,0 +1,23 @@
+/* Catppuccin Mocha. One place for every colour and space in the CLI. */
+$base: #1e1e2e;
+$mantle: #181825;
+$surface: #313244;
+$text: #cdd6f4;
+$subtext: #a6adc8;
+$blue: #89b4fa;
+$green: #a6e3a1;
+$red: #f38ba8;
+$mauve: #cba6f7;
+
+Screen { background: $base; color: $text; }
+#log { padding: 0 1; }
+#status { height: 1; padding: 0 1; background: $mantle; color: $subtext; }
+#prompt { border: tall $surface; background: $mantle; }
+#prompt:focus { border: tall $mauve; }
+
+UserMessage { margin: 1 0 0 0; padding: 0 1; color: $blue; text-style: bold; }
+AssistantMessage { margin: 0; padding: 0 1; background: $base; }
+ToolPanel { margin: 0 1; padding: 0; border: none; background: $mantle; color: $subtext; }
+ToolPanel.done CollapsibleTitle { color: $green; }
+ToolPanel.error CollapsibleTitle { color: $red; }
+ToolPanel .result { color: $subtext; padding: 0 1; }

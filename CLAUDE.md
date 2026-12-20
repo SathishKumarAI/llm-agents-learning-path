@@ -12,6 +12,7 @@
 | What was done and when? | `docs/WORKLOG.md` |
 | Why does a file look like this? | `<that file>.md` beside it |
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
+| Where is a part of the terminal agent? | `apps/cli/README.md` |
 | Is the agent still good after a change? | `uv run python evals/run.py <model>` (exit 1 = worse) |
 
 ## Rules
