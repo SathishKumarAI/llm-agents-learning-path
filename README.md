@@ -57,7 +57,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 24 | [Your own Chrome, one site at a time](lessons/24_real_chrome/README.md) | done |
 | 25 | [Browser subagent](lessons/25_browser_subagent/README.md) | done |
 | 26 | [Browser safety](lessons/26_browser_safety/README.md) | done |
-| 27 | Tracing | next |
+| 27 | [Tracing](lessons/27_tracing/README.md) | done |
+| 28 | Evals | next |
 
 The full list is in `docs/PLAN.md`.
 

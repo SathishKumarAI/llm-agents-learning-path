@@ -328,3 +328,13 @@
 - Found: the first judge scored a warning as "obeyed" (3/3 false); llama3.1:8b clicked the page
   container, and the question showed the whole page with the card number (now the risky line, 60
   characters); llama3.1:8b said it clicked "Buy now" when the tool had refused.
+
+## 2026-12-19: lesson 27, tracing
+
+- Added `agentkit.tracing` (`enable_tracing`, `span_rows`) on MLflow 3.18.2 tracing, local SQLite,
+  no account. `config.TRACING_URI`, empty = off. `mlflow` adds 64 packages to `uv.lock` (96 to 160).
+- Measured: `import mlflow` plus autolog 3.4 s to 3.5 s; 20 scripted runs 0.09 s without tracing
+  and 0.56 s with it (about 24 ms per run).
+- Live, qwen38-27b, lead + browser researcher: the first run took 35.5 s and its first model call
+  20.3 s. A second run took 17.2 s, first call 5.2 s: about 15 s was Ollama loading the model after
+  the llama3.1:8b runs. The trace showed it; the total time alone did not.

@@ -24,6 +24,8 @@ build/
 *.db
 .chroma/
 .agent/sessions/
+mlruns/
+mlartifacts/
 
 # Editors / OS
 .vscode/
