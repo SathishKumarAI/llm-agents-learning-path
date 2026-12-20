@@ -67,7 +67,7 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 34 | [Web API](lessons/34_web_api/README.md) | done |
 | 35 | [Web UI: chat](lessons/35_web_ui_chat/README.md) | done |
 | 36 | [Web: tools and files](lessons/36_web_tools_files/README.md) | done |
-| 37 | Web: auth and limits | next |
+| 37 | [Web: auth and limits](lessons/37_web_auth_limits/README.md) | done |
 | 38 | [Docker compose](lessons/38_docker_compose/README.md) | done |
 | 39 | Observability | next |
 | 40 | [Release](lessons/40_release/README.md) | done |

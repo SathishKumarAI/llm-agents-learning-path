@@ -14,6 +14,7 @@
 | Why does a file look like this? | `<that file>.md` beside it |
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
 | Where is the file upload or the live browser view? | `apps/web/api/agent_web/files.py`, `live.py` |
+| Where is the login, a thread's owner, a rate or size limit? | `apps/web/api/agent_web/auth.py`, `accounts.py`, `checks.py`, `limits.py` (lesson 37) |
 | How do I cut or roll back a release? | `docs/RELEASE.md` |
 | How do the containers start? | `compose.yaml`, `docker/` (lesson 38) |
 | Where is a part of the web page? | `apps/web/ui/README.md` |
@@ -94,6 +95,12 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - An annotated action tag: `gh api repos/<o>/<r>/git/ref/tags/<t>` gives `.object.type` `tag`.
   Run `gh api repos/<o>/<r>/git/tags/<sha>` and pin its `.object.sha`.
 - PyYAML reads a workflow's `on:` key as `True`: use `workflow[True]`.
+- The web API does not start without `JWT_SECRET` (32 bytes or more); tests get one from
+  `apps/web/api/tests/conftest.py`. A thread ID must come from `POST /threads` (a made-up one is 404).
+- FastAPI 0.168 keeps an included router as one `_IncludedRouter` entry in `app.routes`; walk
+  `router.routes` too.
+- On Windows, Python `Path.write_text` writes CRLF; pass `newline="\n"` when a script edits repo
+  files.
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was

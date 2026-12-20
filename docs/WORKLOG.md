@@ -493,3 +493,16 @@
 - Found: `setup-uv@v6` is an annotated tag (its ref is the tag object, not the commit);
   actionlint wants `-no-color`; PyYAML reads `on` as `True`.
 - Not checked: the first GHCR push with `GITHUB_TOKEN`, and if the new packages are public.
+
+## 2026-12-19: lesson 37, web auth and limits (PR #45)
+
+- Built by a background agent in its own worktree. No model was called.
+- pwdlib Argon2id + PyJWT HS256 (15 min); `/auth/register` (off with `WEB_REGISTER=0`) and
+  `/auth/login`; no default `JWT_SECRET` (32 bytes or more); users and thread owners beside the
+  checkpointer; 404 for another user's thread (a test walks every route); a token bucket per
+  process (429 + `Retry-After`); 413/411 body limit; 422 for long messages; CORS from
+  `WEB_CORS_ORIGINS` (default none); a login page, token in sessionStorage.
+- Checks: pytest 425 passed, 2 skipped; Vitest 31; `test_postgres` passed on postgres 17.12.
+- Filed, not fixed: all users share the one browser page (lesson 36) and read the same
+  `WEB_FILES_ROOT`. The browser is off by default.
+- Live run: not run yet; in the live batch (two real users, one real turn each).
