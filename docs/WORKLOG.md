@@ -362,3 +362,16 @@
   hatch now include `apps/`.
 - Live, headless pilot, qwen38-27b: turn 1 with `read_file` 10.3 s, turn 2 from memory 4.2 s,
   4,869 tokens; no doubled text. Screenshot checked.
+
+## 2026-12-19: lesson 30, CLI permissions
+
+- The CLI gets all file tools and the shell behind lesson 09's policy. `events.py` gives an
+  `Approval` event on `__interrupt__`; `app.py` shows `ApprovalScreen` (y / n / a) and resumes with
+  `Command(resume=...)`; "always" goes to the policy before the resume and to
+  `.agent/settings.json` (`settings.py`, exact commands only, deny list first).
+- Found: on resume, `HumanInTheLoopMiddleware` sends the paused AIMessage again (a second panel,
+  tokens counted twice). `turn_events` now skips message IDs already seen in the turn.
+- Live, qwen38-27b, temp folder: yes/yes wrote and ran `hello.py` in 9.0 s; no to the write left
+  no file, and the model asked what to do instead (8.7 s). Screenshot of the modal checked.
+- The auto mode classifier blocked a test with `sudo rm -rf /` as the denied command; the tests
+  now use `sudo whoami` (same deny rule, harmless if the rule broke).

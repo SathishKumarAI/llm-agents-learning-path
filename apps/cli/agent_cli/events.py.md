@@ -1,8 +1,8 @@
 # `apps/cli/agent_cli/events.py`
 
 ## What this file does
-`turn_events(agent, text, thread_id)` runs one turn and gives four plain events: `Text`, `ToolCall`,
-`ToolResult`, `Done`.
+`turn_events(agent, request, thread_id, seen)` runs one turn (or resumes a paused one) and gives
+plain events: `Text`, `ToolCall`, `ToolResult`, `Approval`, `Done`.
 
 ## Why it exists
 LangGraph's stream format is the part most likely to change. Here it is in one small file; the UI
@@ -37,6 +37,22 @@ async for mode, data in stream:
 - **`update or {}`:** a middleware step can end with no update (`None`).
 - **Measured live (qwen38-27b):** the text is not shown twice. LangGraph does not send the final
   message again when it already sent its tokens.
+
+### The pause (lesson 30)
+
+```python
+if "__interrupt__" in data:
+    yield Approval(data["__interrupt__"][0].value["action_requests"])
+    continue
+...
+if message.id in seen:
+    continue
+```
+
+- **What:** `HumanInTheLoopMiddleware` pauses the run with an `__interrupt__` update that holds the
+  calls to ask about.
+- **Why `seen`:** measured, on resume the middleware sends the paused `AIMessage` again. Without the
+  set, the UI showed a second panel for the same call and counted its tokens twice.
 
 ## Try it
 1. Print every `(mode, data)` for one turn with a scripted model. Count the `updates` entries.

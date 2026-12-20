@@ -27,5 +27,15 @@ self.title = f"{'x' if error else 'ok'} {self.call}"
 - **Why closed:** a file read can be 2,000 lines. The person sees that it ran, and can open it.
 - **Why `markup=False` on the result:** tool output can hold `[`, which Textual reads as markup.
 
+```python
+class ApprovalScreen(ModalScreen[str]):
+    """Ask the person about one tool call. Dismisses with "y", "n" or "a" (always)."""
+```
+
+- **What (lesson 30):** a modal with the call's name and its arguments (cut at 600 characters), and
+  three buttons with keys `y`, `n`, `a`.
+- **Why the arguments in full JSON:** the person must see the exact command or file content before
+  they say yes.
+
 ## Try it
 1. Set `collapsed=False`. Run a turn that reads a file. Compare.

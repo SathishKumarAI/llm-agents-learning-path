@@ -37,3 +37,27 @@ def test_the_second_turn_remembers_the_first():
     collect(agent, "I am Ada.")
     collect(agent, "What is my name?")
     assert any("I am Ada." in str(m.content) for m in model.calls[1])
+
+
+def test_a_paused_call_gives_an_approval_and_the_resume_shows_its_call_once(tmp_path):
+    from langgraph.types import Command
+
+    from agent_cli.events import Approval
+    from agentkit.permissions import default_policy, permission_middleware
+    from agentkit.tools.files import make_file_tools
+
+    tools = make_file_tools(tmp_path)
+    model = fake_model(tool_call("write_file", {"path": "a.txt", "content": "hi"}, "c1"), "Done.")
+    middleware = permission_middleware(default_policy(), tools)
+    agent = build_agent(model, tools, middleware=middleware, checkpointer=InMemorySaver())
+    seen: set[str] = set()
+
+    async def go(request):
+        return [e async for e in turn_events(agent, request, "t1", seen)]
+
+    first = asyncio.run(go("write a.txt"))
+    assert isinstance(first[-2], Approval) and first[-2].requests[0]["name"] == "write_file"
+    second = asyncio.run(go(Command(resume={"decisions": [{"type": "approve"}]})))
+    calls = [e for e in first + second if isinstance(e, ToolCall)]
+    assert len(calls) == 1  # the resume sent the paused AIMessage again; it is not shown twice
+    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "hi"

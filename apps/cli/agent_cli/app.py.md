@@ -43,14 +43,49 @@ finally:
 
 - **Why:** "Ollama is not running" is a message, not a crash. The person starts Ollama and asks again.
 
-### Block 4: read-only tools for now
+### Block 4: a paused run resumes in the same loop (lesson 30)
 
 ```python
-READ_ONLY = {"read_file", "list_files", "search"}  # write and shell tools need lesson 30's prompt
+while request is not None:  # a paused run resumes in the same loop
+    approval: Approval | None = None
+    async for event in turn_events(self.agent, request, self.thread_id, seen):
+        if isinstance(event, Approval):
+            approval = event
+            continue
+        reply = await self.show(event, log, panels, reply)
+    request = None if approval is None else await self.ask(approval)
 ```
 
-- **Why:** a tool that writes or runs commands in the person's project needs a permission prompt
-  first. That is lesson 30.
+- **What:** a turn can pause many times (a write, then a command). Each pause asks, then resumes
+  with `Command(resume={"decisions": [...]})`.
+- **`seen`:** one set for the whole turn, so the paused call is not shown twice after a resume.
+
+### Block 5: "always" before the resume
+
+```python
+answer = await self.push_screen_wait(ApprovalScreen(action["name"], action["args"]))
+if answer == "a":
+    if self.policy is not None:
+        self.policy.always_allow(action["name"], action["args"])
+    if self.root is not None:
+        save_always(self.root, action["name"], action["args"])
+```
+
+- **Why before:** the resumed run goes on to later calls, and they must see the new rule. Lesson 09
+  had this bug.
+- **`push_screen_wait`:** shows the modal and waits for its answer. It works only in a worker, and
+  `run_turn` is one.
+
+### Block 6: all tools, behind the policy
+
+```python
+tools = [*make_file_tools(root), make_shell_tool(root)]
+...
+middleware=permission_middleware(policy, tools),
+```
+
+- **What:** reads run; writes and commands ask; denied commands are refused before they run.
 
 ## Try it
-1. Run `uv run agent ollama:qwen38-27b` in this repo. Ask "What does src/agentkit/evals.py own?".
+1. Run `uv run agent ollama:qwen38-27b` in an empty folder. Ask it to create and run `hello.py`.
+   Answer `n` to the write. Check: no file, and the agent asks what you want.

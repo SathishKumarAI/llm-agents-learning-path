@@ -94,11 +94,15 @@ SHELL_TIMEOUT_S = 30
 ```python
 # Memory (lesson 10). The SQLite file is gitignored (*.sqlite): it holds private chats.
 MEMORY_PATH = Path(".agent") / "memory.sqlite"
+# The CLI's project settings: the allow rules saved with "always" (lesson 30).
+CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
 # Summarize old turns past this many tokens; keep the last N messages as they are.
 SUMMARY_TRIGGER_TOKENS = 3000
 SUMMARY_KEEP_MESSAGES = 6
 ```
 
+- **`CLI_SETTINGS_PATH`:** relative to the project folder that the CLI starts in. It is not
+  gitignored: like Claude Code's `.claude/settings.json`, a team can share its allow rules.
 - **Why 3000 tokens:** small local models have a context of about 8000 tokens. Compaction at 3000
   leaves room for the system prompt, tool schemas and a long tool result.
 - **Why keep 6 messages:** the last few turns hold the current task. A summary of them would lose

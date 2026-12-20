@@ -21,3 +21,10 @@ ToolPanel { margin: 0 1; padding: 0; border: none; background: $mantle; color: $
 ToolPanel.done CollapsibleTitle { color: $green; }
 ToolPanel.error CollapsibleTitle { color: $red; }
 ToolPanel .result { color: $subtext; padding: 0 1; }
+
+ApprovalScreen { align: center middle; background: $base 60%; }
+#approval { width: 80%; max-width: 100; height: auto; padding: 1 2; border: thick $mauve; background: $mantle; }
+#question { color: $text; margin-bottom: 1; }
+#answers { height: auto; }
+#answers Button { margin-right: 2; }
+.error { color: $red; }
