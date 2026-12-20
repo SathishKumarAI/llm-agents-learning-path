@@ -290,3 +290,15 @@
   two opt-out flags; tests pin each flag.
 - Playwright MCP's own help: `--allowed-origins` "does not serve as a security boundary". With an
   MCP browser, our request guard does not apply; the boundary must be a sandbox (step 38).
+
+## 2026-12-19: lesson 24, a running Chrome
+
+- `Browser` gains `cdp_endpoint` (attach over CDP, one new page in the existing context, guard and
+  close only that page) and `approve_site` (asked once for each new host; yes and no kept). The
+  agent never types into a password field.
+- Live, `qwen38-27b`, a separate Chromium with a temporary profile (started and stopped by PID):
+  the password was refused and the agent asked the person to sign in; a link and a direct open to
+  an unapproved site were both blocked, and the model reported it honestly.
+- Found: a blocked navigation left Chrome on its error page (now goes back); a refused site was
+  asked about again (now remembered); the practice server printed tracebacks for dropped
+  connections (now ignored).

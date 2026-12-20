@@ -89,6 +89,44 @@ self._page_now().wait_for_timeout(config.BROWSER_SETTLE_MS)
 - **Why a fixed wait:** the products table appears 300 ms after load. 500 ms covers it. A real site
   with slow updates needs a wait for a specific element.
 
+### Block 6: a running Chrome, and a site gate (lesson 24)
+
+```python
+if self.cdp_endpoint:
+    # The person's own browser: open one new page in its existing context, and guard
+    # only that page. Their other tabs are never touched.
+    browser = self._pw.chromium.connect_over_cdp(self.cdp_endpoint)
+    context = browser.contexts[0] if browser.contexts else browser.new_context()
+    self._page = context.new_page()
+    self._page.route("**/*", self._guard)
+```
+
+- **Why `page.route` here and `context.route` for a launched browser:** in the person's browser the
+  guard must cover only our page. In our own browser, the whole context is ours.
+- **`close()`:** with CDP, it closes only our page and disconnects. A test checks that the Chrome
+  process is still alive after it.
+
+```python
+if route.request.is_navigation_request() and not self._site_ok(url):
+    self.blocked.append(f"{url} (not approved: {urlsplit(url).hostname})")
+    route.abort("blockedbyclient")
+    return
+```
+
+- **What:** each navigation to a new host calls `approve_site(host)` once. Yes and no are both kept
+  (`approved`, `refused`). The first version forgot a "no" and asked the person again.
+- **Back from the error page:** an aborted navigation shows `chrome-error://chromewebdata/`.
+  `_settle` goes back to the last page, so the agent is not left on an error page.
+
+```python
+if field.evaluate("e => e.type") == "password":
+    raise PermissionError(
+        "the agent never types into a password field; ask the person to sign in"
+    )
+```
+
+- **Why:** an agent that types passwords must hold them. The person signs in; the agent goes on.
+
 ## Try it
 
 1. Make a page that calls `fetch("http://127.0.0.1:8765/mcp")` in a script, serve it, and open it.
