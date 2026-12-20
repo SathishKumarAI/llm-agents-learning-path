@@ -10,6 +10,7 @@ The reusable agent core. Lessons build it one piece at a time. The apps import o
 | How a chat model is created, the provider prefix | `models.py` |
 | How an agent is created, its default middleware | `agent.py` |
 | Stream text and time to first token | `streaming.py` |
+| An agent turn as UI events (text, tool call, result, approval, done) | `events.py` |
 | Fake models for tests | `testing.py` |
 | A tool | `tools/<tool family>.py` |
 | The project-folder guard for file tools | `tools/files.py` (`resolve_inside`) |

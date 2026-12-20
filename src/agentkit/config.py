@@ -81,3 +81,12 @@ BROWSER_SETTLE_MS = 500
 # A click on an element whose name has one of these words needs the person's yes (lesson 26).
 RISKY_WORDS = ("buy", "pay", "order", "checkout", "purchase", "delete", "remove", "send",
                "transfer", "confirm", "cancel", "subscribe")  # fmt: skip
+
+# Web API (lesson 34). DATABASE_URL: Postgres for chat history, like
+# postgresql://user:password@localhost:5432/agent. Empty = in memory, lost on restart.
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+# The folder that the web agent's file tools can read. Writes in it need the person's yes.
+WEB_FILES_ROOT = Path(os.getenv("WEB_FILES_ROOT", "."))
+WEB_HOST = "127.0.0.1"  # local only: the API has no login yet
+WEB_PORT = 8000
+THREAD_TITLE_CHARS = 60  # the first question, cut to this length, is the thread's title

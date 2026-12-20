@@ -52,8 +52,8 @@ def thread_ids(saver: SqliteSaver) -> list[str]:
   thread is first, which is what `/resume` wants to show.
 - **Why `.get("configurable", {})`:** pyright says `configurable` is not a required key of
   `RunnableConfig`. Every checkpoint has it, but the type does not promise it.
-- **Cost:** it reads every checkpoint. For thousands of long threads, that is slow. The website will
-  keep its own table of chats instead (step 34).
+- **Cost:** it reads every checkpoint. For thousands of long threads, that is slow. The web API
+  (lesson 34) walks the checkpoints the same way. A table of chats is the fix when it gets slow.
 
 ### Block 3: compaction
 

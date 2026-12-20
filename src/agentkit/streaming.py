@@ -1,7 +1,7 @@
 """Stream a model reply token by token, and measure how fast it starts and ends.
 
 Owns: the sync streaming loop that the CLI uses to print text as it arrives.
-Does not own: agent event streams (lesson 07) or the website stream (AG-UI, step 34).
+Does not own: agent event streams (lesson 07) or the web API stream (apps/web/api).
 """
 
 import time

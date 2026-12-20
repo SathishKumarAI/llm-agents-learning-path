@@ -1,0 +1,151 @@
+"""The web API: threads, one agent turn streamed as server-sent events, and approvals.
+
+Owns: create_app() (the routes and the app's lifetime) and main() (the `agent-web` command).
+Does not own: the event JSON (sse.py), the agent (agent.py), the history (store.py, threads.py).
+"""
+
+import argparse
+import sys
+import uuid
+from collections.abc import AsyncIterator, Callable
+from contextlib import asynccontextmanager
+from typing import Annotated, Any, Literal
+
+import uvicorn
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi.sse import EventSourceResponse, ServerSentEvent
+from langgraph.types import Command
+from pydantic import BaseModel, Field
+
+from agent_web.agent import make_agent
+from agent_web.sse import sse_turn
+from agent_web.store import open_checkpointer
+from agent_web.threads import list_threads, message_json
+from agentkit import config
+
+AgentFactory = Callable[[Any], Any]  # a checkpointer in, an agent out
+
+
+class NewMessage(BaseModel):
+    text: str = Field(min_length=1)
+
+
+class Decision(BaseModel):
+    type: Literal["approve", "reject"]
+    message: str | None = None  # for a reject: what the model is told
+
+
+class Resume(BaseModel):
+    decisions: list[Decision] = Field(min_length=1)  # one for each paused call, in order
+
+
+async def _state(request: Request, thread_id: str) -> Any:
+    return await request.app.state.agent.aget_state({"configurable": {"thread_id": thread_id}})
+
+
+def _ids(state: Any) -> set[str]:
+    return {m.id for m in state.values.get("messages", []) if m.id}
+
+
+# The checks are dependencies, not code in the route: FastAPI runs them before the stream
+# starts, so a bad request still gets a real 409 or 422, not a 200 with an error event.
+async def idle_thread(thread_id: str, request: Request) -> set[str]:
+    state = await _state(request, thread_id)
+    if state.interrupts:
+        raise HTTPException(409, "This thread waits for an approval. POST to its /resume first.")
+    return _ids(state)
+
+
+async def paused_thread(thread_id: str, body: Resume, request: Request) -> set[str]:
+    state = await _state(request, thread_id)
+    if not state.interrupts:
+        raise HTTPException(409, "Nothing to resume: this thread does not wait for an approval.")
+    asked = len(state.interrupts[0].value["action_requests"])
+    if len(body.decisions) != asked:
+        raise HTTPException(422, f"Send {asked} decisions, one for each paused call.")
+    return _ids(state)
+
+
+def create_app(
+    agent_factory: AgentFactory = make_agent, database_url: str = config.DATABASE_URL
+) -> FastAPI:
+    """Tests pass a factory with a scripted model. The default is the real web agent."""
+
+    @asynccontextmanager
+    async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+        async with open_checkpointer(database_url) as saver:  # one for the app's lifetime
+            app.state.saver = saver
+            app.state.agent = agent_factory(saver)
+            yield
+
+    app = FastAPI(title="agent web API", lifespan=lifespan)
+
+    @app.get("/healthz")
+    async def healthz() -> dict[str, str]:
+        return {"status": "ok", "history": "postgres" if database_url else "memory"}
+
+    @app.post("/threads", status_code=201)
+    async def new_thread() -> dict[str, str]:
+        # Nothing is saved yet: a thread exists in the history from its first message.
+        return {"id": uuid.uuid4().hex}
+
+    @app.get("/threads")
+    async def threads(request: Request) -> list[dict[str, str]]:
+        return await list_threads(request.app.state.saver)
+
+    @app.get("/threads/{thread_id}/messages")
+    async def messages(thread_id: str, request: Request) -> list[dict[str, Any]]:
+        state = await _state(request, thread_id)
+        return [message_json(m) for m in state.values.get("messages", [])]
+
+    @app.delete("/threads/{thread_id}", status_code=204)
+    async def delete_thread(thread_id: str, request: Request) -> Response:
+        await request.app.state.saver.adelete_thread(thread_id)
+        return Response(status_code=204)
+
+    @app.post("/threads/{thread_id}/messages", response_class=EventSourceResponse)
+    async def post_message(
+        thread_id: str,
+        body: NewMessage,
+        request: Request,
+        seen: Annotated[set[str], Depends(idle_thread)],
+    ) -> AsyncIterator[ServerSentEvent]:
+        async for event in sse_turn(request.app.state.agent, body.text, thread_id, seen):
+            yield event
+
+    @app.post("/threads/{thread_id}/resume", response_class=EventSourceResponse)
+    async def resume(
+        thread_id: str,
+        body: Resume,
+        request: Request,
+        seen: Annotated[set[str], Depends(paused_thread)],
+    ) -> AsyncIterator[ServerSentEvent]:
+        decisions = [
+            {"type": "approve"}
+            if d.type == "approve"
+            else {"type": "reject", "message": d.message or "The person said no to this call."}
+            for d in body.decisions
+        ]
+        command = Command(resume={"decisions": decisions})
+        async for event in sse_turn(request.app.state.agent, command, thread_id, seen):
+            yield event
+
+    return app
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(prog="agent-web", description="The agent's web API.")
+    parser.add_argument("--port", type=int, default=config.WEB_PORT)
+    args = parser.parse_args(sys.argv[1:] if argv is None else argv)
+    uvicorn.run(
+        "agent_web.app:create_app",
+        factory=True,
+        host=config.WEB_HOST,
+        port=args.port,
+        # psycopg's async mode cannot use Windows' default ProactorEventLoop. This one works on all.
+        loop="asyncio:SelectorEventLoop",
+    )
+
+
+if __name__ == "__main__":
+    main()

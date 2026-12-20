@@ -185,6 +185,24 @@ RISKY_WORDS = ("buy", "pay", "order", "checkout", "purchase", "delete", "remove"
 - **What (lesson 26):** a click on an element whose text has one of these whole words needs the
   person's yes. Too many questions ("Order history") is the safe side of the trade.
 
+### Block 11: web API
+
+```python
+DATABASE_URL = os.getenv("DATABASE_URL", "")
+# The folder that the web agent's file tools can read. Writes in it need the person's yes.
+WEB_FILES_ROOT = Path(os.getenv("WEB_FILES_ROOT", "."))
+WEB_HOST = "127.0.0.1"  # local only: the API has no login yet
+WEB_PORT = 8000
+THREAD_TITLE_CHARS = 60  # the first question, cut to this length, is the thread's title
+```
+
+- **What (lesson 34):** where the web API keeps chats, which folder its file tools see, and where
+  it listens.
+- **Why `DATABASE_URL` is empty by default:** tests and a first run need no Postgres. Empty means
+  an in-memory history, which is lost when the server stops.
+- **Why `127.0.0.1`:** the API has no login yet. On `0.0.0.0`, every machine on the network could
+  read your files through the agent.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

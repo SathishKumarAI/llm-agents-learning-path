@@ -39,7 +39,7 @@ sequenceDiagram
 
 | File | What changed |
 |---|---|
-| `apps/cli/agent_cli/events.py` | `Approval` event; `request` can be a `Command`; `seen` IDs |
+| `apps/cli/agent_cli/events.py` (now `src/agentkit/events.py`, lesson 34) | `Approval` event; `request` can be a `Command`; `seen` IDs |
 | `apps/cli/agent_cli/widgets.py`, `app.tcss` | `ApprovalScreen` |
 | `apps/cli/agent_cli/app.py` | The resume loop, `ask()`, all tools behind `permission_middleware` |
 | `apps/cli/agent_cli/settings.py` | `load_policy`, `save_always` |
