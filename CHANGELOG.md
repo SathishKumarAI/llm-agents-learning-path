@@ -10,7 +10,7 @@ To cut a release, read `docs/RELEASE.md`.
 ## [0.1.0] - 2026-12-19
 
 The first version. It holds the scaffold, lessons 01 to 36 and 38, and the release workflow.
-Lessons 37 and 39 are not merged yet: add them here if they merge before the tag. The date is the planned release date. Change it to the day that you
+Lesson 39 is not merged yet: add it here if it merges before the tag. The date is the planned release date. Change it to the day that you
 push the tag.
 
 ### Added
@@ -51,6 +51,8 @@ push the tag.
   - 34: a FastAPI API `uv run agent-web` with server-sent events, approvals and Postgres history.
   - 35: a React chat page in `apps/web/ui`, with a model picker.
   - 36: file upload into each chat's search, a live browser view, risky clicks through approvals.
+  - 37: login with JWT (Argon2id passwords), thread owners, rate and size limits, CORS, a login
+    page.
 - Part 9, production:
   - 38: `compose.yaml` with postgres, api, ui (nginx) and an optional ollama, all with health
     checks; `docker/api.Dockerfile` and `docker/ui.Dockerfile`.

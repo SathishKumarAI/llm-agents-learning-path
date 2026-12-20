@@ -33,7 +33,7 @@ assert len(jpeg) < 100_000, len(jpeg)
 ```python
 opened = ["tool_call", "tool_result", "screenshot"]
 assert kinds(first) == [*opened, "tool_call", "approval", "done"]
-asked = c.get("/threads/t1/pending").json()["requests"][0]
+asked = c.get(f"/threads/{t1}/pending").json()["requests"][0]
 assert asked["name"] == "browser_click" and "'Buy now'" in asked["description"]
 ```
 
@@ -48,6 +48,22 @@ with pytest.raises(PermissionError, match="said no"):
 ```
 
 - **What:** a risky click that did not go through `ask_on_click` is refused by the Browser.
+
+### Block: signed in, and real threads (lesson 37)
+
+```python
+def signed_in(app) -> TestClient:
+    """A client that is signed in as ADA, so a test can focus on its own job."""
+    app.dependency_overrides[current_user] = lambda: ADA
+    return TestClient(app)
+```
+
+- **What:** every route needs a login since lesson 37. This test file is not about the login, so
+  it replaces `current_user` with a fixed user. `test_auth.py` tests the real login.
+- **Why `dependency_overrides`:** it is FastAPI's own way to swap a dependency in a test. The
+  owner check (`own_thread`) still runs for real, with ADA as the user.
+- **`thread(c)`:** a thread ID must come from `POST /threads` now. A made-up ID like `t1` is a 404,
+  because no one owns it.
 
 ## What can go wrong
 

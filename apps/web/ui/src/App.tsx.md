@@ -1,8 +1,8 @@
 # `apps/web/ui/src/App.tsx`
 
 ## What this file does
-It is the page layout: the sidebar on the left, the conversation in the middle, the input at the
-bottom. On a phone, the sidebar is a full-screen panel that the Menu button opens. It owns only
+It is the page layout. With no login, it shows the login page (lesson 37). Else it shows the
+sidebar on the left, the conversation in the middle, and the input at the bottom. On a phone, the sidebar is a full-screen panel that the Menu button opens. It owns only
 the open state of that panel. `useChat.ts` owns the chat state.
 
 ## Why it exists
@@ -13,6 +13,23 @@ Two layouts, one tree. At `md` (768 px) and up, the sidebar is always there. Bel
 is `hidden` until `menu` is true. Then it is `fixed inset-0` over the page.
 
 ## Block by block
+
+### Block 0: the login gate (lesson 37)
+
+```tsx
+export function App() {
+  const session = useSession();
+  // The chat mounts only after a login, so its first requests already have the token.
+  return session ? <Chat user={session.name} /> : <LoginPage />;
+}
+```
+
+- **What:** no session, the login page. A session, the chat. A 401 ends the session in
+  `api.ts`, and this renders the login page again.
+- **Why the chat mounts after the login:** `useChat` asks for the threads and the models when it
+  mounts. Before a login, both would be a 401.
+- **Log out:** the Sidebar's button stops a running turn, takes the thread out of the URL, and
+  calls `endSession()`. The next user does not open the last user's thread from the URL.
 
 ### Block 1: the sidebar on a phone and on a desktop
 

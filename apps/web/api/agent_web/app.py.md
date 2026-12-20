@@ -1,8 +1,10 @@
 # `apps/web/api/agent_web/app.py`
 
 ## What this file does
-`create_app()` builds the FastAPI app: the routes, one checkpointer for the app's lifetime, and
-one agent for each model that the UI picks. `main()` is the `agent-web` command: it starts uvicorn.
+`create_app()` builds the FastAPI app: the routes, the middleware (body size, CORS) and the login
+routes. It keeps one checkpointer for the app's lifetime, and one agent for each model.
+`main()` is the `agent-web` command: it starts uvicorn. The checks before a route (owner, rate,
+thread state) are in `checks.py` since lesson 37.
 
 ## Why it exists
 The website (lesson 35) needs an HTTP API. This file is that API. Every route is a few lines,
@@ -14,10 +16,11 @@ A chat is a thread. A turn is one POST that answers with a stream of events. A p
 
 | Route | Does |
 |---|---|
-| `GET /healthz` | `{"status": "ok", "history": "memory" or "postgres"}` |
+| `GET /healthz` | `{"status": "ok", "history": "memory" or "postgres"}`. No login |
+| `POST /auth/register`, `POST /auth/login` | a new user (201, 403, 409); a token (200, 401). No login (lesson 37, `auth.py`) |
 | `GET /models` | `["ollama:qwen38-27b", ...]`: the names that the UI's picker offers (lesson 35) |
-| `POST /threads` | a new thread ID (201) |
-| `GET /threads` | `[{"id", "title", "updated"}]`, newest first |
+| `POST /threads` | a new thread ID (201), owned by the user from now on |
+| `GET /threads` | `[{"id", "title", "updated"}]`, the user's own threads, newest first |
 | `GET /threads/{id}/messages` | the saved messages |
 | `DELETE /threads/{id}` | removes the thread's history (204) |
 | `POST /threads/{id}/messages` `{"text", "model"?}` | one turn, as server-sent events |
@@ -25,6 +28,10 @@ A chat is a thread. A turn is one POST that answers with a stream of events. A p
 | `GET /threads/{id}/pending` | `{"requests": [...]}`: the calls that wait for a yes (lesson 36). Empty if none |
 | `GET /threads/{id}/files` | `[{"name", "chunks", "chars"}]`: the files attached to the thread (lesson 36) |
 | `POST /threads/{id}/files` | one file in the form field `file` (201), or 409, 411, 413, 415, 422, 502 |
+
+Every route but `/healthz` and `/auth/*` needs `Authorization: Bearer <token>` (401 if not). Every
+route with `{id}` gives 404 for a thread of another user (lesson 37). `test_auth.py` checks both
+rules for each route.
 
 The CLI asks and resumes in one loop, in one process. HTTP has no such loop: the pause ends the
 first response. The checkpointer holds the paused run between the two requests.
@@ -41,6 +48,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     try:
         async with open_checkpointer(database_url) as saver:  # one for the app's lifetime
             app.state.saver = saver
+            app.state.accounts = accounts_for(saver)
+            await app.state.accounts.setup()
             # This one also reads the state of any thread.
             app.state.agent = agent_factory(saver, app.state.web, models[0])
             app.state.agents = {models[0]: app.state.agent}
@@ -57,51 +66,57 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
   `make_agent`, the real web agent. A FastAPI dependency override was the other option. A
   parameter is simpler to read.
 - **Why the factory takes a model name (lesson 35):** the UI's picker sends a name with each
-  message. `_agent_for` makes the agent for that name once, then keeps it in `app.state.agents`.
+  message. `_agent_for` (in `checks.py`) makes the agent for that name once, then keeps it in
+  `app.state.agents`.
+- **Why the accounts open here (lesson 37):** they use the checkpointer's place. Postgres history
+  gives Postgres users; memory history gives memory users. A user and their threads go together.
 - **How to think:** open slow things once, not once for each request.
 
-### Block 1b: a model from the server's list only
+### Block 2: the secret, the limits, the middleware (lesson 37)
 
 ```python
-models = request.app.state.models
-name = name or models[0]
-if name not in models:
-    raise HTTPException(422, f"Unknown model {name!r}. Pick one from GET /models.")
+tokens = Tokens(config.JWT_SECRET if jwt_secret is None else jwt_secret)
 ```
 
-- **What:** no `model` in the body means the first name of `WEB_MODELS`. A name that is not in
-  the list is a 422, before the stream starts.
-- **Why a list from the server:** the browser is not trusted. If it can send any name, it can make
-  the server load any model, or call a paid provider.
-- **Why all agents share one checkpointer:** a thread is the same history for each model. The
-  person can change the model between two messages of one chat.
-- **Other option, not used:** one agent with a dynamic model (middleware that changes the model
-  for each call). It hides the choice in the run's context. A dict of agents is easier to read.
-
-### Block 2: the checks run before the stream
+- **What:** the token signer is made before the app. A missing or short `JWT_SECRET` raises
+  `ValueError` here, so `uv run agent-web` stops at once with the fix in the message.
+- **Why read `config.JWT_SECRET` at call time:** a default argument is read once, at import. The
+  tests set the secret with `monkeypatch` (`conftest.py`), after the import.
 
 ```python
-async def idle_thread(thread_id: str, request: Request) -> set[str]:
-    state = await _state(request, thread_id)
-    if state.interrupts:
-        raise HTTPException(409, "This thread waits for an approval. POST to its /resume first.")
-    return _ids(state)
+upload_limit = config.UPLOAD_MAX_BYTES + config.UPLOAD_FORM_OVERHEAD
+app.add_middleware(
+    BodyLimit,
+    limit_for=lambda path: (
+        upload_limit if path.endswith("/files") else config.WEB_MAX_BODY_BYTES
+    ),
+)
+if cors_origins:  # added last, so it is outermost: a 413 or a 429 also has the CORS headers
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=cors_origins,
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["authorization", "content-type"],
+    )
 ```
 
-- **What:** a new message to a paused thread is a 409. `paused_thread` is the mirror: a resume
-  with nothing paused is a 409, and the wrong number of decisions is a 422.
-- **Why a dependency:** FastAPI runs dependencies before it calls the route. A route that yields
-  events has already sent `200 OK` when it runs. An `HTTPException` there is too late.
-- **Why return the message IDs:** they become `seen` for `turn_events`. On resume, the approval
-  middleware sends the paused `AIMessage` again. The CLI kept `seen` in memory across its loop.
-  Here, a new request has no memory, so the IDs come from the saved thread.
-- **Measured:** with `return set()` in `_ids`, the resume test failed. The resume stream started
-  with a second `tool_call` for the same call.
+- **What:** a body over its limit is a 413 before FastAPI reads it. CORS is on only when
+  `WEB_CORS_ORIGINS` names an origin.
+- **Why a middleware for the size:** FastAPI reads and parses a JSON body before any dependency
+  runs. A dependency would see the size too late.
+- **Why no CORS by default:** the page and the API have one origin (the Vite proxy, nginx). With
+  no CORS middleware, a browser on another site cannot read any answer.
+- **Why `allow_headers` names `authorization`:** the page sends the token in that header. A
+  cross-site request with it needs the server's yes in the preflight.
+- **Why no `allow_credentials`:** the token is in a header, not a cookie. Credentials mode is for
+  cookies, and it is a bigger risk.
 
 ### Block 3: a turn and a resume
 
 ```python
-@app.post("/threads/{thread_id}/messages", response_class=EventSourceResponse)
+@app.post(
+    "/threads/{thread_id}/messages", response_class=EventSourceResponse, dependencies=COSTS
+)
 async def post_message(
     thread_id: str,
     body: NewMessage,
@@ -114,6 +129,9 @@ async def post_message(
 ```
 
 - **What:** `response_class=EventSourceResponse` tells FastAPI to send each yielded event as SSE.
+- **Why `dependencies=COSTS` (lesson 37):** the owner check, then one token from the user's
+  bucket. Then `idle_thread` runs. All of them run before the stream starts, so a 404 or a 429
+  is a real status code.
 - **Why `Annotated[..., Depends(...)]`:** FastAPI's own form. Ruff's B008 rule refuses a call in
   a default value.
 - **Why POST and not GET:** the question can be long, and it changes the thread. The browser's
@@ -124,7 +142,7 @@ async def post_message(
 ### Block 3b: the pending approval (lesson 36)
 
 ```python
-state = await _state(request, thread_id)
+state = await thread_state(request, thread_id)
 asked = state.interrupts[0].value["action_requests"] if state.interrupts else []
 return {"requests": asked}
 ```
@@ -183,6 +201,9 @@ uvicorn.run(
 | `422 Unknown model 'x'. Pick one from GET /models.` | The body names a model that is not in `WEB_MODELS` | Add it to `WEB_MODELS` in `.env`, then restart |
 | `422 Send 1 decisions, one for each paused call.` | Too many or too few decisions | One decision for each item of `approval.requests` |
 | `psycopg.InterfaceError: Psycopg cannot use the 'ProactorEventLoop' ...` | `uv run uvicorn ...` on Windows with Postgres | Add `--loop asyncio:SelectorEventLoop`, or use `uv run agent-web` |
+| `401 Log in first.` on every route | No `Authorization: Bearer` header | `POST /auth/login`, then send its `access_token` |
+| `404 No such thread.` for a thread you just made | You made it as another user, or with another server (memory accounts are lost on restart) | Log in as its owner; with no Postgres, make a new thread |
+| `ValueError: Set JWT_SECRET to 32 bytes or more.` at start | `JWT_SECRET` is empty or short | Put a long random value in `.env` |
 | Two tabs post to one thread at once | No lock for each thread | Do not do that yet. The UI sends one turn at a time |
 
 ## Try it

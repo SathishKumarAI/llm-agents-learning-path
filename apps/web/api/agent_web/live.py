@@ -22,8 +22,8 @@ class LiveBrowser:
         self.sites = list(sites)
         hosts = {urlsplit(f"//{site}").hostname for site in self.sites}
         self._asked: set[str] = set()
-        # shortcut: one page for the whole server (it has no login: one person). With many
-        # people, make one Browser for each thread.
+        # shortcut: one page for the whole server. Lesson 37 added users, and they share this page
+        # and its live view. With more than one user, make one Browser for each user or thread.
         self.browser = Browser(
             allow=self.sites,  # these may be local, like the practice site on 127.0.0.1
             approve_site=lambda host: host in hosts,  # and no other site at all

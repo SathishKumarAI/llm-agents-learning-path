@@ -31,6 +31,10 @@ AG-UI is not used. The API of lesson 34 sends the repo's own six events: `text`,
 ```ts
 const body = await response.json().catch(() => ({}));
 const detail = typeof body.detail === "string" ? body.detail : JSON.stringify(body.detail);
+// A 401 with a token: it expired or the server has a new secret. Back to the login page.
+if (response.status === 401 && session) endSession(detail ?? "Log in again.");
+const wait = response.headers.get("retry-after");
+if (response.status === 429 && wait) throw new Error(`Slow down. Try again in ${wait} s.`);
 // 502 comes from the dev proxy (vite.config.ts) when nothing listens on the API's port.
 const hint = response.status === 502 ? ". Is the API running? Start it: uv run agent-web" : "";
 throw new Error(`${response.status}: ${detail ?? response.statusText}${hint}`);
@@ -84,6 +88,24 @@ export const uploadFile = async (id: string, file: File): Promise<ThreadFile> =>
 - **What:** the browser writes the multipart body, its boundary and its `Content-Length`. No
   `content-type` header is set here: a hand-made one would have no boundary.
 - **`getPending`:** gives the `requests` of `GET /threads/{id}/pending`.
+
+### The token, a 401 and a 429 (lesson 37)
+
+```ts
+const headers = new Headers(init?.headers);
+const session = getSession();
+if (session) headers.set("authorization", `Bearer ${session.token}`);
+const response = await fetch(url, { ...init, headers });
+```
+
+- **What:** each request gets `Authorization: Bearer <token>` if a session exists. The login
+  request has no session yet, so it sends no token.
+- **Why `new Headers(...)`:** `init.headers` can be an object, an array or a `Headers`. One type
+  makes `set` work for all three.
+- **A 401 with a session** ends the session with the API's reason, so the page shows the login
+  form and says why. A 401 with no session is a wrong password: it stays an error on the form.
+- **A 429** uses the `Retry-After` header, so the person sees "Slow down. Try again in 6 s.". The
+  header is there also when a proxy, not FastAPI, sends the 429.
 
 ## What can go wrong
 

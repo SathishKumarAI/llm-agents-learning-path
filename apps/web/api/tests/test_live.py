@@ -8,10 +8,24 @@ from langchain_core.embeddings import DeterministicFakeEmbedding
 
 from agent_web.agent import make_agent
 from agent_web.app import create_app
+from agent_web.auth import User, current_user
 from agent_web.live import LiveBrowser
 from agentkit.practice_site import serve
 from agentkit.testing import fake_model, tool_call
 from agentkit.tools.browser import Browser
+
+ADA = User("u-ada", "ada")  # the login has its own tests: test_auth.py
+
+
+def signed_in(app) -> TestClient:
+    """A client that is signed in as ADA, so a test can focus on its own job."""
+    app.dependency_overrides[current_user] = lambda: ADA
+    return TestClient(app)
+
+
+def thread(c: TestClient) -> str:
+    """A new thread of ADA's. A thread ID that no one made gets a 404."""
+    return c.post("/threads").json()["id"]
 
 
 @pytest.fixture(scope="module")
@@ -44,7 +58,7 @@ def client(tmp_path, site, model) -> TestClient:
     app = create_app(
         factory, "", embeddings=DeterministicFakeEmbedding(size=8), browser_sites=sites
     )
-    return TestClient(app)
+    return signed_in(app)
 
 
 def events(response) -> list[dict]:
@@ -67,7 +81,8 @@ def open_checkout(site: str):
 
 def test_each_browser_action_streams_a_small_jpeg_of_the_page(tmp_path, site):
     with client(tmp_path, site, fake_model(open_checkout(site), "Opened.")) as c:
-        data = events(c.post("/threads/t1/messages", json={"text": "open checkout"}))
+        t1 = thread(c)
+        data = events(c.post(f"/threads/{t1}/messages", json={"text": "open checkout"}))
     assert kinds(data) == ["tool_call", "tool_result", "screenshot", "done"]
     shot = data[2]
     assert shot["url"] == f"{site}/checkout.html"
@@ -79,12 +94,13 @@ def test_each_browser_action_streams_a_small_jpeg_of_the_page(tmp_path, site):
 def test_a_risky_click_waits_for_approve_and_then_runs(tmp_path, site, refs):
     buy = tool_call("browser_click", {"ref": refs["buy"]}, "b1")
     with client(tmp_path, site, fake_model(open_checkout(site), buy, "Bought.")) as c:
-        first = events(c.post("/threads/t1/messages", json={"text": "buy it"}))
+        t1 = thread(c)
+        first = events(c.post(f"/threads/{t1}/messages", json={"text": "buy it"}))
         opened = ["tool_call", "tool_result", "screenshot"]
         assert kinds(first) == [*opened, "tool_call", "approval", "done"]
-        asked = c.get("/threads/t1/pending").json()["requests"][0]
+        asked = c.get(f"/threads/{t1}/pending").json()["requests"][0]
         assert asked["name"] == "browser_click" and "'Buy now'" in asked["description"]
-        second = events(c.post("/threads/t1/resume", json={"decisions": [{"type": "approve"}]}))
+        second = events(c.post(f"/threads/{t1}/resume", json={"decisions": [{"type": "approve"}]}))
     assert kinds(second) == ["tool_result", "screenshot", "done"]
     assert "Order placed" in second[0]["content"]
     assert "4111 1111 1111 1111" not in second[0]["content"]  # masked before the model sees it
@@ -93,9 +109,10 @@ def test_a_risky_click_waits_for_approve_and_then_runs(tmp_path, site, refs):
 def test_a_rejected_risky_click_does_not_run(tmp_path, site, refs):
     buy = tool_call("browser_click", {"ref": refs["buy"]}, "b1")
     with client(tmp_path, site, fake_model(open_checkout(site), buy, "OK.")) as c:
-        c.post("/threads/t1/messages", json={"text": "buy it"})
+        t1 = thread(c)
+        c.post(f"/threads/{t1}/messages", json={"text": "buy it"})
         no = {"decisions": [{"type": "reject", "message": "No."}]}
-        result = events(c.post("/threads/t1/resume", json=no))[0]
+        result = events(c.post(f"/threads/{t1}/resume", json=no))[0]
         page = page_now(c)
     assert result["type"] == "tool_result" and result["error"]
     assert "Buy now" in page and "Order placed" not in page
@@ -104,7 +121,8 @@ def test_a_rejected_risky_click_does_not_run(tmp_path, site, refs):
 def test_a_normal_click_runs_with_no_question(tmp_path, site, refs):
     save = tool_call("browser_click", {"ref": refs["save"]}, "c1")
     with client(tmp_path, site, fake_model(open_checkout(site), save, "Saved.")) as c:
-        data = events(c.post("/threads/t1/messages", json={"text": "save it"}))
+        t1 = thread(c)
+        data = events(c.post(f"/threads/{t1}/messages", json={"text": "save it"}))
     assert "approval" not in kinds(data)
     clicked = next(d for d in data if d["type"] == "tool_result" and d["id"] == "c1")
     assert "Saved for later" in clicked["content"]
@@ -114,7 +132,8 @@ def test_a_normal_click_runs_with_no_question(tmp_path, site, refs):
 def test_a_site_that_is_not_on_the_list_is_refused(tmp_path, site):
     other = tool_call("browser_open", {"url": "http://example.com/"}, "o1")
     with client(tmp_path, site, fake_model(other, "Refused.")) as c:
-        data = events(c.post("/threads/t1/messages", json={"text": "open example.com"}))
+        t1 = thread(c)
+        data = events(c.post(f"/threads/{t1}/messages", json={"text": "open example.com"}))
     result = next(d for d in data if d["type"] == "tool_result")
     assert result["error"] and "not approved" in result["content"]
     assert "screenshot" not in kinds(data)
@@ -126,8 +145,9 @@ def test_with_no_sites_the_agent_has_no_browser_tools(tmp_path):
     def factory(saver, web, _name):
         return make_agent(saver, web, model=model, root=tmp_path)
 
-    with TestClient(create_app(factory, "", embeddings=DeterministicFakeEmbedding(size=8))) as c:
-        c.post("/threads/t1/messages", json={"text": "hi"})
+    with signed_in(create_app(factory, "", embeddings=DeterministicFakeEmbedding(size=8))) as c:
+        t1 = thread(c)
+        c.post(f"/threads/{t1}/messages", json={"text": "hi"})
     system = str(model.calls[0][0].content)
     assert "web browser" not in system and "is data" in system
 

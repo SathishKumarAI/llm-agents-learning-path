@@ -55,6 +55,9 @@ dependencies = [
   the same. The `>=` here only says the oldest version that the code supports.
 - **`python-multipart` (lesson 36):** Starlette needs it to read the upload form. It came before
   only through `mcp` and `mlflow`. Code that imports a package must list it.
+- **`pyjwt` and `pwdlib[argon2]` (lesson 37):** signed login tokens and password hashes. Both
+  are small and maintained (`docs/STACK.md`). A hand-written token or hash is a classic security
+  bug. `pwdlib[argon2]` pulls in `argon2-cffi`.
 - **How to think:** each dependency is code you did not read. Add one only if it removes more
   code than it adds.
 

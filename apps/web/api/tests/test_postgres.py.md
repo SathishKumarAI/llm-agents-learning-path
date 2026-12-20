@@ -1,8 +1,9 @@
 # `apps/web/api/tests/test_postgres.py`
 
 ## What this file does
-One integration test against a real Postgres. A first app saves a turn. A second app, with a new
-connection, reads the thread back, lists it, and deletes it.
+One integration test against a real Postgres. A first app registers a user and saves a turn. A
+second app, with a new connection, logs in again, reads the thread back, lists it, and deletes it.
+A second user gets a 404 for the first user's thread (lesson 37).
 
 ## Why it exists
 `InMemorySaver` and `AsyncPostgresSaver` have the same interface, but only a real database shows
@@ -29,6 +30,15 @@ SELECTOR = {"loop_factory": asyncio.SelectorEventLoop}
 
 The factory gets `(saver, web, name)` since lesson 36. `web` holds the shared file store and
 browser; this test passes it on to `make_agent` and does not use it.
+
+```python
+ada = login(c, name, register=False)  # the user is in web_users, not in memory
+```
+
+- **What (lesson 37):** the second app logs in with no new register. That proves that the user
+  row and its Argon2 hash are in Postgres. The thread's owner is in `web_threads`.
+- **Why a new name each run:** the database outlives the test. A fixed name gets a 409 on the
+  second run.
 
 ## Try it
 1. Start the container from the lesson README. Run

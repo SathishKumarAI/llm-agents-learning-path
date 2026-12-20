@@ -52,7 +52,8 @@ class Down(ToolCallingFake):
 ### Block 4: the model picker (lesson 35)
 
 ```python
-with TestClient(create_app(factory, "", ["fake:a", "fake:b"], FAKE_EMBEDDINGS)) as c:
+with signed_in(create_app(factory, "", ["fake:a", "fake:b"], FAKE_EMBEDDINGS)) as c:
+    t1 = thread(c)
     assert c.get("/models").json() == ["fake:a", "fake:b"]
 ```
 
@@ -64,13 +65,29 @@ with TestClient(create_app(factory, "", ["fake:a", "fake:b"], FAKE_EMBEDDINGS)) 
 ### Block 5: the pending approval (lesson 36)
 
 ```python
-c.post("/threads/t1/messages", json={"text": "write a.txt"})
-asked = c.get("/threads/t1/pending").json()["requests"]  # a new request, as after reload
+c.post(f"/threads/{t1}/messages", json={"text": "write a.txt"})
+asked = c.get(f"/threads/{t1}/pending").json()["requests"]  # a new request, as after reload
 ```
 
 - **What:** after a pause, a new request reads the paused call. After the resume, the list is
   empty.
 - **Why:** this is the route that the page calls after a reload, so the approval card comes back.
+
+### Block: signed in, and real threads (lesson 37)
+
+```python
+def signed_in(app) -> TestClient:
+    """A client that is signed in as ADA, so a test can focus on its own job."""
+    app.dependency_overrides[current_user] = lambda: ADA
+    return TestClient(app)
+```
+
+- **What:** every route needs a login since lesson 37. This test file is not about the login, so
+  it replaces `current_user` with a fixed user. `test_auth.py` tests the real login.
+- **Why `dependency_overrides`:** it is FastAPI's own way to swap a dependency in a test. The
+  owner check (`own_thread`) still runs for real, with ADA as the user.
+- **`thread(c)`:** a thread ID must come from `POST /threads` now. A made-up ID like `t1` is a 404,
+  because no one owns it.
 
 ## Try it
 1. Remove `Depends(idle_thread)` from `post_message`. Run `uv run pytest apps/web`. Check: the

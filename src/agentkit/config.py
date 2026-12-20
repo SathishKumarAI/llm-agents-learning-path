@@ -98,7 +98,7 @@ RISKY_WORDS = ("buy", "pay", "order", "checkout", "purchase", "delete", "remove"
 DATABASE_URL = os.getenv("DATABASE_URL", "")
 # The folder that the web agent's file tools can read. Writes in it need the person's yes.
 WEB_FILES_ROOT = Path(os.getenv("WEB_FILES_ROOT", "."))
-WEB_HOST = "127.0.0.1"  # local only: the API has no login yet
+WEB_HOST = "127.0.0.1"  # local only: `agent-web` is for one machine. Compose has its own host
 WEB_PORT = 8000
 THREAD_TITLE_CHARS = 60  # the first question, cut to this length, is the thread's title
 # The models that the web UI's picker offers (lesson 35), comma separated. LLM_MODEL is first.
@@ -122,3 +122,31 @@ SCREENSHOT_QUALITY = 50
 # The multipart form around the file (boundary, headers) is small. A body larger than the file
 # limit plus this is refused before it is read.
 UPLOAD_FORM_OVERHEAD = 10_000
+
+# Web auth and limits (lesson 37). JWT_SECRET signs the access tokens. It has no default: the
+# API does not start without it. Make one with this command:
+#   python -c "import secrets; print(secrets.token_urlsafe(48))"
+JWT_SECRET = os.getenv("JWT_SECRET", "")
+JWT_MIN_SECRET_BYTES = 32  # HS256 uses SHA-256: RFC 7518 asks for a key of 256 bits or more
+JWT_ALGORITHM = "HS256"
+JWT_TTL_S = 15 * 60  # an access token is good for 15 minutes; then the page asks for a login
+# POST /auth/register on or off. Off ("0") after you made your own user on a shared machine.
+WEB_REGISTER = os.getenv("WEB_REGISTER", "1") != "0"
+USERNAME_PATTERN = r"^[a-z0-9_.-]{3,40}$"  # lower case only, so "Ada" and "ada" are not two users
+PASSWORD_MIN_CHARS = 12
+PASSWORD_MAX_CHARS = 128  # Argon2 hashes any length; a cap stops a 1 MB password from costing CPU
+# Rate limits, for each process (a token bucket in memory). BURST requests at once, then one
+# more each 60 / PER_MIN seconds. Turns and uploads count; reads do not.
+TURN_BURST = 5
+TURN_PER_MIN = 10
+# Login and register attempts, for each user name: this slows a password guesser.
+LOGIN_BURST = 5
+LOGIN_PER_MIN = 5
+RATE_MAX_KEYS = 10_000  # past this many names, the full buckets are dropped (memory)
+# Size limits. A JSON body larger than this is refused before it is read (413). The upload route
+# has its own limit (UPLOAD_MAX_BYTES). A message longer than MESSAGE_MAX_CHARS gets a 422.
+WEB_MAX_BODY_BYTES = 64_000
+MESSAGE_MAX_CHARS = 8_000
+# CORS: the origins that may call the API from another site, comma separated. Empty = none. The
+# page uses the same origin (the Vite proxy, nginx), so it needs none.
+WEB_CORS_ORIGINS = [o.strip() for o in os.getenv("WEB_CORS_ORIGINS", "").split(",") if o.strip()]

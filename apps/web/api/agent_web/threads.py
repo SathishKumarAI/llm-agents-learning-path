@@ -21,12 +21,14 @@ def title_of(messages: list[BaseMessage]) -> str:
     return ""
 
 
-async def list_threads(saver: Any) -> list[dict[str, str]]:
-    """Each thread once, newest first: {"id", "title", "updated"}."""
+async def list_threads(saver: Any, only: set[str]) -> list[dict[str, str]]:
+    """Each thread in `only` (the user's own) once, newest first: {"id", "title", "updated"}."""
     latest: dict[str, Any] = {}
     # shortcut: reads every checkpoint of every thread. Keep a table of chats when this is slow.
     async for item in saver.alist(None):
         thread = item.config.get("configurable", {})["thread_id"]
+        if thread not in only:
+            continue
         if thread not in latest or item.checkpoint["ts"] > latest[thread].checkpoint["ts"]:
             latest[thread] = item
     rows = [

@@ -1,4 +1,4 @@
-/* The thread list: New chat, open a thread, delete a thread.
+/* The thread list: New chat, open a thread, delete a thread; and who is logged in, Log out.
  * Owns: the markup of the list. Does not own: the list itself or the calls (useChat.ts). */
 import type { Thread } from "../api";
 
@@ -8,9 +8,11 @@ type Props = {
   onNew: () => void;
   onOpen: (id: string) => void;
   onDelete: (id: string) => void;
+  user: string;
+  onLogout: () => void;
 };
 
-export function Sidebar({ threads, current, onNew, onOpen, onDelete }: Props) {
+export function Sidebar({ threads, current, onNew, onOpen, onDelete, user, onLogout }: Props) {
   return (
     <nav aria-label="Chats" className="flex min-h-0 flex-1 flex-col gap-2 p-3">
       <button
@@ -51,6 +53,16 @@ export function Sidebar({ threads, current, onNew, onOpen, onDelete }: Props) {
           );
         })}
       </ul>
+      <div className="flex items-center gap-2 border-t border-ctp-surface0 pt-2 text-sm">
+        <span className="min-w-0 flex-1 truncate text-ctp-subtext">{user}</span>
+        <button
+          type="button"
+          onClick={onLogout}
+          className="rounded-md px-2 py-1 text-ctp-subtext hover:bg-ctp-surface0 hover:text-ctp-text"
+        >
+          Log out
+        </button>
+      </div>
     </nav>
   );
 }

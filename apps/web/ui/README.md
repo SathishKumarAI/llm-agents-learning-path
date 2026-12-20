@@ -19,7 +19,7 @@ port, set `AGENT_API=http://127.0.0.1:8735` before `npm run dev`.
 |---|---|
 | `npm run dev` | the dev server, with the `/api` proxy |
 | `npm run typecheck` | `tsc --noEmit` |
-| `npm test` | Vitest: the SSE parser, the reducer, the cards |
+| `npm test` | Vitest: the SSE parser, the reducer, the cards, the login state and form |
 | `npm run build` | `dist/`, the files that a web server can send |
 
 The model picker shows `GET /models`. Set `WEB_MODELS=ollama:llama3.1:8b,ollama:gpt-oss:20b` in
@@ -31,7 +31,9 @@ The model picker shows `GET /models`. Set `WEB_MODELS=ollama:llama3.1:8b,ollama:
 |---|---|
 | A colour, the focus ring, the page background | `src/theme.css` |
 | An API path, the code colour theme | `src/config.ts` |
-| A request, an HTTP error message | `src/api.ts` |
+| A request, an HTTP error message, the token in a request | `src/api.ts` |
+| Where the login token is kept, log out | `src/session.ts` |
+| The login form | `src/components/LoginPage.tsx` |
 | How the bytes of a stream become events | `src/sse.ts` |
 | How an event or a saved message becomes an item on screen | `src/chat.ts` |
 | Send, Stop, Retry, Approve, Attach, open or delete a thread | `src/useChat.ts` |

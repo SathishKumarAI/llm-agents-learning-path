@@ -29,6 +29,8 @@ export const API_BASE = "/api";
 
 ```ts
 export const paths = {
+  login: `${API_BASE}/auth/login`,
+  register: `${API_BASE}/auth/register`,
   models: `${API_BASE}/models`,
   threads: `${API_BASE}/threads`,
   thread: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}`,
@@ -64,6 +66,18 @@ export const CODE_THEME = "catppuccin-mocha";
 - **What:** Shiki's own Catppuccin Mocha theme. `MessageList.tsx` gives it for light and dark.
 - **Why the same name two times:** streamdown asks for a light and a dark theme. The page has only
   dark. The browser check measured code colours like `rgb(203, 166, 247)`, Mocha's mauve.
+
+### Block 2c: the login (lesson 37)
+
+```ts
+export const SESSION_KEY = "agent-web.session";
+export const PASSWORD_MIN_CHARS = 12;
+```
+
+- **What:** the `sessionStorage` key of the token (`session.ts`), and the API's least password
+  length, so the form can say "too short" before a request.
+- **Why a copy of a Python number:** the page cannot import `config.py`. The API checks again, so
+  a wrong copy only gives a worse message, not a weaker rule.
 
 ## What can go wrong
 
