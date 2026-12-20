@@ -60,7 +60,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 27 | [Tracing](lessons/27_tracing/README.md) | done |
 | 28 | [Evals](lessons/28_evals/README.md) | done |
 | 29 | [CLI: the REPL](lessons/29_cli_repl/README.md) | done |
-| 30 | CLI: permissions | next |
+| 30 | [CLI: permissions](lessons/30_cli_permissions/README.md) | done |
+| 31 | CLI: slash commands | next |
 
 The full list is in `docs/PLAN.md`.
 

@@ -1,4 +1,4 @@
-"""Turn one agent run into four plain UI events: text, a tool call, a tool result, the end.
+"""Turn one agent run into plain UI events: text, a tool call, its result, a pause, the end.
 
 Owns: turn_events(), the only place in the CLI that knows LangGraph's stream format.
 Does not own: how events are shown (widgets.py, app.py) or the agent (agentkit.agent).
@@ -9,6 +9,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from langchain_core.messages import AIMessage, ToolMessage
+from langgraph.types import Command
 
 
 @dataclass(frozen=True)
@@ -36,25 +37,45 @@ class Done:
     output_tokens: int
 
 
-Event = Text | ToolCall | ToolResult | Done
+@dataclass(frozen=True)
+class Approval:
+    """The run paused: these calls need the person's yes (lesson 30). Resume with a Command."""
+
+    requests: list[dict]
 
 
-async def turn_events(agent: Any, text: str, thread_id: str) -> AsyncIterator[Event]:
-    """Run one turn. "messages" mode gives the text token by token; "updates" mode gives each
-    finished step, so a tool call is shown once, with all its arguments."""
+Event = Text | ToolCall | ToolResult | Approval | Done
+
+
+async def turn_events(
+    agent: Any, request: str | Command, thread_id: str, seen: set[str] | None = None
+) -> AsyncIterator[Event]:
+    """Run one turn, or resume a paused one. "messages" mode gives the text token by token;
+    "updates" mode gives each finished step, so a tool call is shown once, with all its arguments.
+
+    seen: message IDs already shown in this turn. On resume, the approval middleware sends the
+    paused AIMessage again; without this set it would give a second panel and count tokens twice.
+    """
     config = {"configurable": {"thread_id": thread_id}}
+    seen = set() if seen is None else seen
     used_in = used_out = 0
-    stream = agent.astream(
-        {"messages": [("user", text)]}, config, stream_mode=["messages", "updates"]
-    )
+    data_in = {"messages": [("user", request)]} if isinstance(request, str) else request
+    stream = agent.astream(data_in, config, stream_mode=["messages", "updates"])
     async for mode, data in stream:
         if mode == "messages":
             chunk, _meta = data
             if isinstance(chunk, AIMessage) and isinstance(chunk.content, str) and chunk.content:
                 yield Text(chunk.content)
             continue
+        if "__interrupt__" in data:
+            yield Approval(data["__interrupt__"][0].value["action_requests"])
+            continue
         for update in data.values():  # one entry for each graph node that just finished
             for message in (update or {}).get("messages", []):
+                if message.id in seen:
+                    continue
+                if message.id:
+                    seen.add(message.id)
                 if isinstance(message, AIMessage):
                     usage = message.usage_metadata or {}
                     used_in += usage.get("input_tokens", 0)

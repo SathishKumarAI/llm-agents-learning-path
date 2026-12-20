@@ -44,6 +44,8 @@ SKIP_DIRS = frozenset(
 
 # Memory (lesson 10). The SQLite file is gitignored (*.sqlite): it holds private chats.
 MEMORY_PATH = Path(".agent") / "memory.sqlite"
+# The CLI's project settings: the allow rules saved with "always" (lesson 30).
+CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
 # Summarize old turns past this many tokens; keep the last N messages as they are.
 SUMMARY_TRIGGER_TOKENS = 3000
 SUMMARY_KEEP_MESSAGES = 6
