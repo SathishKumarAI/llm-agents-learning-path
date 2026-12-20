@@ -9,8 +9,8 @@ To cut a release, read `docs/RELEASE.md`.
 
 ## [0.1.0] - 2026-12-19
 
-The first version. It holds the scaffold, lessons 01 to 32, 34 and 35, and the release workflow.
-Lesson 33 is not built yet. The date is the planned release date. Change it to the day that you
+The first version. It holds the scaffold, lessons 01 to 36 and 38, and the release workflow.
+Lessons 37 and 39 are not merged yet: add them here if they merge before the tag. The date is the planned release date. Change it to the day that you
 push the tag.
 
 ### Added
@@ -46,15 +46,24 @@ push the tag.
   - 29: the REPL. 30: approvals and saved "always" rules.
   - 31: slash commands `/help /clear /model /cost /resume /compact`.
   - 32: `AGENTS.md` context, a todo list and plan mode.
+  - 33: `/skills`, `/plugin install|enable|disable`, `/mcp` and `/browser` in the CLI.
 - Part 8, the web:
   - 34: a FastAPI API `uv run agent-web` with server-sent events, approvals and Postgres history.
   - 35: a React chat page in `apps/web/ui`, with a model picker.
+  - 36: file upload into each chat's search, a live browser view, risky clicks through approvals.
+- Part 9, production:
+  - 38: `compose.yaml` with postgres, api, ui (nginx) and an optional ollama, all with health
+    checks; `docker/api.Dockerfile` and `docker/ui.Dockerfile`.
 - Release (lesson 40): `.github/workflows/release.yml` runs the CI checks on a `v*.*.*` tag,
   pushes the api and ui images to GHCR, and makes a GitHub Release from this file.
 - `docs/SPEED.md`: the speed settings that the learner can choose, each with its cost.
 
 ### Fixed
 
+- MCP sessions opened in one Textual worker and closed in another raised a cancel scope error.
+  One holder task now owns them (lesson 33).
+- On resume over HTTP, the paused tool call streamed twice. The saved thread's message IDs now
+  count as seen (lesson 34).
 - The shell timeout did not stop the command. It now kills the process tree (lesson 08).
 - A SQL `ATTACH` made a new file in read-only mode. An authorizer now denies it (lesson 11).
 - The hook and permission middleware were sync only and failed in every async (MCP) agent

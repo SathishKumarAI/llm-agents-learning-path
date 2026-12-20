@@ -14,6 +14,7 @@
 | Why does a file look like this? | `<that file>.md` beside it |
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
 | Where is the file upload or the live browser view? | `apps/web/api/agent_web/files.py`, `live.py` |
+| How do I cut or roll back a release? | `docs/RELEASE.md` |
 | How do the containers start? | `compose.yaml`, `docker/` (lesson 38) |
 | Where is a part of the web page? | `apps/web/ui/README.md` |
 | Where is a part of the web API? | `apps/web/api/agent_web/README.md` |
@@ -87,6 +88,12 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - In a container, localhost is the container itself. `compose.yaml` sets `DATABASE_URL` to
   `postgres:5432` and `OLLAMA_BASE_URL` from `COMPOSE_OLLAMA_URL`; these win over `.env`.
 - `docker compose` stops if `POSTGRES_PASSWORD` is empty. Use `-p <name>` for a test run.
+- Release: a tag `vX.Y.Z` must match `pyproject.toml` and `apps/web/ui/package.json`, and
+  `CHANGELOG.md` needs a `## [X.Y.Z]` section. Check first: `uv run python lessons/40_release/main.py
+  vX.Y.Z`. Each `uses:` must be a 40-character SHA (`lessons/40_release/test_main.py`).
+- An annotated action tag: `gh api repos/<o>/<r>/git/ref/tags/<t>` gives `.object.type` `tag`.
+  Run `gh api repos/<o>/<r>/git/tags/<sha>` and pin its `.object.sha`.
+- PyYAML reads a workflow's `on:` key as `True`: use `workflow[True]`.
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was

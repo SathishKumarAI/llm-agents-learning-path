@@ -478,3 +478,18 @@
 - Found: Playwright's Node needs `libatomic.so.1`; the slim image lacks it.
 - Open for the live batch: one chat through nginx to Ollama (time to first token), the ollama
   profile, chats kept across a restart. Risk: the API image is 3.39 GB.
+
+## 2026-12-19: lesson 40, release (PR #43)
+
+- Built by a background agent in its own worktree. No tag was pushed; the release never ran.
+- `.github/workflows/release.yml`: on a `v*.*.*` tag, `checks` (calls `ci.yml`, now also
+  `workflow_call`), then `images` (api and ui to `ghcr.io/sathishkumarai/llm-agents-learning-path-
+  {api,ui}`, tags `<version>` and `sha-<7>`, no `latest`, provenance with `actions/attest`), then
+  `release` (`gh release create` with the CHANGELOG notes). `permissions: {}` at the top; every
+  action is pinned to a commit SHA, in `ci.yml` too.
+- `lessons/40_release/main.py` checks that the tag, pyproject and package.json agree, and that
+  CHANGELOG has the section. `CHANGELOG.md` 0.1.0 (updated at the merge for lessons 33, 36, 38).
+- Checked: actionlint 1.7.12 in Docker, 0 errors in 2 files; pytest 386 passed, 3 skipped.
+- Found: `setup-uv@v6` is an annotated tag (its ref is the tag object, not the commit);
+  actionlint wants `-no-color`; PyYAML reads `on` as `True`.
+- Not checked: the first GHCR push with `GITHUB_TOKEN`, and if the new packages are public.
