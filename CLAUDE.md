@@ -15,6 +15,7 @@
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
 | Where is the file upload or the live browser view? | `apps/web/api/agent_web/files.py`, `live.py` |
 | Where is the login, a thread's owner, a rate or size limit? | `apps/web/api/agent_web/auth.py`, `accounts.py`, `checks.py`, `limits.py` (lesson 37) |
+| Where are the JSON logs, /metrics, a model's price? | `apps/web/api/agent_web/logs.py`, `metrics.py`, `src/agentkit/config.py` PRICES (lesson 39) |
 | How do I cut or roll back a release? | `docs/RELEASE.md` |
 | How do the containers start? | `compose.yaml`, `docker/` (lesson 38) |
 | Where is a part of the web page? | `apps/web/ui/README.md` |
@@ -101,6 +102,8 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
   `router.routes` too.
 - On Windows, Python `Path.write_text` writes CRLF; pass `newline="\n"` when a script edits repo
   files.
+- A price goes in `config.PRICES` only with a `checked` date and the provider's URL;
+  `tests/test_costs.py` enforces it. No row means "no price", never a guess.
 - `PIIMiddleware` checks only the person's messages by default. Pages arrive as tool results:
   pass `apply_to_tool_results=True`.
 - A model can report an action that the tool refused (llama3.1:8b: "the 'Buy now' button was
