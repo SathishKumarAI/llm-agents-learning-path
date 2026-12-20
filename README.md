@@ -66,6 +66,7 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 33 | [CLI: extensions](lessons/33_cli_extensions/README.md) | done |
 | 34 | [Web API](lessons/34_web_api/README.md) | done |
 | 35 | [Web UI: chat](lessons/35_web_ui_chat/README.md) | done |
+| 36 | [Web: tools and files](lessons/36_web_tools_files/README.md) | done |
 
 The full list is in `docs/PLAN.md`.
 

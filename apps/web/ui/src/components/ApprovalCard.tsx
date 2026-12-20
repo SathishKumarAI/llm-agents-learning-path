@@ -18,6 +18,11 @@ export function ApprovalCard({ card, busy, onAnswer }: Props) {
       {card.requests.map((request, i) => (
         <div key={i} className="mb-2">
           <span className="font-mono text-ctp-mauve">{request.name}</span>
+          {/* The policy's question, like "Click 'Buy now' in the browser? ...". A ref like e5
+           * says nothing to a person. Only the first line: the default text repeats the args. */}
+          {request.description && (
+            <p className="my-1 text-ctp-text">{request.description.split("\n")[0]}</p>
+          )}
           <pre className="overflow-x-auto whitespace-pre-wrap break-words font-mono text-xs text-ctp-subtext">
             {JSON.stringify(request.args, null, 2)}
           </pre>

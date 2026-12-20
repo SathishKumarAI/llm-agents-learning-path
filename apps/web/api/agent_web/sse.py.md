@@ -2,7 +2,8 @@
 
 ## What this file does
 It turns each `agentkit.events` event into a server-sent event. It turns an exception into an
-`error` event.
+`error` event. After a tool result, it adds a `screenshot` event when the browser did something
+new (lesson 36). The screenshot itself comes from `live.py`.
 
 ## Why it exists
 The CLI and the web API share `turn_events`. Only the last step is different: widgets in the
@@ -24,6 +25,7 @@ data: {"type": "tool_call", "id": "c1", "name": "calculator", "args": {"expressi
 | `Approval` | `approval` | `requests` (name, args, description) |
 | `Done` | `done` | `input_tokens`, `output_tokens` |
 | an exception | `error` | `message` |
+| a new browser action (lesson 36) | `screenshot` | `url`, `data` (a base64 JPEG) |
 
 ## Block by block
 
@@ -45,6 +47,10 @@ return ServerSentEvent(event=kind, data={"type": kind, **asdict(event)})
 try:
     async for event in turn_events(agent, request, thread_id, seen):
         yield to_sse(event)
+        if live is not None and isinstance(event, ToolResult):
+            frame = await live.frame()
+            if frame is not None:
+                yield ServerSentEvent(event="screenshot", data=frame)
 except Exception as error:  # the 200 is already sent: the client can only get an event now
     yield ServerSentEvent(event="error", data={"type": "error", "message": str(error)})
 ```
@@ -55,11 +61,18 @@ except Exception as error:  # the 200 is already sent: the client can only get a
 - **Measured (2026-12-19):** with `LLM_MODEL=ollama:no-such-model`, the stream was one event:
   `{"type": "error", "message": "model 'no-such-model' not found (status code: 404)"}`.
 
+- **The frame (lesson 36):** after each tool result, `live.frame()` gives a frame only if the
+  browser's action count went up. So a calculator call or a snapshot gives none. A resume after
+  an approved click gives one, though the click's `tool_call` was in the first request.
+- **Why not one frame for each `browser_*` result:** `ToolResult` has only the call ID. On a
+  resume, the name of the paused call is not in this stream. The count needs no name.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | `KeyError` on a new event class | `agentkit.events` got a new class | Add it to `EVENT_TYPES` |
+| No `screenshot` event after a browser call | The call failed before an action (a refused site) | Expected: there is no new page to show |
 | The browser shows nothing until the end | A proxy buffers the response | Turn off buffering in the proxy for `text/event-stream` |
 
 ## Try it

@@ -1,4 +1,5 @@
-/* The conversation: each item as a bubble, Markdown, a tool card, an approval or a notice.
+/* The conversation: each item as a bubble, Markdown, a tool card, an approval, a live view or a
+ * notice.
  * Owns: which component shows which item, and the scroll to the newest item.
  * Does not own: the items (useChat.ts) or the Markdown parser (streamdown). */
 import { createCodePlugin } from "@streamdown/code";
@@ -7,6 +8,7 @@ import { Streamdown } from "streamdown";
 import type { Item } from "../chat";
 import { CODE_THEME } from "../config";
 import { ApprovalCard } from "./ApprovalCard";
+import { ScreenCard } from "./ScreenCard";
 import { ToolCard } from "./ToolCard";
 
 const code = createCodePlugin({ themes: [CODE_THEME, CODE_THEME] });
@@ -53,6 +55,8 @@ export function MessageList({ items, busy, onAnswer }: Props) {
             return <ToolCard key={i} tool={item} />;
           case "approval":
             return <ApprovalCard key={i} card={item} busy={busy} onAnswer={onAnswer} />;
+          case "screen":
+            return <ScreenCard key={i} screen={item} />;
           case "notice":
             return (
               <p key={i} className="text-sm text-ctp-subtext">
@@ -67,7 +71,9 @@ export function MessageList({ items, busy, onAnswer }: Props) {
             );
         }
       })}
-      <div ref={end} />
+      {/* h-10: the scroll to the end stops at this anchor, so the list's own bottom padding
+       * never showed. On a 375 px phone the last card then sat 17 px from the input. */}
+      <div ref={end} className="h-10 shrink-0" />
     </div>
   );
 }

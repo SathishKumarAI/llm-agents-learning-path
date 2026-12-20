@@ -5,11 +5,15 @@ Does not own: how the person is asked (the CLI and the website show the question
 """
 
 import re
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
-from langchain.agents.middleware import AgentMiddleware, HumanInTheLoopMiddleware
+from langchain.agents.middleware import (
+    AgentMiddleware,
+    HumanInTheLoopMiddleware,
+    InterruptOnConfig,
+)
 from langchain_core.messages import ToolMessage
 from langchain_core.tools import BaseTool
 
@@ -50,6 +54,10 @@ class Policy:
     allow_tools: set[str]  # run with no question; every other tool asks
     allow_command_prefixes: list[str]
     allowed_commands: set[str] = field(default_factory=set)  # exact commands, from "always allow"
+    # Tools that ask only when this check of the arguments gives a reason, else run (lesson 36:
+    # a click asks only on a risky button). The reason is the question that the person sees.
+    # The check must give the same answer again on resume.
+    ask_if: dict[str, Callable[[dict[str, Any]], str | None]] = field(default_factory=dict)
     deny: list[re.Pattern] = field(
         default_factory=lambda: [re.compile(p, re.IGNORECASE) for p in DENY_PATTERNS]
     )
@@ -60,6 +68,8 @@ class Policy:
             return self._decide_command(str(args.get("command", "")))
         if name in self.allow_tools:
             return "allow"
+        if name in self.ask_if:
+            return "ask" if self.ask_if[name](args) else "allow"
         return "ask"  # write_file, edit_file, and any tool that the policy does not know
 
     def _decide_command(self, command: str) -> Decision:
@@ -116,12 +126,16 @@ def permission_middleware(
         # In plan mode DenyMiddleware refuses the call anyway: a question first would be noise.
         return not policy.plan_mode and policy.decide(call["name"], call["args"]) == "ask"
 
-    ask = HumanInTheLoopMiddleware(
-        {
-            t.name: {"allowed_decisions": ["approve", "reject"], "when": needs_a_person}
-            for t in tools
-        }
-    )
+    def reason(tool_call: Any, state: Any, runtime: Any) -> str:  # the names of HITL's protocol
+        return policy.ask_if[tool_call["name"]](tool_call["args"]) or tool_call["name"]
+
+    def rule(name: str) -> InterruptOnConfig:
+        config = InterruptOnConfig(allowed_decisions=["approve", "reject"], when=needs_a_person)
+        if name in policy.ask_if:  # the reason is the question; else the default text
+            config["description"] = reason
+        return config
+
+    ask = HumanInTheLoopMiddleware({t.name: rule(t.name) for t in tools})
     return [DenyMiddleware(policy), ask]
 
 

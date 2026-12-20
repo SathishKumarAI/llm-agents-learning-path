@@ -42,6 +42,16 @@ assert asked and len(asked[0]) <= 61 and "4111" not in asked[0]
 - **Found live:** llama3.1:8b clicked the page's container. The rule asked (right), but the question
   held the whole page text with the card number (wrong).
 
+### Block 4: the check before the click (lesson 36)
+
+```python
+assert b.risky(ref(page, 'button "Buy now"')) == "Buy now"
+assert b.risky(ref(page, 'button "Save for later"')) is None
+```
+
+- **What:** `risky(ref)` uses the same rule as `click`, with no click. A bad ref gives None: the
+  click itself then gives the clear error.
+
 ## Try it
 
 1. Set `RISKY_WORDS` to `()` in `config.py`. Check: four tests fail.

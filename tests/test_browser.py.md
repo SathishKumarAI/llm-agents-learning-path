@@ -45,6 +45,19 @@ with pytest.raises(ValueError, match="take a new snapshot"):
 
 - **What:** the new page has `f`-prefixed refs, and the old ref fails with a clear message.
 
+### Block 4: the live view frame (lesson 36)
+
+```python
+at = jpeg.index(b"\xff\xc0")
+assert int.from_bytes(jpeg[at + 5 : at + 7]) == 300
+assert int.from_bytes(jpeg[at + 7 : at + 9]) == 400
+```
+
+- **What:** the screenshot is a JPEG of the viewport that the Browser got. The height and width
+  are in the JPEG's SOF0 block. No image package is needed to read them.
+- **Why `actions == 1`:** an open is an action, a snapshot is not. The web app's live view sends a
+  frame only for a new action.
+
 ## Try it
 
 1. In `browser.py`, remove `context.route(...)`. Check: the trap test fails.

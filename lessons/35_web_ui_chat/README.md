@@ -152,4 +152,4 @@ is 1,056 kB (325 kB gzip), most of it Shiki. Each code language is its own chunk
 3. Add a Playwright test in `apps/web/ui` with a scripted API (`page.route`), so CI checks Stop and
    Retry with no model. Check: it fails when you remove `abort()` from `stop`.
 
-Next: lesson 36, tool cards with file upload and a live browser view.
+Next: [lesson 36](../36_web_tools_files/README.md), tool cards with file upload and a live browser view.

@@ -43,6 +43,15 @@ If the label changes, the test fails, and so would a screen reader user.
 - **Why `afterEach(cleanup)`:** each `render` adds to the same document. Without it, a test finds
   the buttons of the test before it.
 
+### Block 4: the lesson 36 cards
+
+```tsx
+    expect(screen.getByRole("list", { name: "Sources" }).textContent).toBe("notes.md > Packing");
+```
+
+- **What:** a `search_files` card shows its sources while it is closed. The live view shows the
+  frame as a `data:` image with the URL. The approval card shows the first line of its question.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

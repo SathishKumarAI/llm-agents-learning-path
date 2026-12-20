@@ -86,16 +86,45 @@ action is a small function around `run()`.
     setBusy(false);
 ```
 
-- **What:** first stop the old stream, then load the new thread with `fromHistory`.
+- **What:** first stop the old stream, then load the new thread. Lesson 36 loads three things
+  at once: the messages, `GET /pending` and `GET /files`. `withPending` adds the approval card.
 - **Why `setBusy(false)` here:** `run()` resets busy only if it still owns the stream. After
   `controller.current = null`, it does not.
+
+### Block 6: attach a file (lesson 36)
+
+```ts
+      const thread = await ensureThread();
+      if (thread === null) return;
+      setUploading(true);
+```
+
+- **What:** a new chat gets its thread ID at its first file, as at its first message
+  (`ensureThread`). The new row goes into `files`. A refusal shows in the banner.
+
+### Block 7: the thread in the URL (lesson 36)
+
+```ts
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (id) void open(id);
+  }, [open]);
+```
+
+- **What:** the open thread is in the URL as `#<id>`. A reload opens it again, with its approval
+  card.
+- **Why:** without it, a reload showed an empty chat. The person had to find the thread in the
+  sidebar to answer the approval.
+- **Measured (2026-12-19):** after a reload, the approval card was back in 0.04 s and 0.05 s (two
+  runs). The input said "Approve or reject the call first.".
 
 ## What can go wrong
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | "Stopped." in a thread that you just opened | The old stream wrote after the switch | The `mine()` check |
-| `409: This thread waits for an approval. POST to its /resume first.` | A reloaded paused thread. The page cannot see the pause | Lesson 34 exercise 1 (`/pending`) |
+| `409: This thread waits for an approval. POST to its /resume first.` | Fixed in lesson 36: open() reads `/pending` | If it comes back, check that `getPending` runs in open() |
+| `415: photo.png is not one of: .md, .markdown, .txt.` in the banner | The person attached another file type | Expected: attach() shows the API's reason |
 | `502: Bad Gateway. Is the API running? Start it: uv run agent-web` | The dev proxy finds no API | Start the API on the port that `AGENT_API` names |
 | A question two times after a reload | Retry sends it again. The server keeps both | Expected. See Block 3 |
 

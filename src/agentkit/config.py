@@ -104,3 +104,21 @@ THREAD_TITLE_CHARS = 60  # the first question, cut to this length, is the thread
 # The models that the web UI's picker offers (lesson 35), comma separated. LLM_MODEL is first.
 _EXTRA_MODELS = [name.strip() for name in os.getenv("WEB_MODELS", "").split(",") if name.strip()]
 WEB_MODELS = list(dict.fromkeys([LLM_MODEL, *_EXTRA_MODELS]))  # no name twice, order kept
+
+# Web tools and files (lesson 36). An upload is untrusted: a size limit, a type list, and its text
+# is data for search_files, never a path on disk. Text and Markdown only: no PDF parser is a
+# dependency, and a PDF parser is a big attack surface for a small lesson.
+UPLOAD_MAX_BYTES = 1_000_000
+UPLOAD_SUFFIXES = (".md", ".markdown", ".txt")
+UPLOAD_MAX_FILES = 20  # for each thread: each file costs embedding time and memory
+UPLOAD_CHUNK_CHARS = 1500  # a long section is cut into chunks of this size before embedding
+# The web agent's browser: the only sites it may open, as "host:port", comma separated. Empty =
+# none. Example for the practice site: WEB_BROWSER_SITES=127.0.0.1:8765
+WEB_BROWSER_SITES = [s.strip() for s in os.getenv("WEB_BROWSER_SITES", "").split(",") if s.strip()]
+# The live view: a JPEG of the page after each browser action. Small, because it goes in the
+# stream as base64: 800 x 500 at quality 50 measured 9 kB to 14 kB on the practice site.
+BROWSER_VIEWPORT = (800, 500)
+SCREENSHOT_QUALITY = 50
+# The multipart form around the file (boundary, headers) is small. A body larger than the file
+# limit plus this is refused before it is read.
+UPLOAD_FORM_OVERHEAD = 10_000

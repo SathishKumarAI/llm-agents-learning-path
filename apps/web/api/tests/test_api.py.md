@@ -3,7 +3,7 @@
 ## What this file does
 It runs the real web API in process, with the real web agent and a scripted model. It checks
 the SSE events, the approval and the resume, the 409 and 422 checks, the thread list, the
-`error` event, and the model picker.
+`error` event, the model picker, and `GET /pending` (lesson 36).
 
 ## Why it exists
 The SSE stream is the contract with the website. These tests pin its shape with no network, no
@@ -12,7 +12,9 @@ model and no database.
 ## How to think about it
 `TestClient` used as `with` runs the app's lifespan, so the checkpointer and the agent exist.
 `httpx.ASGITransport` does not run the lifespan, so it is not used here. The history is in
-memory (`""` as the database URL).
+memory (`""` as the database URL). The embeddings are LangChain's `DeterministicFakeEmbedding`,
+so no test calls Ollama. The factory gets `(saver, web, name)`: `web` is the shared file store and
+browser of lesson 36.
 
 ## Block by block
 
@@ -50,7 +52,7 @@ class Down(ToolCallingFake):
 ### Block 4: the model picker (lesson 35)
 
 ```python
-with TestClient(create_app(factory, "", models=["fake:a", "fake:b"])) as c:
+with TestClient(create_app(factory, "", ["fake:a", "fake:b"], FAKE_EMBEDDINGS)) as c:
     assert c.get("/models").json() == ["fake:a", "fake:b"]
 ```
 
@@ -58,6 +60,17 @@ with TestClient(create_app(factory, "", models=["fake:a", "fake:b"])) as c:
   answer of that model. A name that is not in the list is a 422.
 - **Why the factory writes each name in `made`:** it proves that the app makes one agent for each
   model, at its first use, and not one for each message.
+
+### Block 5: the pending approval (lesson 36)
+
+```python
+c.post("/threads/t1/messages", json={"text": "write a.txt"})
+asked = c.get("/threads/t1/pending").json()["requests"]  # a new request, as after reload
+```
+
+- **What:** after a pause, a new request reads the paused call. After the resume, the list is
+  empty.
+- **Why:** this is the route that the page calls after a reload, so the approval card comes back.
 
 ## Try it
 1. Remove `Depends(idle_thread)` from `post_message`. Run `uv run pytest apps/web`. Check: the

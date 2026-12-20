@@ -3,7 +3,8 @@
 ## What this file does
 It reads a folder of Markdown files, makes one chunk for each `##` section (with the file and section
 name), embeds the chunks into a vector store, and gives a `search_handbook` tool that returns the
-closest chunks with their sources.
+closest chunks with their sources. For any one text (an upload, lesson 36) it gives
+`split_text()`, and `format_hits()` formats hits for any search tool.
 
 ## Why it exists
 Lesson 12 (the handbook), the CLI (search a project's docs) and the website (search uploaded files,
@@ -62,7 +63,7 @@ def build_store(chunks: list[Document], embeddings: Embeddings) -> InMemoryVecto
 - **Cost:** each chunk is embedded once at start. Measured: 18.7 s the first time (model load),
   2.8 s later.
 
-### Block 4: the tool
+### Block 4: the tool, and the hit format
 
 ```python
 return "\n\n".join(
@@ -76,6 +77,24 @@ return "\n\n".join(
   the result, every citation would be a guess.
 - **Why the docstring lists the topics:** the model decides from the docstring if this tool can
   help. "returns, warranty, shipping, battery care, repairs" tells it when to call it.
+- **Why `format_hits` is its own function (lesson 36):** the web app's `search_files` gives the
+  same `(source: file > section)` lines. The page reads them to show the sources on the card.
+
+### Block 5: split one text (lesson 36)
+
+```python
+chunks = _CUTTER.split_documents(_SPLITTER.split_text(text))
+for chunk in chunks:
+    chunk.metadata["source"] = source
+    chunk.metadata.setdefault("section", chunk.metadata.get("title", "start"))
+```
+
+- **What:** split on headings, then cut a long section to `UPLOAD_CHUNK_CHARS` with LangChain's
+  `RecursiveCharacterTextSplitter`.
+- **Why not `load_markdown`:** it drops the text before the first `##`. A `.txt` file has no `##`,
+  so all of it would go. Here that text is kept, with the section `start` (or the `#` title).
+- **Why a size cut:** a person's file can be one long section. One vector for 50 pages is a blur,
+  and the embedding model has a context limit.
 
 ## Try it
 

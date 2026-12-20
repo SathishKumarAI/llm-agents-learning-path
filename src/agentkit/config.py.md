@@ -177,7 +177,9 @@ HOOK_TIMEOUT_S = 10
 
 ```python
 # Web (lesson 21). Wikimedia and most sites ask for a User-Agent with contact details.
-WEB_USER_AGENT = "llm-agents-learning-path/0.1 (https://github.com/SathishKumarAI/llm-agents-learning-path)"
+WEB_USER_AGENT = (
+    "llm-agents-learning-path/0.1 (https://github.com/SathishKumarAI/llm-agents-learning-path)"
+)
 WEB_TIMEOUT_S = 15
 MAX_FETCH_BYTES = 3_000_000  # stop reading a page after 3 MB
 SEARCH_RESULTS = 5
@@ -230,6 +232,30 @@ WEB_MODELS = list(dict.fromkeys([LLM_MODEL, *_EXTRA_MODELS]))  # no name twice, 
 - **Why `WEB_MODELS` is a list that the server sets (lesson 35):** the UI's model picker can only
   pick a name from it. A browser that sends any model name could make the server load any model.
   `dict.fromkeys` removes a name that is in the list two times and keeps the order.
+
+### Block 12: web tools and files
+
+```python
+UPLOAD_MAX_BYTES = 1_000_000
+UPLOAD_SUFFIXES = (".md", ".markdown", ".txt")
+UPLOAD_MAX_FILES = 20  # for each thread: each file costs embedding time and memory
+UPLOAD_CHUNK_CHARS = 1500  # a long section is cut into chunks of this size before embedding
+WEB_BROWSER_SITES = [s.strip() for s in os.getenv("WEB_BROWSER_SITES", "").split(",") if s.strip()]
+BROWSER_VIEWPORT = (800, 500)
+SCREENSHOT_QUALITY = 50
+UPLOAD_FORM_OVERHEAD = 10_000
+```
+
+- **What (lesson 36):** the limits of an upload, the sites that the web agent's browser may open,
+  and the size of each live view frame.
+- **Why text and Markdown only:** no PDF parser is a dependency. A parser for an untrusted binary
+  format is a big attack surface for a small lesson.
+- **Why `WEB_BROWSER_SITES` is empty by default:** an agent on a web page must not browse the web
+  by default. Name each site that you trust, as `host:port`.
+- **Why 800 x 500 at quality 50:** each frame goes through the stream as base64. Measured on the
+  practice site (2026-12-19): 9,373 to 13,691 bytes for each JPEG.
+- **Why `UPLOAD_FORM_OVERHEAD`:** the multipart form adds a boundary and headers around the file.
+  A body larger than the limit plus this is refused before it is read.
 
 ## What can go wrong
 

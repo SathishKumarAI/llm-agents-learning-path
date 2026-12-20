@@ -4,6 +4,7 @@
 import { useState } from "react";
 import { lastQuestion, waitsForApproval } from "./chat";
 import { Composer } from "./components/Composer";
+import { FileList } from "./components/FileList";
 import { MessageList } from "./components/MessageList";
 import { Sidebar } from "./components/Sidebar";
 import { useChat } from "./useChat";
@@ -56,14 +57,17 @@ export function App() {
         <div className="min-h-0 flex-1 overflow-y-auto">
           <MessageList items={chat.items} busy={chat.busy} onAnswer={chat.answer} />
         </div>
+        <FileList files={chat.files} uploading={chat.uploading} />
         <Composer
           busy={chat.busy}
+          uploading={chat.uploading}
           locked={waitsForApproval(chat.items)}
           canRetry={lastQuestion(chat.items) !== null}
           models={chat.models}
           model={chat.model}
           onModel={chat.setModel}
           onSend={(text) => void chat.send(text)}
+          onAttach={(file) => void chat.attach(file)}
           onStop={chat.stop}
           onRetry={chat.retry}
         />

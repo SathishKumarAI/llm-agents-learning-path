@@ -63,6 +63,15 @@ assert refused is not None and "Plan mode is on" in str(refused.content)
 
 - **What (lesson 32):** plan mode wins over "always", and still lets reads and `write_todos` run.
 
+### Block 3: ask only for some arguments (lesson 36)
+
+```python
+policy.ask_if["browser_click"] = lambda args: "risky" if args["ref"] == "e7" else None
+```
+
+- **What:** a tool in `ask_if` asks when the check gives a reason, and runs when it gives None.
+  A tool that is not in `ask_if` and not allowed still asks.
+
 ## Try it
 
 1. Remove `$` from `SHELL_JOINERS`. Run this file. Check: only the `pytest $(whoami)` case fails.

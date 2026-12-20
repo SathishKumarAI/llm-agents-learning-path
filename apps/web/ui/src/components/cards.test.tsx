@@ -3,6 +3,7 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApprovalCard } from "./ApprovalCard";
+import { ScreenCard } from "./ScreenCard";
 import { ToolCard } from "./ToolCard";
 
 afterEach(cleanup);
@@ -34,5 +35,33 @@ describe("ApprovalCard", () => {
     render(<ApprovalCard card={{ ...card, answer: "approve" }} busy={false} onAnswer={vi.fn()} />);
     expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByText("Approved.")).toBeTruthy();
+  });
+});
+
+describe("lesson 36 cards", () => {
+  it("shows the sources of a search_files result without opening the card", () => {
+    const result = "[1] Bring 3.\n(source: notes.md > Packing)";
+    const tool = { kind: "tool" as const, id: "s1", name: "search_files", args: { query: "cookies" } };
+    render(<ToolCard tool={{ ...tool, result, error: false }} />);
+    expect(screen.getByRole("list", { name: "Sources" }).textContent).toBe("notes.md > Packing");
+    expect(screen.getByText("cookies")).toBeTruthy(); // the query shows in the closed title
+  });
+
+  it("shows the newest frame of the live view with its URL", () => {
+    const shot = { kind: "screen" as const, url: "http://site/a", data: "AAAA", frames: 3 };
+    render(<ScreenCard screen={shot} />);
+    const img = screen.getByRole("img") as HTMLImageElement;
+    expect(img.src).toBe("data:image/jpeg;base64,AAAA");
+    expect(img.alt).toContain("http://site/a");
+    expect(screen.getByText("frame 3")).toBeTruthy();
+  });
+});
+
+describe("ApprovalCard question", () => {
+  it("shows the first line of the policy's question, not only a ref", () => {
+    const request = { name: "browser_click", args: { ref: "e5" }, description: "Click 'Buy now'?\nmore" };
+    render(<ApprovalCard card={{ kind: "approval", requests: [request] }} busy={false} onAnswer={vi.fn()} />);
+    expect(screen.getByText("Click 'Buy now'?")).toBeTruthy();
+    expect(screen.queryByText(/more/)).toBeNull();
   });
 });

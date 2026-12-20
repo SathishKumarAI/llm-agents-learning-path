@@ -23,7 +23,7 @@ Three rules make a browser safe and usable for an agent:
 ```python
 self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="browser")
 ...
-def _run(self, fn: Callable[[], str]) -> str:
+def _run[T](self, fn: Callable[[], T]) -> T:
     return self._worker.submit(fn).result()
 ```
 
@@ -31,6 +31,8 @@ def _run(self, fn: Callable[[], str]) -> str:
 - **Why:** Playwright's sync API must be used from the thread that started it. LangGraph can run
   tools on other threads, and an async agent runs sync tools in a thread pool. One worker thread
   makes all of that safe.
+- **Why `[T]` (lesson 36):** `screenshot()` returns bytes and `risky()` returns a name or None.
+  One generic helper keeps every action on the worker.
 
 ### Block 2: the request guard
 
@@ -83,8 +85,13 @@ if locator.count() == 0:
 
 ```python
 # shortcut: a fixed wait for the page's scripts; a site with slow updates needs a wait-for.
-self._page_now().wait_for_timeout(config.BROWSER_SETTLE_MS)
+page = self._page_now()
+self.actions += 1
+page.wait_for_timeout(config.BROWSER_SETTLE_MS)
 ```
+
+- **What (lesson 36):** each open, click and type ends here, so `actions` counts them. The web
+  app's live view takes a frame only when the count goes up.
 
 - **Why a fixed wait:** the products table appears 300 ms after load. 500 ms covers it. A real site
   with slow updates needs a wait for a specific element.
@@ -130,10 +137,14 @@ if field.evaluate("e => e.type") == "password":
 ### Block 7: risky clicks and a trace (lesson 26)
 
 ```python
-if _RISKY.search(name):
-    # All the text inside counts (a click on a parent lands on what is at its center),
-    # but show only the risky line: the whole text of a page can hold a card number.
-    name = next(line for line in name.splitlines() if _RISKY.search(line)).strip()[:60]
+if not _RISKY.search(name):
+    return None
+return next(line for line in name.splitlines() if _RISKY.search(line)).strip()[:60]
+```
+
+```python
+name = self._risky_name(element)
+if name is not None:
     if self.confirm_action is None:
         raise PermissionError(f"clicking {name!r} needs the person's approval")
     if not self.confirm_action(name):
@@ -146,6 +157,22 @@ if _RISKY.search(name):
   the center, which can be the "Buy now" button. So the container counts as risky.
 - **Why the short name:** the first version showed the container's whole text in the question,
   with the card number in it.
+- **Why `_risky_name` is its own method (lesson 36):** `risky(ref)` uses the same rule before the
+  click. The web API asks its approval question with it, then the click checks again.
+
+### Block 8: the live view (lesson 36)
+
+```python
+def go() -> tuple[str, bytes]:
+    page = self._page_now()
+    return page.url, page.screenshot(type="jpeg", quality=quality)
+```
+
+- **What:** the URL and a JPEG of the viewport, on the worker thread.
+- **Why the viewport, not the full page:** a long page gives a tall image. The person needs to see
+  what the agent sees now. With `viewport=(800, 500)` each frame was 9 kB to 14 kB.
+- **Why `viewport` is a parameter:** the lessons before keep Playwright's 1280 x 720. The web app
+  sets `config.BROWSER_VIEWPORT`.
 
 ```python
 if self.trace_path:

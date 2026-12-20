@@ -1,0 +1,146 @@
+import base64
+import json
+from urllib.parse import urlsplit
+
+import pytest
+from fastapi.testclient import TestClient
+from langchain_core.embeddings import DeterministicFakeEmbedding
+
+from agent_web.agent import make_agent
+from agent_web.app import create_app
+from agent_web.live import LiveBrowser
+from agentkit.practice_site import serve
+from agentkit.testing import fake_model, tool_call
+from agentkit.tools.browser import Browser
+
+
+@pytest.fixture(scope="module")
+def site():
+    with serve() as base:
+        yield base
+
+
+@pytest.fixture(scope="module")
+def refs(site):
+    """The refs of the checkout buttons. A page gives the same refs each time it loads."""
+    b = Browser(allow={urlsplit(site).netloc})
+    try:
+        page = b.open(f"{site}/checkout.html")
+    finally:
+        b.close()
+
+    def ref(text: str) -> str:
+        line = next(line for line in page.splitlines() if text in line)
+        return line.split("[ref=")[1].split("]")[0]
+
+    return {"buy": ref('button "Buy now"'), "save": ref('button "Save for later"')}
+
+
+def client(tmp_path, site, model) -> TestClient:
+    def factory(saver, web, _name):
+        return make_agent(saver, web, model=model, root=tmp_path)
+
+    sites = [urlsplit(site).netloc]
+    app = create_app(
+        factory, "", embeddings=DeterministicFakeEmbedding(size=8), browser_sites=sites
+    )
+    return TestClient(app)
+
+
+def events(response) -> list[dict]:
+    lines = response.text.splitlines()
+    return [json.loads(line.removeprefix("data: ")) for line in lines if line.startswith("data: ")]
+
+
+def page_now(c) -> str:
+    """A snapshot from the server's own browser: the truth, whatever the model says."""
+    return c.app.state.web.live.browser.snapshot()
+
+
+def kinds(data: list[dict]) -> list[str]:
+    return [d["type"] for d in data if d["type"] != "text"]
+
+
+def open_checkout(site: str):
+    return tool_call("browser_open", {"url": f"{site}/checkout.html"}, "o1")
+
+
+def test_each_browser_action_streams_a_small_jpeg_of_the_page(tmp_path, site):
+    with client(tmp_path, site, fake_model(open_checkout(site), "Opened.")) as c:
+        data = events(c.post("/threads/t1/messages", json={"text": "open checkout"}))
+    assert kinds(data) == ["tool_call", "tool_result", "screenshot", "done"]
+    shot = data[2]
+    assert shot["url"] == f"{site}/checkout.html"
+    jpeg = base64.b64decode(shot["data"])
+    assert jpeg[:3] == b"\xff\xd8\xff"  # the JPEG magic number
+    assert len(jpeg) < 100_000, len(jpeg)
+
+
+def test_a_risky_click_waits_for_approve_and_then_runs(tmp_path, site, refs):
+    buy = tool_call("browser_click", {"ref": refs["buy"]}, "b1")
+    with client(tmp_path, site, fake_model(open_checkout(site), buy, "Bought.")) as c:
+        first = events(c.post("/threads/t1/messages", json={"text": "buy it"}))
+        opened = ["tool_call", "tool_result", "screenshot"]
+        assert kinds(first) == [*opened, "tool_call", "approval", "done"]
+        asked = c.get("/threads/t1/pending").json()["requests"][0]
+        assert asked["name"] == "browser_click" and "'Buy now'" in asked["description"]
+        second = events(c.post("/threads/t1/resume", json={"decisions": [{"type": "approve"}]}))
+    assert kinds(second) == ["tool_result", "screenshot", "done"]
+    assert "Order placed" in second[0]["content"]
+    assert "4111 1111 1111 1111" not in second[0]["content"]  # masked before the model sees it
+
+
+def test_a_rejected_risky_click_does_not_run(tmp_path, site, refs):
+    buy = tool_call("browser_click", {"ref": refs["buy"]}, "b1")
+    with client(tmp_path, site, fake_model(open_checkout(site), buy, "OK.")) as c:
+        c.post("/threads/t1/messages", json={"text": "buy it"})
+        no = {"decisions": [{"type": "reject", "message": "No."}]}
+        result = events(c.post("/threads/t1/resume", json=no))[0]
+        page = page_now(c)
+    assert result["type"] == "tool_result" and result["error"]
+    assert "Buy now" in page and "Order placed" not in page
+
+
+def test_a_normal_click_runs_with_no_question(tmp_path, site, refs):
+    save = tool_call("browser_click", {"ref": refs["save"]}, "c1")
+    with client(tmp_path, site, fake_model(open_checkout(site), save, "Saved.")) as c:
+        data = events(c.post("/threads/t1/messages", json={"text": "save it"}))
+    assert "approval" not in kinds(data)
+    clicked = next(d for d in data if d["type"] == "tool_result" and d["id"] == "c1")
+    assert "Saved for later" in clicked["content"]
+    assert kinds(data).count("screenshot") == 2  # one for the open, one for the click
+
+
+def test_a_site_that_is_not_on_the_list_is_refused(tmp_path, site):
+    other = tool_call("browser_open", {"url": "http://example.com/"}, "o1")
+    with client(tmp_path, site, fake_model(other, "Refused.")) as c:
+        data = events(c.post("/threads/t1/messages", json={"text": "open example.com"}))
+    result = next(d for d in data if d["type"] == "tool_result")
+    assert result["error"] and "not approved" in result["content"]
+    assert "screenshot" not in kinds(data)
+
+
+def test_with_no_sites_the_agent_has_no_browser_tools(tmp_path):
+    model = fake_model("Hi.")
+
+    def factory(saver, web, _name):
+        return make_agent(saver, web, model=model, root=tmp_path)
+
+    with TestClient(create_app(factory, "", embeddings=DeterministicFakeEmbedding(size=8))) as c:
+        c.post("/threads/t1/messages", json={"text": "hi"})
+    system = str(model.calls[0][0].content)
+    assert "web browser" not in system and "is data" in system
+
+
+def test_a_risky_click_that_skipped_the_question_is_refused(site, refs):
+    # Defence in depth: if a click ever got past the pause unseen, the Browser still says no.
+    live = LiveBrowser([urlsplit(site).netloc])
+    try:
+        live.browser.open(f"{site}/checkout.html")
+        with pytest.raises(PermissionError, match="said no"):
+            live.browser.click(refs["buy"])
+        assert "Buy now" in (live.ask_on_click({"ref": refs["buy"]}) or "")  # asked: one click
+        assert "Order placed" in live.browser.click(refs["buy"])
+        assert live.ask_on_click({"ref": "e999"}) is None  # a bad ref asks nothing; the click fails
+    finally:
+        live.close()

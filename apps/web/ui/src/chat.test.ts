@@ -6,7 +6,9 @@ import {
   fromHistory,
   type Item,
   lastQuestion,
+  sourcesOf,
   waitsForApproval,
+  withPending,
 } from "./chat";
 
 const run = (events: ApiEvent[], start: Item[] = []) => events.reduce(applyEvent, start);
@@ -101,5 +103,38 @@ describe("lastQuestion and waitsForApproval", () => {
     expect(waitsForApproval([card])).toBe(true);
     expect(waitsForApproval([{ ...card, answer: "reject" }])).toBe(false);
     expect(waitsForApproval([])).toBe(false);
+  });
+});
+
+describe("the live view and the file search card", () => {
+  const shot = (url: string): ApiEvent => ({ type: "screenshot", url, data: "AAAA" });
+
+  it("updates one live view card in each turn, not one card for each frame", () => {
+    const items = run([
+      { type: "tool_call", id: "o1", name: "browser_open", args: { url: "a" } },
+      shot("http://site/a"),
+      { type: "tool_call", id: "c1", name: "browser_click", args: { ref: "e5" } },
+      shot("http://site/b"),
+    ]);
+    expect(items.filter((item) => item.kind === "screen")).toEqual([
+      { kind: "screen", url: "http://site/b", data: "AAAA", frames: 2 },
+    ]);
+    expect(items.map((item) => item.kind)).toEqual(["tool", "tool", "screen"]); // under the newest
+    const next = run([shot("http://site/c")], [...items, { kind: "user", text: "again" }]);
+    expect(next.filter((item) => item.kind === "screen")).toHaveLength(2); // a new turn: a new card
+  });
+
+  it("finds each source once in a search_files result", () => {
+    const result = "[1] Bring 3.\n(source: notes.md > Packing)\n\n[2] x\n(source: notes.md > Packing)\n\n[3] y\n(source: a.md > start)";
+    expect(sourcesOf(result)).toEqual(["notes.md > Packing", "a.md > start"]);
+    expect(sourcesOf("No files are attached to this chat.")).toEqual([]);
+  });
+
+  it("shows a pending approval again after a reload", () => {
+    const request = { name: "browser_click", args: { ref: "e5" } };
+    const saved = withPending([{ kind: "user", text: "buy" }], [request]);
+    expect(saved.at(-1)).toEqual({ kind: "approval", requests: [request] });
+    expect(waitsForApproval(saved)).toBe(true);
+    expect(withPending([], [])).toEqual([]);
   });
 });

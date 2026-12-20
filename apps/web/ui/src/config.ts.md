@@ -34,6 +34,8 @@ export const paths = {
   thread: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}`,
   messages: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}/messages`,
   resume: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}/resume`,
+  pending: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}/pending`,
+  files: (id: string) => `${API_BASE}/threads/${encodeURIComponent(id)}/files`,
 };
 ```
 
@@ -41,6 +43,16 @@ export const paths = {
 - **Why `encodeURIComponent`:** a thread ID comes from the server, but a `/` or `?` in it would
   change the route. The encode keeps the ID as one path part.
 - **How to think:** a function for a path with an ID, a string for a fixed path.
+
+### Block 2b: the file picker (lesson 36)
+
+```ts
+export const UPLOAD_ACCEPT = ".md,.markdown,.txt,text/markdown,text/plain";
+```
+
+- **What:** the file picker shows only text and Markdown files.
+- **Why the API checks again:** `accept` is a hint to the browser. A script can send any file. The
+  real rule is `UPLOAD_SUFFIXES` in `src/agentkit/config.py`. Change both together.
 
 ### Block 3: the code colour
 
