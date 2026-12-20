@@ -51,7 +51,8 @@ Free and local: install [Ollama](https://ollama.com), run `ollama pull llama3.1:
 | 18 | [Skills: instructions that load on demand](lessons/18_skills/README.md) | done |
 | 19 | [Hooks: code before and after each tool call](lessons/19_hooks/README.md) | done |
 | 20 | [Plugins: bundle skills, tools, MCP and hooks](lessons/20_plugins/README.md) | done |
-| 21 | Web fetch and search | next |
+| 21 | [Web fetch and search](lessons/21_web_fetch_search/README.md) | done |
+| 22 | Browser tools with Playwright | next |
 
 The full list is in `docs/PLAN.md`.
 

@@ -16,6 +16,8 @@ dependencies = [
     "langchain-text-splitters>=1.2",
     "numpy>=2.0",
     "langchain-mcp-adapters>=0.3.2",
+    "trafilatura>=2.0",
+    "httpx>=0.28",
 ]
 
 [dependency-groups]
@@ -37,6 +39,8 @@ packages = ["src/agentkit"]
 # importlib mode: every lesson has its own main.py, so same-named modules must not clash.
 addopts = "--import-mode=importlib -q"
 testpaths = ["tests", "lessons", "mcp_servers"]
+# trafilatura imports urllib3's SOCKS add-on, which warns when PySocks is missing. We use no SOCKS proxy.
+filterwarnings = ["ignore::urllib3.exceptions.DependencyWarning"]
 
 [tool.ruff]
 line-length = 100
