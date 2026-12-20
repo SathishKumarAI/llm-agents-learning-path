@@ -47,5 +47,5 @@ Imports point down: `main.tsx` -> `App.tsx` -> `components/`, `useChat.ts` -> `a
 ## Why a proxy, and not the API sends the page
 
 The dev server sends `/api` to the API. The other way was to let FastAPI send `dist/`. The proxy
-keeps the API as JSON only, and the page and the API have one origin, so there is no CORS. For a
-deploy (lesson 39), a web server does the same job as the proxy.
+keeps the API as JSON only, and the page and the API have one origin, so there is no CORS. In the
+containers (lesson 38), nginx does the same job: `docker/nginx.conf`.

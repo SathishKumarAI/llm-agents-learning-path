@@ -1,0 +1,86 @@
+# The whole web app in containers (lesson 38): docker compose up --build
+# Owns: the services, their health checks, start order, volumes and ports.
+# Does not own: secrets (.env, gitignored) or what goes into an image (docker/*.Dockerfile).
+name: agent-web
+
+services:
+  postgres:
+    image: postgres:17.12-alpine
+    environment:
+      POSTGRES_USER: agent
+      POSTGRES_DB: agent
+      # From .env. Compose stops with this message if it is not set.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "agent", "-d", "agent"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/api.Dockerfile
+    image: agent-web-api:0.1.0
+    # Keys and LLM_MODEL from .env, at run time. The image holds no secret.
+    env_file:
+      - path: .env
+        required: false
+    # These win over the same names in .env: inside a container, localhost is the container.
+    environment:
+      DATABASE_URL: postgresql://agent:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/agent
+      OLLAMA_BASE_URL: ${COMPOSE_OLLAMA_URL:-http://host.docker.internal:11434}
+      WEB_FILES_ROOT: /workspace
+    # Linux needs this line for host.docker.internal. Docker Desktop has the name already.
+    extra_hosts:
+      - host.docker.internal:host-gateway
+    volumes:
+      - workspace:/workspace
+    depends_on:
+      postgres:
+        condition: service_healthy
+    # Python, because the slim image has no curl. /healthz needs no model and no database.
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/healthz', timeout=2)"]
+      interval: 10s
+      timeout: 3s
+      start_period: 20s
+      retries: 3
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/ui.Dockerfile
+    image: agent-web-ui:0.1.0
+    # 127.0.0.1 only: the API has no login yet.
+    ports:
+      - 127.0.0.1:${UI_PORT:-8638}:80
+    depends_on:
+      api:
+        condition: service_healthy
+    # busybox wget is in the alpine image. 127.0.0.1: localhost can resolve to IPv6 first.
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+
+  # Optional: Ollama in a container. Start it with --profile ollama, and set
+  # COMPOSE_OLLAMA_URL=http://ollama:11434 in .env. Without it, the API uses the host's Ollama.
+  ollama:
+    image: ollama/ollama:0.40.22
+    profiles: [ollama]
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  pgdata:
+  workspace:
+  ollama:
