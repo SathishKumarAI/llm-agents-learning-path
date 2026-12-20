@@ -63,5 +63,28 @@ app.update_status()
 - **What:** one flag on the policy. `DenyMiddleware` reads it on each tool call, so the change works
   at once, with no new agent.
 
+### Block 4: extensions (lesson 33)
+
+```python
+# Installed, not enabled: a plugin runs commands, so the person reads them first.
+app.note(f"Installed, NOT enabled. It would run:\n{review}\nEnable: /plugin enable {name}")
+```
+
+- **What:** `/plugin install` copies the folder and shows `Plugin.review()`: every hook command and
+  server command. Only `/plugin enable` loads it.
+
+```python
+# confirm_action=None: a "Buy now" or "Delete" click is refused (lesson 26). The CLI has
+# no way yet to ask from the browser's thread; the refusal is the safe default.
+app.ext.browser = Browser()
+if app.policy is not None:
+    app.policy.allow_tools |= BROWSER_READS
+```
+
+- **What:** `/browser on` starts a headless Chromium (public sites only, `check_url` of lesson 21).
+  Open and snapshot run with no question; clicks and typing ask; risky clicks are refused.
+- **Not done:** attaching to your own Chrome (lesson 24) needs the per-site question from the
+  browser's thread. That is an exercise.
+
 ## Try it
 1. Add `/tokens` that prints only the token counts. Check: `/help` lists it with no other change.

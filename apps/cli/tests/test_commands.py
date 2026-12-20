@@ -12,7 +12,7 @@ def make_app(tmp_path, replies, models=None):
     model = fake_model(*replies)
     seen_models = [] if models is None else models
 
-    def factory(name, saver):
+    def factory(name, saver, ext=None):
         seen_models.append(name)
         return build_agent(model, [], checkpointer=saver)
 

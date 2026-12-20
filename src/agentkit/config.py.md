@@ -103,6 +103,10 @@ SHELL_TIMEOUT_S = 30
 ```python
 # Memory (lesson 10). The SQLite file is gitignored (*.sqlite): it holds private chats.
 MEMORY_PATH = Path(".agent") / "memory.sqlite"
+# The CLI's folder in a project (lesson 33): skills/, plugins/, plugins.json live here.
+CLI_HOME = Path(".agent")
+# MCP servers of a project, in Claude Code's .mcp.json format (lesson 17).
+MCP_CONFIG_FILE = ".mcp.json"
 # The CLI's project settings: the allow rules saved with "always" (lesson 30).
 CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
 # The project's own instructions for agents (lesson 32), read from the project root, and a cap
@@ -125,6 +129,8 @@ SUMMARY_KEEP_MESSAGES = 6
 - **`PROJECT_PROMPT_FILE`, `PROJECT_PROMPT_MAX_CHARS` (lesson 32):** `AGENTS.md` is the shared name
   that many coding agents read. 20,000 characters is about 5,000 tokens: room for real rules, not
   a whole manual.
+- **`CLI_HOME`, `MCP_CONFIG_FILE` (lesson 33):** the CLI's own folder in a project, and the MCP file
+  name that Claude Code also uses, so one `.mcp.json` works for both.
 - **`CLI_SETTINGS_PATH`:** relative to the project folder that the CLI starts in. It is not
   gitignored: like Claude Code's `.claude/settings.json`, a team can share its allow rules.
 - **Why 3000 tokens:** small local models have a context of about 8000 tokens. Compaction at 3000

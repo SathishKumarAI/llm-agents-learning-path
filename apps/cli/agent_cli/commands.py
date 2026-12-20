@@ -1,10 +1,11 @@
-"""Slash commands: /help /clear /model /cost /resume /compact /plan.
+"""Slash commands: /help /clear /model /cost /resume /compact /plan /skills /plugin /mcp /browser.
 
 Owns: the command table, each command's behaviour, and the summary prompt of /compact.
 Does not own: how a line or an old message is drawn (app.py: note, replay) or the agent.
 """
 
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 from typing import Any
 
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, RemoveMessage
@@ -12,6 +13,8 @@ from langgraph.graph.message import REMOVE_ALL_MESSAGES
 
 from agentkit import config
 from agentkit.models import get_model
+from agentkit.plugins import load_plugin
+from agentkit.tools.browser import Browser
 
 Handler = Callable[[Any, str], Awaitable[None]]
 SUMMARY_PROMPT = (
@@ -103,6 +106,81 @@ async def plan(app: Any, arg: str) -> None:
         app.note("Plan mode off: the agent can act again (writes and commands still ask).")
 
 
+async def skills(app: Any, arg: str) -> None:
+    found = app.ext.skills
+    if not found:
+        app.note(f"No skills. Add one: {config.CLI_HOME}/skills/<name>/SKILL.md, or a plugin.")
+        return
+    app.note(
+        "Skills (the agent loads one when a task matches):\n"
+        + "\n".join(f"- {s.name}: {s.description}" for s in found)
+    )
+
+
+async def plugin(app: Any, arg: str) -> None:
+    """/plugin | /plugin install <path> | /plugin enable <name> | /plugin disable <name>"""
+    from agent_cli.extensions import PLUGIN_ENV, registry  # here: extensions imports nothing back
+
+    reg = registry(app.root)
+    action, _, value = arg.partition(" ")
+    if action == "install" and value:
+        name = reg.install(Path(value).expanduser(), env=PLUGIN_ENV)
+        review = load_plugin(reg.folder / name, env=PLUGIN_ENV).review()
+        # Installed, not enabled: a plugin runs commands, so the person reads them first.
+        app.note(f"Installed, NOT enabled. It would run:\n{review}\nEnable: /plugin enable {name}")
+    elif action in ("enable", "disable") and value:
+        getattr(reg, action)(value)
+        await app.reload_extensions(rebuild=True)
+        app.note(f"Plugin {value} {action}d. Tools: {len(app.ext.tools())} from extensions.")
+    elif not action:
+        installed = sorted(p.name for p in reg.folder.iterdir()) if reg.folder.is_dir() else []
+        on = {p.name for p in reg.enabled(env=PLUGIN_ENV)}
+        lines = [f"- {n} ({'enabled' if n in on else 'disabled'})" for n in installed]
+        app.note("Plugins:\n" + "\n".join(lines) if lines else "No plugins installed.")
+    else:
+        app.note("Use: /plugin, /plugin install <path>, /plugin enable|disable <name>", error=True)
+
+
+async def mcp(app: Any, arg: str) -> None:
+    ext = app.ext
+    if not ext.servers:
+        app.note(f"No MCP servers. Add them to {config.MCP_CONFIG_FILE} or with a plugin.")
+        return
+    lines = []
+    for name in ext.servers:
+        if name in ext.failed:
+            lines.append(f"- {name}: did not start ({ext.failed[name]})")
+        else:
+            tools = [t.name for t in ext.mcp if t.name.startswith(f"{name}_")]
+            lines.append(f"- {name}: {len(tools)} tools: {', '.join(tools)}")
+    app.note("MCP servers:\n" + "\n".join(lines))
+
+
+async def browser(app: Any, arg: str) -> None:
+    """/browser on | off. A headless Chromium: public sites only, risky clicks refused."""
+    if arg == "on" and app.ext.browser is None:
+        # confirm_action=None: a "Buy now" or "Delete" click is refused (lesson 26). The CLI has
+        # no way yet to ask from the browser's thread; the refusal is the safe default.
+        app.ext.browser = Browser()
+        if app.policy is not None:
+            app.policy.allow_tools |= BROWSER_READS
+    elif arg == "off" and app.ext.browser is not None:
+        app.ext.browser.close()
+        app.ext.browser = None
+        if app.policy is not None:
+            app.policy.allow_tools -= BROWSER_READS
+    elif arg not in ("on", "off"):
+        app.note("Use: /browser on, or /browser off", error=True)
+        return
+    await app.reload_extensions(rebuild=True)
+    on = "on: public sites; open and read run, clicks and typing ask"
+    state = on if app.ext.browser else "off"
+    app.note(f"Browser {state}.")
+
+
+BROWSER_READS = {"browser_open", "browser_snapshot"}  # they only read; clicks and typing still ask
+
+
 COMMANDS: dict[str, tuple[str, Handler]] = {
     "help": ("show the commands", help_),
     "clear": ("start a new conversation (the old one is saved)", clear),
@@ -111,6 +189,10 @@ COMMANDS: dict[str, tuple[str, Handler]] = {
     "resume": ("list saved conversations, or open one: /resume 2", resume),
     "compact": ("replace the old turns with a summary, keep the last turn", compact),
     "plan": ("plan mode on or off: read and plan only, no writes or commands", plan),
+    "skills": ("list the skills that the agent can load", skills),
+    "plugin": ("list plugins; /plugin install <path>; /plugin enable|disable <name>", plugin),
+    "mcp": ("list MCP servers and their tools", mcp),
+    "browser": ("/browser on or off: a headless browser for the agent", browser),
 }
 
 

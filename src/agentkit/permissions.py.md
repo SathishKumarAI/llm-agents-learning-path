@@ -159,6 +159,9 @@ return not policy.plan_mode and policy.decide(call["name"], call["args"]) == "as
 - **`write_todos`:** it comes from `TodoListMiddleware`, not from the `tools` list, so it has no
   entry in the map and runs with no question. It only writes the plan into the agent's state.
 
+- **Lesson 33:** `load_skill` and `read_skill_file` are in `default_policy().allow_tools` and in
+  `READ_ONLY_TOOLS`. They only read a skill's own files, so a question each time would be noise.
+
 ## Try it
 
 1. Print `default_policy().decide("run_command", {"command": "lsblk"})`. Check: `ask`, not `allow`.

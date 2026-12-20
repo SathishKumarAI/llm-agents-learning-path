@@ -21,12 +21,14 @@ from textual.widgets import Footer, Input, Static
 
 from agent_cli.commands import run_command
 from agent_cli.context import project_prompt
+from agent_cli.extensions import Extensions, close, load, open_servers
 from agent_cli.sessions import SessionsMixin, open_saver
 from agent_cli.settings import load_policy, save_always
 from agent_cli.widgets import ApprovalScreen, AssistantMessage, TodoList, ToolPanel, UserMessage
 from agentkit import config
 from agentkit.agent import build_agent
 from agentkit.events import Approval, Done, Text, ToolCall, ToolResult, turn_events
+from agentkit.hooks import hook_middleware
 from agentkit.models import get_model
 from agentkit.permissions import Policy, permission_middleware
 from agentkit.tools.files import make_file_tools
@@ -49,23 +51,47 @@ class AgentApp(SessionsMixin, App):
         model_name: str,
         policy: Policy | None = None,
         root: Path | None = None,
-        factory: Callable[[str, Any], Any] | None = None,
+        factory: Callable[[str, Any, Extensions], Any] | None = None,
         sessions_path: Path | None = None,
     ) -> None:
-        """agent: a ready agent (tests), or None to build one with factory(model, saver) at start.
-        policy and root: where "always" answers go. factory: also used by /model."""
+        """agent: a ready agent (tests), or None to build one with factory(model, saver, ext) at
+        start. policy and root: where "always" answers go. factory: also used by /model,
+        /plugin and /browser, which build a new agent on the same checkpointer."""
         super().__init__()
         self.agent, self.model_name = agent, model_name
         self.policy, self.root = policy, root
         self.factory, self.sessions_path = factory, sessions_path
+        self.ext = Extensions()
         self.thread_id = uuid.uuid4().hex  # a new conversation for each start; /resume opens old
         self.tokens_in = self.tokens_out = 0
 
     async def on_mount(self) -> None:
         if self.agent is None and self.factory is not None:
-            self.agent = self.factory(self.model_name, await open_saver(self.sessions_path))
+            saver = await open_saver(self.sessions_path)
+            await self.reload_extensions()
+            self.agent = self.factory(self.model_name, saver, self.ext)
+
+    async def reload_extensions(self, rebuild: bool = False) -> None:
+        """Load skills, plugins and MCP servers again; keep the browser. rebuild: a new agent on
+        the same checkpointer and thread, so the conversation goes on with the new tools."""
+        if self.root is None:
+            return
+        browser, self.ext.browser = self.ext.browser, None
+        await close(self.ext)
+        try:
+            self.ext = load(self.root)
+        except ValueError as error:  # two servers with one name, a broken plugin
+            self.ext = Extensions()
+            self.note(f"Extensions not loaded: {error}", error=True)
+        self.ext.browser = browser
+        await open_servers(self.ext)
+        for name, why in self.ext.failed.items():
+            self.note(f"MCP server {name} did not start: {why}", error=True)
+        if rebuild and self.factory is not None and self.agent is not None:
+            self.agent = self.factory(self.model_name, self.agent.checkpointer, self.ext)
 
     async def on_unmount(self) -> None:
+        await close(self.ext)
         conn = getattr(getattr(self.agent, "checkpointer", None), "conn", None)
         if conn is not None:  # the SQLite connection of AsyncSqliteSaver
             await conn.close()
@@ -78,7 +104,7 @@ class AgentApp(SessionsMixin, App):
     def switch_model(self, name: str) -> None:
         if self.factory is None:
             raise RuntimeError("this app was started with a fixed agent")
-        self.agent = self.factory(name, self.agent.checkpointer)
+        self.agent = self.factory(name, self.agent.checkpointer, self.ext)
         self.model_name = name
         self.update_status()
 
@@ -187,16 +213,25 @@ class AgentApp(SessionsMixin, App):
         return reply
 
 
-def make_agent(model_name: str, root: Path, policy: Policy, checkpointer: Any = None) -> Any:
+def make_agent(
+    model_name: str,
+    root: Path,
+    policy: Policy,
+    checkpointer: Any = None,
+    ext: Extensions | None = None,
+) -> Any:
     """All file tools, the shell and a todo list. The policy allows reads, asks for writes and
     commands, and denies the commands in permissions.DENY_PATTERNS. AGENTS.md joins the prompt."""
-    tools = [*make_file_tools(root), make_shell_tool(root)]
+    ext = ext or Extensions()
+    tools = [*make_file_tools(root), make_shell_tool(root), *ext.tools()]
+    hooks = [hook_middleware(ext.hooks, root)] if ext.hooks else []
     return build_agent(
         get_model(model_name, temperature=0),
         tools,
-        system_prompt=SYSTEM + project_prompt(root),
+        system_prompt=SYSTEM + project_prompt(root) + ext.prompt(),
         # TodoListMiddleware (LangChain) adds the write_todos tool and a "todos" state key.
-        middleware=[TodoListMiddleware(), *permission_middleware(policy, tools)],
+        # Hooks run inside the permission check: a denied call never reaches a hook.
+        middleware=[TodoListMiddleware(), *permission_middleware(policy, tools), *hooks],
         # A paused run waits here for the person's answer; /resume reads old threads from it.
         checkpointer=checkpointer if checkpointer is not None else InMemorySaver(),
     )
@@ -216,7 +251,7 @@ def main(argv: list[str] | None = None) -> None:
         args.model,
         policy,
         root,
-        factory=lambda name, saver: make_agent(name, root, policy, saver),
+        factory=lambda name, saver, ext: make_agent(name, root, policy, saver, ext),
         sessions_path=root / config.MEMORY_PATH,
     ).run()
 

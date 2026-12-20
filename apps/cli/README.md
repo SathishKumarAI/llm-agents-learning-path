@@ -19,3 +19,4 @@ See [`agent_cli/README.md`](agent_cli/README.md).
 | 30 | Write and shell tools, the approval modal, "always" saved to `.agent/settings.json` |
 | 31 | Slash commands; conversations saved in `.agent/memory.sqlite` |
 | 32 | `AGENTS.md` in the prompt, a todo list, plan mode (`/plan`) |
+| 33 | `/skills`, `/plugin`, `/mcp`, `/browser` |
