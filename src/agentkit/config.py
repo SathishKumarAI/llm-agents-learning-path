@@ -65,3 +65,7 @@ WEB_USER_AGENT = (
 WEB_TIMEOUT_S = 15
 MAX_FETCH_BYTES = 3_000_000  # stop reading a page after 3 MB
 SEARCH_RESULTS = 5
+
+# Browser (lesson 22). SETTLE_MS: wait after an action, so a page's own scripts can update it.
+BROWSER_TIMEOUT_MS = 10_000
+BROWSER_SETTLE_MS = 500

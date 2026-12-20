@@ -17,5 +17,7 @@ jobs:
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run pyright
+      # The browser tests (lesson 22) need Chromium and its system libraries.
+      - run: uv run playwright install --with-deps chromium
       # Tests use fake chat models, so CI needs no API key.
       - run: uv run pytest

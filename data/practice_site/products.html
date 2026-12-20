@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Products - Brightwater Bikes</title></head>
+<body>
+  <h1>Products</h1>
+  <table id="products" aria-label="Products"><tbody></tbody></table>
+  <script>
+    // The table is built by JavaScript after a short wait, like many real shop pages.
+    // A plain HTTP fetch sees an empty table; a browser sees the products.
+    const products = [
+      ["Trail Blazer 29", "mountain bike", 1450], ["City Glide", "city bike", 620],
+      ["Volt Commuter", "e-bike", 2380], ["Kid Spark 20", "kids bike", 310],
+      ["Volt Cargo", "e-bike", 3150], ["Helmet Pro", "accessory", 85],
+    ];
+    setTimeout(() => {
+      const body = document.querySelector("#products tbody");
+      body.innerHTML = "<tr><th>Name</th><th>Category</th><th>Price</th></tr>" +
+        products.map(([n, c, p]) => `<tr><td>${n}</td><td>${c}</td><td>${p}</td></tr>`).join("");
+    }, 300);
+  </script>
+</body>
+</html>

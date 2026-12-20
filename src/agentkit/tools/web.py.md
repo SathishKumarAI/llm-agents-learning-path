@@ -35,6 +35,9 @@ def check_url(url: str, resolve: Resolver = dns) -> None:
   ranges written by hand would miss one.
 - **Why every address:** a host can resolve to a public and a private address. All must be public.
 - **Why `resolve` is an argument:** the tests use a fake DNS, so they need no network.
+- **`allow` (added in lesson 22):** a set of `"host:port"` that may be local on purpose, like the
+  local practice site. It is exact: `127.0.0.1:8000` does not allow `127.0.0.1:8765`. `fetch` takes
+  the same `allow`.
 
 ### Block 2: redirects by hand
 

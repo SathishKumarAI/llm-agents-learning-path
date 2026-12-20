@@ -9,7 +9,7 @@ import ipaddress
 import re
 import socket
 import warnings
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
@@ -36,21 +36,28 @@ def dns(host: str) -> list[str]:
     return [str(info[4][0]) for info in socket.getaddrinfo(host, None)]
 
 
-def check_url(url: str, resolve: Resolver = dns) -> None:
-    """Refuse a URL that is not http or https, or whose host resolves to a non-public address."""
+def check_url(url: str, resolve: Resolver = dns, allow: Collection[str] = ()) -> None:
+    """Refuse a URL that is not http or https, or whose host resolves to a non-public address.
+
+    `allow` names "host:port" pairs that may be local, on purpose (like a local practice site).
+    """
     parts = urlsplit(url)
     if parts.scheme not in ("http", "https") or not parts.hostname:
         raise BlockedURLError(f"only http and https URLs are allowed, not {url!r}")
+    if f"{parts.hostname}:{parts.port or (443 if parts.scheme == 'https' else 80)}" in allow:
+        return
     for address in resolve(parts.hostname):
         ip = ipaddress.ip_address(address)
         if not ip.is_global:  # loopback, private, link-local (cloud metadata), reserved, ...
             raise BlockedURLError(f"{parts.hostname} is {ip}, a local or private address")
 
 
-def fetch(url: str, client: httpx.Client, resolve: Resolver = dns) -> tuple[str, str]:
+def fetch(
+    url: str, client: httpx.Client, resolve: Resolver = dns, allow: Collection[str] = ()
+) -> tuple[str, str]:
     """GET a page. Check the URL on each redirect. Return (final URL, main text as Markdown)."""
     for _ in range(MAX_REDIRECTS + 1):
-        check_url(url, resolve)
+        check_url(url, resolve, allow)
         with client.stream("GET", url, follow_redirects=False) as response:
             if response.is_redirect:
                 url = urljoin(url, response.headers["location"])

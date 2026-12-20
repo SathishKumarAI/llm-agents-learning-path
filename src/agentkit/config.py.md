@@ -146,6 +146,17 @@ SEARCH_RESULTS = 5
 - **Why 3 MB:** the Python page on Wikipedia is about 1 MB of HTML. 3 MB fits real pages and stops
   a huge download.
 
+### Block 10: browser
+
+```python
+# Browser (lesson 22). SETTLE_MS: wait after an action, so a page's own scripts can update it.
+BROWSER_TIMEOUT_MS = 10_000
+BROWSER_SETTLE_MS = 500
+```
+
+- **Why 500 ms:** the practice site's product table appears 300 ms after load.
+- **Why a 10 s timeout:** a click on an element that never appears must fail, not wait for ever.
+
 ## What can go wrong
 
 | Symptom | Cause | Fix |

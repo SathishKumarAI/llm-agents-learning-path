@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Order status - Brightwater Bikes</title></head>
+<body>
+  <h1>Order status</h1>
+  <!-- A real <form>: Enter in the field and a click on the button both submit it. -->
+  <form id="lookup">
+    <label for="order">Order number</label>
+    <input id="order" type="text">
+    <button type="submit">Check status</button>
+  </form>
+  <p id="result" role="status"></p>
+  <script>
+    // Statuses for the orders in agentkit/sample_data.py. The answer appears only after a submit.
+    const statuses = {7: "Shipped on 2026-05-20", 13: "Out for delivery", 15: "Being packed"};
+    document.getElementById("lookup").addEventListener("submit", (event) => {
+      event.preventDefault();  // stay on this page; show the answer below the form
+      const id = Number(document.getElementById("order").value.trim());
+      document.getElementById("result").textContent =
+        id in statuses ? `Order ${id}: ${statuses[id]}` : `No order with number ${id || "(empty)"}`;
+    });
+  </script>
+</body>
+</html>
