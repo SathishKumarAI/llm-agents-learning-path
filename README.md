@@ -79,6 +79,7 @@ The full list is in `docs/PLAN.md`.
 | Tech stack and why | `docs/STACK.md` |
 | Reusable prompts | `docs/prompts/` |
 | Explainer sections | `docs/EXPLAINER-TEMPLATE.md` |
+| Make the live runs faster (your choice) | `docs/SPEED.md` |
 | Reusable agent code | `src/agentkit/` |
 | Our MCP servers | `mcp_servers/` |
 | Eval cases and the eval gate | `evals/shop.jsonl`, `evals/run.py` |

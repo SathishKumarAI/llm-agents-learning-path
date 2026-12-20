@@ -10,6 +10,7 @@
 | How do I build a lesson? | `docs/prompts/build-lesson.md` |
 | What sections does an explainer have? | `docs/EXPLAINER-TEMPLATE.md` |
 | What was done and when? | `docs/WORKLOG.md` |
+| How do I make the live runs faster? | `docs/SPEED.md` |
 | Why does a file look like this? | `<that file>.md` beside it |
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
 | Where is a part of the web API? | `apps/web/api/agent_web/README.md` |

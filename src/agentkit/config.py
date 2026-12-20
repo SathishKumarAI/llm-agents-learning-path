@@ -15,6 +15,9 @@ load_dotenv(override=False)
 DEFAULT_MODEL = "ollama:llama3.1:8b"
 LLM_MODEL = os.getenv("LLM_MODEL", DEFAULT_MODEL)
 OLLAMA_BASE_URL = os.getenv("OLLAMA_BASE_URL", "http://localhost:11434")
+# Live runs: how many times the measuring lessons (26, 28) repeat each case. 0 = each lesson's
+# own number. Fewer repeats are faster; more repeats give a number you can trust. See docs/SPEED.md.
+LIVE_REPEATS = int(os.getenv("LIVE_REPEATS") or 0)
 # Tracing (lesson 27): an MLflow tracking URI, like sqlite:///.agent/traces.db. Empty = off.
 TRACING_URI = os.getenv("TRACING_URI", "")
 

@@ -15,12 +15,13 @@ from typing import Any
 from openevals.llm import create_llm_as_judge
 from openevals.prompts import CORRECTNESS_PROMPT
 
+from agentkit import config
 from agentkit.evals import load_cases
 from agentkit.models import get_model
 
 CASES = {c.id: c for c in load_cases(Path(__file__).parents[2] / "evals" / "shop.jsonl")}
 SITE = "http://127.0.0.1:8000"
-REPEATS = 2
+REPEATS = config.LIVE_REPEATS or 2  # LIVE_REPEATS in .env changes it (docs/SPEED.md)
 
 # (case id, answer, correct?). Each answer is real: a model wrote it in lessons 25 to 28.
 LABELLED = [
