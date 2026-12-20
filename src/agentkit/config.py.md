@@ -96,11 +96,19 @@ SHELL_TIMEOUT_S = 30
 MEMORY_PATH = Path(".agent") / "memory.sqlite"
 # The CLI's project settings: the allow rules saved with "always" (lesson 30).
 CLI_SETTINGS_PATH = Path(".agent") / "settings.json"
+# Price per 1M tokens (input, output) in USD, by model name prefix, for /cost (lesson 31).
+# Only prices that someone checked go here, with the date. Lesson 39 adds the dated table.
+PRICES: dict[str, tuple[float, float]] = {
+    "ollama:": (0.0, 0.0),  # local: no price for each token
+}
 # Summarize old turns past this many tokens; keep the last N messages as they are.
 SUMMARY_TRIGGER_TOKENS = 3000
 SUMMARY_KEEP_MESSAGES = 6
 ```
 
+- **`PRICES` (lesson 31):** USD per 1M tokens (input, output), by model name prefix. Only checked
+  prices go in, with their date; a model with no price shows "no price", never a guess. Lesson 39
+  adds the dated table.
 - **`CLI_SETTINGS_PATH`:** relative to the project folder that the CLI starts in. It is not
   gitignored: like Claude Code's `.claude/settings.json`, a team can share its allow rules.
 - **Why 3000 tokens:** small local models have a context of about 8000 tokens. Compaction at 3000

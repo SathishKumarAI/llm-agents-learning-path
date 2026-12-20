@@ -375,3 +375,15 @@
   no file, and the model asked what to do instead (8.7 s). Screenshot of the modal checked.
 - The auto mode classifier blocked a test with `sudo rm -rf /` as the denied command; the tests
   now use `sudo whoami` (same deny rule, harmless if the rule broke).
+
+## 2026-12-19: lesson 31, CLI slash commands
+
+- Added `apps/cli/agent_cli/commands.py` (/help /clear /model /cost /resume /compact) and
+  `sessions.py` (AsyncSqliteSaver in `.agent/memory.sqlite`, thread list, replay). `config.PRICES`
+  holds only checked prices (local = 0); others say "no price".
+- Live, qwen38-27b: 6 turns and commands; the fact from turn 1 survived `/compact`; `/resume`
+  after `/clear` drew the old thread. Turns 4.6 s to 12.4 s, commands 0.4 s to 0.7 s (6.6 s for
+  `/compact`, one model call).
+- Found: a method named `log()` hid Textual's logger (all tests failed); `/resume` titled a
+  compacted thread with its summary (fixed, test red first); a "hang" that was an unanswered
+  approval modal in the driving script.
