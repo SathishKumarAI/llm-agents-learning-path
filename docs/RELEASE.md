@@ -12,9 +12,9 @@ makes a GitHub Release with the CHANGELOG notes.
 There is no `latest` tag. A `latest` tag moves to a new image on each release. A deploy that
 uses it changes when nobody changed the deploy, and you cannot roll back to "the old latest".
 
-Live release: not run yet. No tag was pushed (2026-12-19). The images need the Dockerfiles of
-lesson 38: `docker/api.Dockerfile` and `docker/ui.Dockerfile`. Do not push a tag before lesson 38
-is merged.
+Live release: not run yet. No tag was pushed (2026-12-21). The Dockerfiles of lesson 38 are merged,
+and the live batch ran the images with real models (lesson 38 README). Push the tag only when the
+owner says so.
 
 ## Cut a release
 

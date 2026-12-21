@@ -536,3 +536,11 @@
   `node_modules` was only in the old worktrees. `npm ci` fixed it. `apps/web/ui/README.md` already says
   `npm ci`.
 - Not run: lesson 40, the release. It needs a tag and the person's go.
+
+## 2026-12-21: docs after the live batch
+
+- `docs/RELEASE.md` and lesson 40 no longer say to wait for lesson 38: it is merged.
+- `CHANGELOG.md`: 0.1.0 holds lessons 01 to 40; one duplicate "Fixed" line merged; the metrics
+  test fix added.
+- `CLAUDE.md`: where to find the live results, and two traps from the batch (`.env` in tests,
+  `npm ci` per checkout).
