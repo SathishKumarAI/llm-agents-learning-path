@@ -9,7 +9,8 @@ To cut a release, read `docs/RELEASE.md`.
 
 ## [0.1.0] - 2026-12-19
 
-The first version. It holds the scaffold, lessons 01 to 36 and 38, and the release workflow.
+The first version. It holds the scaffold, lessons 01 to 40, and the release workflow. Lessons 33
+and 36 to 39 also ran live with Ollama on 2026-12-21; the results are in their READMEs.
 The date is the planned release date. Change it to the day that you
 push the tag.
 
@@ -66,11 +67,11 @@ push the tag.
 
 - MCP sessions opened in one Textual worker and closed in another raised a cancel scope error.
   One holder task now owns them (lesson 33).
-- On resume over HTTP, the paused tool call streamed twice. The saved thread's message IDs now
-  count as seen (lesson 34).
 - The shell timeout did not stop the command. It now kills the process tree (lesson 08).
 - A SQL `ATTACH` made a new file in read-only mode. An authorizer now denies it (lesson 11).
 - The hook and permission middleware were sync only and failed in every async (MCP) agent
   (lesson 20).
 - A resume streamed the paused tool call two times, in the CLI (lesson 30) and over HTTP
-  (lesson 34).
+  (lesson 34). The saved thread's message IDs now count as seen.
+- The test "metrics are off by default" failed when the developer's `.env` set `METRICS_TOKEN`.
+  It now sets the token itself (lesson 39).

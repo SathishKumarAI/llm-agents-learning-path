@@ -10,6 +10,7 @@
 | How do I build a lesson? | `docs/prompts/build-lesson.md` |
 | What sections does an explainer have? | `docs/EXPLAINER-TEMPLATE.md` |
 | What was done and when? | `docs/WORKLOG.md` |
+| What did a lesson do with a real model? | That lesson's README, "The live run" |
 | How do I make the live runs faster? | `docs/SPEED.md` |
 | Why does a file look like this? | `<that file>.md` beside it |
 | Which MCP servers exist and how they start | `mcp_servers/README.md` |
@@ -49,6 +50,10 @@ uv run ruff check . && uv run ruff format --check . && uv run pyright && uv run 
 - On Windows, git can write CRLF. `.gitattributes` forces LF. If a diff shows every line,
   run `git add --renormalize .`.
 - No API key is set on the dev machine (2026-12-19). Live runs use Ollama on port 11434.
+- `config.py` reads `.env` at import. A test that needs a setting "off" passes it (for example
+  `metrics_token=""`); else your `.env` changes the result, and CI (no `.env`) cannot see it.
+- `node_modules` is per checkout. In a new checkout or worktree, run `npm ci` in `apps/web/ui`
+  first, or `npm run dev` fails with `'vite' is not recognized`.
 - `FakeMessagesListChatModel` starts again at reply 1 when its script ends. It does not fail.
 - `create_agent` re-raises tool exceptions by default. Use `agentkit.agent.build_agent`, which adds
   `ToolErrorMiddleware` and a model call limit. Middleware that is first in the list is outermost.

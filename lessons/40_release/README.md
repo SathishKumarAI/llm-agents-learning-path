@@ -81,7 +81,8 @@ docker run --rm -v "$PWD:/repo" -w /repo \
 Result: `Found 0 errors in 2 files`, exit 0. A test file with `echo $FOO > $GITHUB_OUTPUT` gave
 `SC2086:info:1:13: Double quote to prevent globbing and word splitting`, exit 1.
 
-Live release: not run yet. No tag was pushed. The images need the Dockerfiles of lesson 38.
+Live release: not run yet (2026-12-21). No tag was pushed. The images that the workflow pushes
+ran in the live batch of lesson 38.
 
 ## What can go wrong
 
