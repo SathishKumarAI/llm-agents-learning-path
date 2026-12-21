@@ -116,9 +116,16 @@ chips under its title. The live view card is a white page picture in a card with
 "frame 2". The approval card has a mauve border, the question in plain words, and a green Approve
 button. At 375 px, the live view picture fills the width and shrinks with it.
 
-Live run of the last change: not run yet (2026-12-19); to run in the live batch. After the browse
-check, the live view card moves to the end of the turn on each frame. Vitest checks it
-(`chat.test.ts`), the real page has not shown it yet.
+Live run of the last change, 2026-12-21: `qwen38-27b`, Chromium, after the login of lesson 37. The
+same Volt Cargo question. On each new frame the live view card was the last item of the turn:
+
+| Time | Frame | Card position |
+|---|---|---|
+| 3.88 s | `index.html`, frame 1 | item 2 of 3, the last |
+| 6.06 s | `products.html`, frame 2 | item 3 of 4, the last |
+| 7.16 s | turn done | the tool cards, the answer and the cost line come after it |
+
+Answer: "The Volt Cargo (e-bike) is priced at 3150 on the Products page." Console errors: none.
 
 ### What the browser check found
 

@@ -519,3 +519,20 @@
   $2/$10 for each 1M tokens in/out. Not added (not verified): claude-haiku-5-5, gpt-5-mini.
 - Checks: pytest 435 passed, 2 skipped; Vitest 32; `test_postgres` passed.
 - Live run: not run yet; in the live batch.
+
+## 2026-12-21: the live batch
+
+- Real Ollama on the host, Chromium from Playwright. No hosted model.
+- 33: plugin install, enable, `/mcp`, a warranty question (10 years, from the MCP server) and
+  `/browser on` with example.com, `qwen38-27b`, headless app.
+- 36: the live view card was the last item of the turn on each frame (3.88 s, 6.06 s).
+- 37: two users made on the page, one real turn each; each list had 1 chat; the other user's
+  chat gave 404; the same after `docker compose down` and `up`.
+- 38: first token through nginx 8.88 s (`llama3.1:8b`), 16.46 s (`qwen38-27b`); the `ollama`
+  profile: 918 s to healthy (an 8.56 GB image), `qwen3:0.6b` answered the API container in 4.0 s.
+- 39: cost line `$0.0000` for both local models; `/metrics` 401 with no token, 200 with it, 404
+  through nginx; per-model `agent_turn_seconds` and `agent_tokens_total` matched the cost lines.
+- Found: `npm run dev` failed in the main checkout with `'vite' is not recognized`, because
+  `node_modules` was only in the old worktrees. `npm ci` fixed it. `apps/web/ui/README.md` already says
+  `npm ci`.
+- Not run: lesson 40, the release. It needs a tag and the person's go.

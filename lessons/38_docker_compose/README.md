@@ -115,9 +115,22 @@ Windows 11, Docker 29.6.2. No model was called.
 | Chromium in the API image, as `agent` | `chromium 161.0.8219.4`, a page title read back |
 | `docker compose -p lesson38 down -v` | containers, network and volumes of `lesson38` removed |
 
-Live run: not run yet (2026-12-19); to run in the live batch. The live batch sends a chat
-through `http://127.0.0.1:8638` to Ollama on the host, and records the time to the first token
-through nginx.
+### The live run, 2026-12-21
+
+Windows 11, Docker 29.6.2, `docker compose -p lessonlive`, Ollama on the host. Chromium on
+http://127.0.0.1:8638. The times are from Enter to the state on the page.
+
+| Check | Result |
+|---|---|
+| `up --build --wait`, a new build | 292 s. postgres, api, ui: healthy |
+| `llama3.1:8b`, "What is 6*7?": first token, done | 8.88 s, 8.91 s. Answer "42" |
+| `qwen38-27b`, "What is the capital of France?": first token, done | 16.46 s, 16.53 s. Answer "Paris" |
+| `down`, then `up --wait` | 22 s. The users and chats are still there (lesson 37 has the checks) |
+| `--profile ollama up -d --wait ollama` | 918 s, most of it the download of `ollama/ollama:0.40.22` (8.56 GB on disk). Healthy |
+| `ollama pull qwen3:0.6b` in the container, then a call from the API container with `OLLAMA_BASE_URL=http://ollama:11434` | 4.0 s, "Ready! 😊". The container has no GPU here, so a large model is slow |
+
+The first token and the end of the turn are almost at the same time: these short answers come in
+one or two chunks. Most of the time is the model, not nginx.
 
 ## What can go wrong
 

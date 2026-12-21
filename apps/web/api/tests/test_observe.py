@@ -135,7 +135,8 @@ def test_a_failed_turn_logs_the_error_class_only(tmp_path, caplog_info):
 
 
 def test_metrics_are_off_by_default_and_need_their_own_token(tmp_path):
-    with TestClient(app_for(tmp_path)) as c:
+    # "" and not the default: a METRICS_TOKEN in the developer's .env must not change the test.
+    with TestClient(app_for(tmp_path, metrics_token="")) as c:
         assert c.get("/metrics").status_code == 404
     scrape = "scrape-token-for-tests"  # a test value
     with TestClient(app_for(tmp_path, answer(1000, 200), metrics_token=scrape)) as c:

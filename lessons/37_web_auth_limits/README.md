@@ -140,8 +140,19 @@ Windows 11. No model was called: the browser check used the real API with a scri
 | Mutation: no owner check on `GET /pending` | 2 tests fail (`At index 1 diff: 200 != 404`) |
 | Mutation: no `endSession` on a 401 in `api.ts` | 1 Vitest test fails |
 
-Live run: not run yet (2026-12-19); to run in the live batch. The live batch logs in through
-the page, runs one real turn per user with two users, and checks that each sees only their own.
+### The live run, 2026-12-21
+
+The lesson 38 containers, Chromium through nginx on http://127.0.0.1:8638, real Ollama on the host.
+Each user made an account on the page, in a new browser context.
+
+| Check | Result |
+|---|---|
+| ada, `llama3.1:8b`: "What is 6*7? Answer with the number only." | "42". Her list: 1 chat, her own |
+| bob, `qwen38-27b`: "What is the capital of France? Answer in one word." | "Paris". His list: 1 chat, his own |
+| `GET /api/threads/<ada's chat>/messages` with ada's token | 200 |
+| The same with bob's token; bob's chat with ada's token | 404, 404 |
+| `docker compose down`, then `up --wait` (22 s), log in again | each user still sees the one chat, the same title; the same 200, 404, 404 |
+| Page errors | none |
 
 ## What can go wrong
 

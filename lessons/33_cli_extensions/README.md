@@ -60,8 +60,21 @@ How many years of warranty does a bike frame have?
 Open https://example.com and tell me the page title.
 ```
 
-Live run: not run yet (2026-12-19); to run in the live batch. The tests above run the real plugin
-and its real MCP server process, with a scripted model.
+### The live run, 2026-12-21
+
+Windows 11, `ollama:qwen38-27b`, the app headless (`run_test`) in a new project folder. The script
+typed each line and answered "y" to each approval question.
+
+| Line | Time | Result |
+|---|---|---|
+| `/plugin install .../warranty-desk` | 6.2 s | `Installed, NOT enabled. It would run:` and the review |
+| `/plugin enable warranty-desk` | 2.4 s | `Plugin warranty-desk enabled. Tools: 4 from extensions.` |
+| `/mcp` | 0.5 s | `- warranty: 2 tools: warranty_years, warranty_file_claim` |
+| "How many years of warranty does a bike frame have?" | 23.5 s | Asked `Allow warranty_years?`. Panel `ok warranty_years {"part": "frame"}`. Answer: "A bike frame has a **10-year** warranty." (the server has `"frame": 10`) |
+| `/browser on` | 2.0 s | `Browser on: public sites; open and read run, clicks and typing ask.` |
+| "Open https://example.com and tell me the page title and the first sentence." | 10.9 s | No question. Panel `ok browser_open`. Answer: "Page title: Example Domain", and the first sentence of the page |
+
+The MCP tool asked first, because it does not only read. Exercise 3 removes that question.
 
 ### What the tests found
 
