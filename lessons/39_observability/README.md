@@ -105,9 +105,20 @@ under the name `anthropic:claude-sonnet-5-5`, so the price table gave a real cos
 | The API's stdout | one JSON line for each request; the turn line and its request line had the same `request_id` |
 | Mutation: put the question in the turn line | the privacy test fails: `AssertionError: my private question about cookies` |
 
-Live run: not run yet (2026-12-19); to run in the live batch. The live batch runs real Ollama
-turns and reads `agent_turn_seconds` and `agent_tokens_total` for each model. It also checks that
-the cost line says `$0.0000` for a local model.
+### The live run, 2026-12-21
+
+The two real turns of lesson 37's live run, in the lesson 38 containers.
+
+| Check | Result |
+|---|---|
+| Cost line, `llama3.1:8b` | `856 tokens in, 22 out, $0.0000` |
+| Cost line, `qwen38-27b` | `913 tokens in, 57 out, $0.0000` |
+| `/metrics` with no token, with the token | 401, 200 |
+| `/api/metrics` through nginx | 404 |
+| `agent_turn_seconds_sum` | `llama3.1:8b` 8.77, `qwen38-27b` 16.4485 |
+| `agent_tokens_total` in, out | `llama3.1:8b` 856, 22; `qwen38-27b` 913, 57 |
+| `agent_cost_usd_total` | 0.0 for each model |
+| The turn lines in `docker compose logs api` | model, tokens, tool calls, cost, outcome, `duration_ms`, `request_id`. No question or answer text |
 
 ## What can go wrong
 

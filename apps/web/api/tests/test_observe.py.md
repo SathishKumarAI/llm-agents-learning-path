@@ -46,6 +46,7 @@ assert f'agent_cost_usd_total{{model="{SONNET}"}} 0.004' in text
 | Symptom | Cause | Fix |
 |---|---|---|
 | Every `request_id` is `-` | The formatter read the context variable later | The logger filter in `logs.py` fixes the ID at log time |
+| `assert 401 == 404` in the "off" check, only on your machine | Your `.env` sets `METRICS_TOKEN`, and the app read it | The test passes `metrics_token=""`. Found in the live batch, 2026-12-21 |
 
 ## Try it
 1. Add `turn["text"] = str(request)` at the start of `sse_turn` in `sse.py`. Check: the privacy test fails and names the
