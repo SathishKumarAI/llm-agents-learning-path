@@ -168,8 +168,9 @@ Each user made an account on the page, in a new browser context.
 Known limits, filed for later lessons:
 
 - The browser tools (lesson 36) use one page for the whole server. Two users share it and its
-  live view. Keep `WEB_BROWSER_SITES` empty with more than one user, or make one Browser for each user.
-- All users read the same `WEB_FILES_ROOT`. Writes still need a yes, but reads do not.
+  live view. Keep `WEB_BROWSER_SITES` empty with more than one user, or make one Browser for each user
+  (issue #49).
+- All users read the same `WEB_FILES_ROOT`. Writes still need a yes, but reads do not (issue #50).
 - The bucket is for each process. Run one uvicorn worker, or move the buckets to Redis.
 - No TLS: a password goes as plain text from the browser to nginx. Put a TLS proxy in front
   before you open the port to a network.

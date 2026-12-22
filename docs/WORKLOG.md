@@ -544,3 +544,10 @@
   test fix added.
 - `CLAUDE.md`: where to find the live results, and two traps from the batch (`.env` in tests,
   `npm ci` per checkout).
+
+## 2026-12-21: known limits filed as issues
+
+- #49: all web users share one browser page and its live view.
+- #50: all web users read the same `WEB_FILES_ROOT`.
+- #51: the lesson 24 Chrome test failed once under machine load.
+- `STATUS.md` and lesson 37's README now name the issues.
