@@ -29,13 +29,15 @@ waits for the person's yes. A click waits only on a risky button. There is no sh
 ```python
 @dataclass
 class WebTools:
-    """The server's one file store and one browser. Each model's agent gets the same two."""
+    """The server's one file store (shared: each thread has its own files) and one user's
+    browser. All agents of one user, one for each model, get the same WebTools."""
 
     files: ThreadFiles
     live: LiveBrowser
 ```
 
-- **What:** the two objects that all agents of the server share.
+- **What:** the two objects that the agents of one user share. The file store is the same object
+  for all users; the browser is the user's own (issue #49, `checks.py`).
 - **Why shared:** the app makes one agent for each model (lesson 35). A file that the person
   uploads must be found by each of them. A resume can use another model than the pause.
 - **How to think:** state that outlives one agent goes in an object that the app owns.

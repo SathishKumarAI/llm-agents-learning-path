@@ -77,23 +77,27 @@ def create_app(
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-        live = LiveBrowser(browser_sites)  # Chromium starts at the first browser call, not here
         enable_tracing()  # lesson 27: MLflow traces of each run, only when TRACING_URI is set
-        app.state.web = WebTools(ThreadFiles(embeddings or get_embeddings()), live)
+        # The file store is shared (each thread has its own files). The browser is per user
+        # (checks.py, issue #49); this one has no sites, for the agent that only reads state.
+        app.state.web = WebTools(ThreadFiles(embeddings or get_embeddings()), LiveBrowser([]))
+        app.state.webs = {}  # user ID -> that user's WebTools
         try:
             async with open_checkpointer(database_url) as saver:  # one for the app's lifetime
                 app.state.saver = saver
                 app.state.accounts = accounts_for(saver)
                 await app.state.accounts.setup()
-                # This one also reads the state of any thread.
+                # This one only reads the state of a thread. Turns use the user's own agent.
                 app.state.agent = agent_factory(saver, app.state.web, models[0])
-                app.state.agents = {models[0]: app.state.agent}
+                app.state.agents = {}  # (user ID, model) -> agent
                 yield
         finally:
-            await asyncio.to_thread(live.close)  # stops Chromium if it started
+            for web in [app.state.web, *app.state.webs.values()]:
+                await asyncio.to_thread(web.live.close)  # stops Chromium if it started
 
     app = FastAPI(title="agent web API", lifespan=lifespan)
     app.state.models = models
+    app.state.browser_sites = browser_sites
     app.state.agent_factory = agent_factory
     app.state.tokens = tokens
     app.state.allow_register = allow_register
@@ -201,7 +205,7 @@ def create_app(
     ) -> AsyncIterator[ServerSentEvent]:
         state = request.app.state
         turn = sse_turn(
-            picked.agent, body.text, thread_id, seen, state.web.live, picked.name,
+            picked.agent, body.text, thread_id, seen, picked.live, picked.name,
             state.metrics.turn_done,
         )  # fmt: skip
         async for event in turn:
@@ -224,7 +228,7 @@ def create_app(
         command = Command(resume={"decisions": decisions})
         state = request.app.state
         turn = sse_turn(
-            picked.agent, command, thread_id, seen, state.web.live, picked.name,
+            picked.agent, command, thread_id, seen, picked.live, picked.name,
             state.metrics.turn_done,
         )  # fmt: skip
         async for event in turn:

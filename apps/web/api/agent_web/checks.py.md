@@ -65,8 +65,13 @@ if name not in models:
 ```
 
 - **What:** no `model` means the first name of `WEB_MODELS`. Another name is a 422.
-- **`Picked` (lesson 39):** the dependency gives the name and the agent. The route needs the
-  name for the cost in the `done` event and the metric labels.
+- **`Picked` (lesson 39):** the dependency gives the name, the agent and the user's browser. The
+  route needs the name for the cost in the `done` event and the metric labels, and the browser
+  for the live view.
+- **One browser for each user (issue #49):** the first turn of a user makes their `WebTools`
+  with a new `LiveBrowser`, and their agent for each model. Before, all users had one page: B saw
+  A's page and could click on it. Each turn also stops other users' idle browsers
+  (`WEB_BROWSER_IDLE_S`), in a thread, because a stop can take 0.1 s.
 - **Why a list from the server:** the browser is not trusted. If it can send any name, it can
   make the server load any model, or call a paid provider.
 

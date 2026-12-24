@@ -43,5 +43,5 @@ packages are public.
   `docker compose -p lessonlive --profile ollama down -v` when they are not needed.
 - The session folder `shelf/product/agent_creation_llms/` is a git worktree (branch
   `session/base`). To remove it: `git worktree remove` from the main repo.
-- Known limits, not fixed: all web users share one browser page (#49) and one `WEB_FILES_ROOT`
-  (#50). The lesson 24 Chrome test failed once under load (#51).
+- Known limits, not fixed: all web users share one `WEB_FILES_ROOT` (#50). The lesson 24 Chrome
+  test failed once under load (#51). Fixed: each web user has their own browser (#49).

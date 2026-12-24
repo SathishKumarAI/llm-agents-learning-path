@@ -135,6 +135,9 @@ WEB_BROWSER_SITES = [s.strip() for s in os.getenv("WEB_BROWSER_SITES", "").split
 # stream as base64: 800 x 500 at quality 50 measured 9 kB to 14 kB on the practice site.
 BROWSER_VIEWPORT = (800, 500)
 SCREENSHOT_QUALITY = 50
+# Each user has their own browser (issue #49). Chromium uses about 100 MB or more, so a browser
+# with no use for this time stops. The next browser call starts a new page.
+WEB_BROWSER_IDLE_S = 600
 # The multipart form around the file (boundary, headers) is small. A body larger than the file
 # limit plus this is refused before it is read.
 UPLOAD_FORM_OVERHEAD = 10_000

@@ -1,7 +1,7 @@
 # `apps/web/api/agent_web/live.py`
 
 ## What this file does
-`LiveBrowser` holds the web agent's one browser. It sets the allowed sites, asks the approval
+`LiveBrowser` holds one user's browser for the web agent. It sets the allowed sites, asks the approval
 question for a risky click, and makes the live view frames. The browser itself and its rules
 (the request guard, the password refusal, the risky words) stay in `agentkit.tools.browser`.
 
@@ -22,6 +22,12 @@ Two doors, both must open for a risky click:
 The simple version is `confirm_action=lambda name: True`. It works while step 1 never misses.
 The real version refuses a risky click that skipped the question, for example because the page
 changed. That is the rule of lesson 26: no one asked, so the answer is no.
+
+One user, one browser (issue #49). `checks.py` makes a `LiveBrowser` for each user at their
+first turn. Before, the server had one page: user B saw user A's page in the live view, and B's
+agent could click on it. Chromium uses 100 MB or more, so `idle()` is true when no turn of the
+user started for `WEB_BROWSER_IDLE_S`. Then `Browser.stop()` stops Chromium. The Browser stays,
+and the next browser call opens a new page.
 
 The live view: the Browser counts its actions (open, click, type). After each tool result,
 `frame()` takes a screenshot only if the count went up. A snapshot reads only, so it gives no
@@ -88,7 +94,8 @@ except Exception:
 |---|---|---|
 | `127.0.0.1 is not approved for this browser` | The port is not in `WEB_BROWSER_SITES` | Add `127.0.0.1:<port>` |
 | `the person said no to clicking 'Buy now'` with no card | The click skipped the pause (the page changed) | Expected. The agent takes a new snapshot |
-| Two chats see each other's page | One browser for the server (a shortcut) | One `Browser` for each thread, when there are many people |
+| Two chats of one user see each other's page | One browser for each user (a shortcut) | One `Browser` for each thread |
+| The page is empty after a long break | No turn for `WEB_BROWSER_IDLE_S`: `idle()` was true and Chromium stopped | Expected. The agent opens the page again |
 
 ## Try it
 1. Change `_was_asked` to return True. Run `uv run pytest apps/web/api/tests/test_live.py`.

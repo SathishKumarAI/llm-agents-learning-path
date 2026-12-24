@@ -159,7 +159,8 @@ def test_the_model_picker_lists_the_models_and_a_message_uses_the_one_it_names(t
         bad = c.post(f"/threads/{t1}/messages", json={"text": "hi", "model": "x"})
         assert bad.status_code == 422
     assert first[0]["text"] + second[0]["text"] == "I am fake:a.I am fake:b."
-    assert made == ["fake:a", "fake:b"]  # one agent for each model, made at its first use
+    # The first reads thread state; then one agent for each user and model, at its first use.
+    assert made == ["fake:a", "fake:a", "fake:b"]
 
 
 def test_pending_shows_the_paused_call_so_a_reload_can_show_the_approval_card(tmp_path):

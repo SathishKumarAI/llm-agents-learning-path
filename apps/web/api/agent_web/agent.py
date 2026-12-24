@@ -1,6 +1,6 @@
 """The web agent: file tools on one folder, a calculator, the chat's own files, and a browser.
 
-Owns: make_agent(), WebTools (what all agents of the server share) and the system prompt.
+Owns: make_agent(), WebTools (the tools of one user's agents) and the system prompt.
 Does not own: the allow, ask and deny rules (agentkit.permissions) or the checkpointer (store.py).
 """
 
@@ -40,7 +40,8 @@ DATA_RULE = (
 
 @dataclass
 class WebTools:
-    """The server's one file store and one browser. Each model's agent gets the same two."""
+    """The server's one file store (shared: each thread has its own files) and one user's
+    browser. All agents of one user, one for each model, get the same WebTools."""
 
     files: ThreadFiles
     live: LiveBrowser

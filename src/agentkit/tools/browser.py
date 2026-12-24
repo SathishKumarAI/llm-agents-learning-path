@@ -57,6 +57,11 @@ class Browser:
         self._pw: Any = None
         self._page: Any = None
 
+    @property
+    def running(self) -> bool:
+        """True from the first call that starts Chromium until stop() or close()."""
+        return self._pw is not None
+
     def _site_ok(self, url: str) -> bool:
         """True if this URL's host is approved. Asks the person once for each new host."""
         host = urlsplit(url).hostname or ""
@@ -219,8 +224,11 @@ class Browser:
 
         return self._run(go)
 
-    def close(self) -> None:
-        def stop() -> str:
+    def stop(self) -> None:
+        """Stops Chromium and keeps the Browser: the next call starts a new page (lesson 37's
+        idle browsers). A stop with no page does nothing."""
+
+        def go() -> str:
             if self._pw is not None:
                 if self.cdp_endpoint and self._page is not None:
                     self._page.close()  # only our page; the person's browser keeps running
@@ -230,7 +238,10 @@ class Browser:
                 self._pw = self._page = None
             return ""
 
-        self._run(stop)
+        self._run(go)
+
+    def close(self) -> None:
+        self.stop()
         self._worker.shutdown()
 
 
