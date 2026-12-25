@@ -12,9 +12,16 @@ makes a GitHub Release with the CHANGELOG notes.
 There is no `latest` tag. A `latest` tag moves to a new image on each release. A deploy that
 uses it changes when nobody changed the deploy, and you cannot roll back to "the old latest".
 
-Live release: not run yet. No tag was pushed (2026-12-21). The Dockerfiles of lesson 38 are merged,
-and the live batch ran the images with real models (lesson 38 README). Push the tag only when the
-owner says so.
+Live release: `v0.1.0` on 2026-12-24, on commit `73dd817`. The release run passed all 5 jobs. Both
+images can be pulled with no login (public). The `0.1.0` and `sha-73dd817` tags give the same
+digest, and `gh attestation verify` with `--signer-workflow` exits 0 for both images:
+
+| Image | Digest |
+|---|---|
+| `...-api:0.1.0` | `sha256:fd7a5e63d931847698e6afcbb7f3beacaf4e1751ac34206681b2930ff4c5ca38` |
+| `...-ui:0.1.0` | `sha256:c819ece6f82fd2dfbb24a14fa773063b2f8af814b58ed7619ec7d6cb265d834e` |
+
+Push a tag only when the owner says so.
 
 ## Cut a release
 
