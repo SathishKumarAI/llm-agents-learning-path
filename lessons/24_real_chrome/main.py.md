@@ -22,7 +22,7 @@ chrome = subprocess.Popen(
 ...
 finally:
     chrome.kill()
-    chrome.wait(timeout=10)
+    chrome.wait(timeout=CHROME_EXIT_S)  # killed, but under load slow to exit: see above
 ```
 
 - **What:** Playwright's own Chromium, a free port, a new temporary profile.
@@ -31,6 +31,11 @@ finally:
   `ECONNREFUSED`, and the wait loop now raises a clear error if the port never opens.
 - **Why we stop it ourselves:** we started this process, so we stop it, by its handle. The lesson
   never stops a process that it did not start.
+- **Why `CHROME_EXIT_S` is 120 s (issue #51):** a kill is final, but the exit is not instant. With
+  16 busy loops on 16 cores, the exit took 0.35 s to 56.7 s (median 5.5 s, 20 runs). The old 10 s
+  limit raised `TimeoutExpired` in the `finally`, after the test's own checks had passed: 3 of
+  20 runs failed. The port wait never failed. A retry does not help a process that is already
+  killed; only a longer wait does.
 
 ### Block 2: the question
 

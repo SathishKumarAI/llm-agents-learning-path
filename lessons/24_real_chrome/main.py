@@ -39,6 +39,9 @@ LINK_TASK = "Open {site}/login.html and click the 'Bicycles on Wikipedia' link. 
 # On Linux (Ubuntu 23.10+), Chrome's sandbox cannot start for a normal user; Playwright's own
 # launch passes --no-sandbox there too. With no flag, CI got ECONNREFUSED on the debugging port.
 NO_SANDBOX = ["--no-sandbox"] if sys.platform.startswith("linux") else []
+# How long to wait for Chrome to exit after kill(). Issue #51: with 16 busy loops on 16 cores, the
+# exit took 0.35 s to 56.7 s (median 5.5 s, 20 runs, 2026-12-24). The old 10 s limit failed 3 of 20.
+CHROME_EXIT_S = 120
 
 
 @contextmanager
@@ -72,7 +75,7 @@ def separate_chrome() -> Iterator[str]:
         yield endpoint
     finally:
         chrome.kill()
-        chrome.wait(timeout=10)
+        chrome.wait(timeout=CHROME_EXIT_S)  # killed, but under load slow to exit: see above
 
 
 def ask_person(host: str) -> bool:
