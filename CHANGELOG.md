@@ -7,12 +7,10 @@ To cut a release, read `docs/RELEASE.md`.
 
 ## [Unreleased]
 
-## [0.1.0] - 2026-12-19
+## [0.1.0] - 2026-12-24
 
 The first version. It holds the scaffold, lessons 01 to 40, and the release workflow. Lessons 33
 and 36 to 39 also ran live with Ollama on 2026-12-21; the results are in their READMEs.
-The date is the planned release date. Change it to the day that you
-push the tag.
 
 ### Added
 
@@ -75,3 +73,8 @@ push the tag.
   (lesson 34). The saved thread's message IDs now count as seen.
 - The test "metrics are off by default" failed when the developer's `.env` set `METRICS_TOKEN`.
   It now sets the token itself (lesson 39).
+- All web users shared one browser page and its live view. Each user now has their own browser,
+  stopped after `WEB_BROWSER_IDLE_S` with no turn (#49).
+- All web users' file tools read one `WEB_FILES_ROOT`. Each user now has `<root>/<user ID>` (#50).
+- The lesson 24 Chrome test failed under load: Chrome took up to 57 s to exit after a kill, and
+  the wait was 10 s. It is now 120 s (#51).
