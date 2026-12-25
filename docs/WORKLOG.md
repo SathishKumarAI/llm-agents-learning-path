@@ -577,3 +577,16 @@
 - Files that were in `WEB_FILES_ROOT` before are no longer seen by any user. Move them into
   `<root>/<user ID>` if a user needs them.
 
+## 2026-12-24: issue #51, the lesson 24 Chrome test under load
+
+- Reproduced: 20 runs beside 16 busy loops (16 cores): 3 failed. Every failure was
+  `subprocess.TimeoutExpired` from `chrome.wait(timeout=10)` after `chrome.kill()`, in the
+  `finally`. The issue's guess (the 10 s port wait) was wrong: the port wait never failed.
+- Measured with the same load: Chrome's exit after `kill()` took 0.35 s to 56.74 s (median
+  5.47 s, 20 runs). A retry cannot help a killed process; a fixed limit must be above the max.
+- Fix: `CHROME_EXIT_S = 120` in lesson 24's `main.py`.
+- Not complete: the load rerun with the fix passed 7 of 7 and was then stopped (low memory). 7
+  clean runs at the old 3/20 rate happen by chance about 1 time in 3. Rerun when memory is free:
+  the script was 20 x `pytest lessons/24_real_chrome/test_main.py -k separate` beside one
+  `python -c "while True: pass"` per core.
+
