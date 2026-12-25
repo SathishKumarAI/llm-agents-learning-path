@@ -44,32 +44,35 @@ first response. The checkpointer holds the paused run between the two requests.
 ```python
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    live = LiveBrowser(browser_sites)  # Chromium starts at the first browser call, not here
     enable_tracing()  # lesson 27: MLflow traces of each run, only when TRACING_URI is set
-    app.state.web = WebTools(ThreadFiles(embeddings or get_embeddings()), live)
+    # The file store is shared (each thread has its own files). The browser is per user
+    # (checks.py, issue #49); this one has no sites, for the agent that only reads state.
+    app.state.web = WebTools(ThreadFiles(embeddings or get_embeddings()), LiveBrowser([]))
+    app.state.webs = {}  # user ID -> that user's WebTools
     try:
         async with open_checkpointer(database_url) as saver:  # one for the app's lifetime
             app.state.saver = saver
             app.state.accounts = accounts_for(saver)
             await app.state.accounts.setup()
-            # This one also reads the state of any thread.
+            # This one only reads the state of a thread. Turns use the user's own agent.
             app.state.agent = agent_factory(saver, app.state.web, models[0])
-            app.state.agents = {models[0]: app.state.agent}
+            app.state.agents = {}  # (user ID, model) -> agent
             yield
     finally:
-        await asyncio.to_thread(live.close)  # stops Chromium if it started
+        for web in [app.state.web, *app.state.webs.values()]:
+            await asyncio.to_thread(web.live.close)  # stops Chromium if it started
 ```
 
 - **What:** the database connection opens when the server starts and closes when it stops. The
-  file store and the browser (lesson 36) live as long as the app. The browser closes last.
+  file store (lesson 36) lives as long as the app. Each user's browser closes last.
 - **Why `embeddings` and `browser_sites` are parameters:** tests pass fake embeddings and the
   practice site. The defaults are `EMBED_MODEL` and `WEB_BROWSER_SITES`.
 - **Why `agent_factory`:** tests give a factory with a scripted model. The default is
   `make_agent`, the real web agent. A FastAPI dependency override was the other option. A
   parameter is simpler to read.
 - **Why the factory takes a model name (lesson 35):** the UI's picker sends a name with each
-  message. `_agent_for` (in `checks.py`) makes the agent for that name once, then keeps it in
-  `app.state.agents`.
+  message. `_agent_for` (in `checks.py`) makes the agent for each user and name once, then keeps
+  it in `app.state.agents`. Each user has their own browser (issue #49), so the agent is per user.
 - **Why the accounts open here (lesson 37):** they use the checkpointer's place. Postgres history
   gives Postgres users; memory history gives memory users. A user and their threads go together.
 - **Tracing (lesson 39):** `enable_tracing()` does nothing when `TRACING_URI` is empty. When it

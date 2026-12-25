@@ -5,14 +5,18 @@ for a model (message_agent, resume_agent), and the OWNED and COSTS lists of rout
 Does not own: the routes (app.py), the token check (auth.py) or the bucket itself (limits.py).
 """
 
+import asyncio
+import time
 from dataclasses import dataclass
 from typing import Annotated, Any, Literal
 
 from fastapi import Depends, HTTPException, Request
 from pydantic import BaseModel, Field
 
+from agent_web.agent import WebTools
 from agent_web.auth import User, current_user
 from agent_web.limits import take
+from agent_web.live import LiveBrowser
 from agentkit import config
 
 
@@ -40,20 +44,29 @@ async def thread_state(request: Request, thread_id: str) -> Any:
 class Picked:
     name: str  # for the cost and the logs (lesson 39)
     agent: Any
+    live: LiveBrowser  # the user's own browser, for the live view frames
 
 
-def _agent_for(request: Request, name: str | None) -> Picked:
-    """The agent for one model from the server's list, made at its first use. All of them share
-    one checkpointer, so a thread can change its model between two messages."""
+async def _agent_for(request: Request, user: User, name: str | None) -> Picked:
+    """The agent for one user and one model from the server's list, made at its first use. Each
+    user has their own browser (issue #49): their agent clicks and their live view shows only
+    their page. All agents share one checkpointer, so a thread can change its model."""
     models: list[str] = request.app.state.models
     name = name or models[0]
     if name not in models:
         raise HTTPException(422, f"Unknown model {name!r}. Pick one from GET /models.")
-    agents = request.app.state.agents
-    if name not in agents:
-        state = request.app.state
-        agents[name] = state.agent_factory(state.saver, state.web, name)
-    return Picked(name, agents[name])
+    state = request.app.state
+    web = state.webs.get(user.id)
+    if web is None:  # Chromium starts at the first browser call, not here
+        web = state.webs[user.id] = WebTools(state.web.files, LiveBrowser(state.browser_sites))
+    now = time.monotonic()
+    for idle in [w.live for w in state.webs.values() if w.live.idle(now)]:
+        await asyncio.to_thread(idle.browser.stop)  # a stop can take 0.1 s: not on the loop
+    web.live.used = now
+    key = (user.id, name)
+    if key not in state.agents:
+        state.agents[key] = state.agent_factory(state.saver, web, name)
+    return Picked(name, state.agents[key], web.live)
 
 
 def _ids(state: Any) -> set[str]:
@@ -99,9 +112,9 @@ async def paused_thread(thread_id: str, body: Resume, request: Request) -> set[s
     return _ids(state)
 
 
-async def message_agent(body: NewMessage, request: Request) -> Picked:
-    return _agent_for(request, body.model)
+async def message_agent(body: NewMessage, request: Request, user: SignedIn) -> Picked:
+    return await _agent_for(request, user, body.model)
 
 
-async def resume_agent(body: Resume, request: Request) -> Picked:
-    return _agent_for(request, body.model)
+async def resume_agent(body: Resume, request: Request, user: SignedIn) -> Picked:
+    return await _agent_for(request, user, body.model)

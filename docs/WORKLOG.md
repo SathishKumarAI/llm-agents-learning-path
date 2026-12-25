@@ -551,3 +551,17 @@
 - #50: all web users read the same `WEB_FILES_ROOT`.
 - #51: the lesson 24 Chrome test failed once under machine load.
 - `STATUS.md` and lesson 37's README now name the issues.
+
+## 2026-12-24: issue #49, one browser for each web user
+
+- Before: one `LiveBrowser` for the server. User B saw user A's page in the live view, and B's
+  agent could click on it. A new test with two users (Ada opens checkout, Bob opens reviews) is
+  red on a shared browser (Ada's page showed reviews) and green now.
+- `checks.py` makes a `WebTools` with a new `LiveBrowser` for each user at the first turn, and an
+  agent for each (user, model). The file store stays shared. The agent made at the start only
+  reads thread state.
+- `Browser.stop()` (new) ends Chromium and keeps the worker. Each turn stops other users'
+  browsers with no turn for `WEB_BROWSER_IDLE_S` (600 s).
+- Not done: one browser for each thread (two threads of one user share a page). A single turn
+  longer than 600 s can lose its page.
+- Checks: ruff, pyright (Windows and Linux) 0 errors; pytest 448 passed, 3 skipped.

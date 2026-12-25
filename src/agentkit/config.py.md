@@ -237,6 +237,7 @@ UPLOAD_CHUNK_CHARS = 1500  # a long section is cut into chunks of this size befo
 WEB_BROWSER_SITES = [s.strip() for s in os.getenv("WEB_BROWSER_SITES", "").split(",") if s.strip()]
 BROWSER_VIEWPORT = (800, 500)
 SCREENSHOT_QUALITY = 50
+WEB_BROWSER_IDLE_S = 600
 UPLOAD_FORM_OVERHEAD = 10_000
 ```
 
@@ -248,6 +249,8 @@ UPLOAD_FORM_OVERHEAD = 10_000
   by default. Name each site that you trust, as `host:port`.
 - **Why 800 x 500 at quality 50:** each frame goes through the stream as base64. Measured on the
   practice site (2026-12-19): 9,373 to 13,691 bytes for each JPEG.
+- **Why `WEB_BROWSER_IDLE_S`:** each user has their own browser (issue #49), and Chromium uses
+  100 MB or more. A browser with no turn for 10 minutes stops; the next call starts a new page.
 - **Why `UPLOAD_FORM_OVERHEAD`:** the multipart form adds a boundary and headers around the file.
   A body larger than the limit plus this is refused before it is read.
 

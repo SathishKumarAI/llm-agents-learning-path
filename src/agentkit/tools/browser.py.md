@@ -110,6 +110,9 @@ if self.cdp_endpoint:
 
 - **Why `page.route` here and `context.route` for a launched browser:** in the person's browser the
   guard must cover only our page. In our own browser, the whole context is ours.
+- **`stop()` and `close()`:** `stop()` ends Chromium and keeps the worker, so the next call starts
+  a new page (the web app stops idle browsers, lesson 37). `close()` is `stop()` and then the end
+  of the worker. `running` is true while Chromium is started.
 - **`close()`:** with CDP, it closes only our page and disconnects. A test checks that the Chrome
   process is still alive after it.
 
