@@ -131,7 +131,29 @@ def test_two_users_never_see_or_touch_each_others_threads(tmp_path):
         assert c.get("/threads", headers=bob).json() == []
         assert [row["id"] for row in c.get("/threads", headers=ada).json()] == [t]
         assert len(c.get(f"/threads/{t}/pending", headers=ada).json()["requests"]) == 1
-    assert not (tmp_path / "a.txt").exists()  # bob's resume did not run ada's write
+    assert not any(tmp_path.rglob("a.txt"))  # bob's resume did not run ada's write
+
+
+def test_a_user_cannot_read_a_file_that_another_user_wrote(tmp_path):
+    # Issue #50: all users had one WEB_FILES_ROOT, and a read runs with no question.
+    write = tool_call("write_file", {"path": "a.txt", "content": "ada's secret"}, "w1")
+    read = tool_call("read_file", {"path": "a.txt"}, "r1")
+    steal = tool_call("read_file", {"path": f"../{'x' * 32}/a.txt"}, "r2")
+    model = fake_model(write, "Done.", read, steal, "Not found.")
+    with TestClient(app_for(tmp_path, model)) as c:
+        ada, bob = login(c, "ada"), login(c, "bob")
+        ada_id = c.app.state.accounts.users["ada"].id  # type: ignore[attr-defined]
+        steal.tool_calls[0]["args"]["path"] = f"../{ada_id}/a.txt"
+        t1 = c.post("/threads", headers=ada).json()["id"]
+        c.post(f"/threads/{t1}/messages", json={"text": "write a.txt"}, headers=ada)
+        yes = {"decisions": [{"type": "approve"}]}
+        c.post(f"/threads/{t1}/resume", json=yes, headers=ada)
+        t2 = c.post("/threads", headers=bob).json()["id"]
+        r = c.post(f"/threads/{t2}/messages", json={"text": "read a.txt"}, headers=bob)
+    assert "ada's secret" not in r.text
+    results = [line for line in r.text.splitlines() if '"tool_result"' in line]
+    assert len(results) == 2 and all('"error": true' in line for line in results), results
+    assert (tmp_path / ada_id / "a.txt").read_text(encoding="utf-8") == "ada's secret"
 
 
 def test_every_route_needs_a_login_and_every_thread_route_checks_the_owner(tmp_path):

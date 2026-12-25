@@ -112,7 +112,8 @@ RISKY_WORDS = ("buy", "pay", "order", "checkout", "purchase", "delete", "remove"
 # Web API (lesson 34). DATABASE_URL: Postgres for chat history, like
 # postgresql://user:password@localhost:5432/agent. Empty = in memory, lost on restart.
 DATABASE_URL = os.getenv("DATABASE_URL", "")
-# The folder that the web agent's file tools can read. Writes in it need the person's yes.
+# The folder that holds the web agent's files: each user has <root>/<user ID> (issue #50).
+# Writes in it need the person's yes.
 WEB_FILES_ROOT = Path(os.getenv("WEB_FILES_ROOT", "."))
 WEB_HOST = "127.0.0.1"  # local only: `agent-web` is for one machine. Compose has its own host
 WEB_PORT = 8000

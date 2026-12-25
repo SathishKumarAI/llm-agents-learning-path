@@ -77,11 +77,11 @@ def test_a_write_pauses_and_the_resume_runs_it_with_no_second_tool_call(tmp_path
         first = events(c.post(f"/threads/{t1}/messages", json={"text": "write a.txt"}))
         assert kinds(first) == ["tool_call", "approval", "done"]
         assert first[1]["requests"][0]["name"] == "write_file"
-        assert not (tmp_path / "a.txt").exists()
+        assert not (tmp_path / ADA.id / "a.txt").exists()
         second = events(c.post(f"/threads/{t1}/resume", json={"decisions": [{"type": "approve"}]}))
     # A new request has no memory of the first; the IDs come from the saved thread.
     assert kinds(second) == ["tool_result", "text", "done"]
-    assert (tmp_path / "a.txt").read_text(encoding="utf-8") == "hi"
+    assert (tmp_path / ADA.id / "a.txt").read_text(encoding="utf-8") == "hi"
 
 
 def test_a_reject_does_not_write_and_the_model_is_told_why(tmp_path):
@@ -92,7 +92,7 @@ def test_a_reject_does_not_write_and_the_model_is_told_why(tmp_path):
         no = {"decisions": [{"type": "reject", "message": "Not today."}]}
         result = events(c.post(f"/threads/{t1}/resume", json=no))[0]
     assert result["type"] == "tool_result" and result["error"]
-    assert not (tmp_path / "a.txt").exists()
+    assert not (tmp_path / ADA.id / "a.txt").exists()
     assert any("Not today." in str(m.content) for m in model.calls[-1])
 
 

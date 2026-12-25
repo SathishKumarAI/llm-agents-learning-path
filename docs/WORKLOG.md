@@ -565,3 +565,15 @@
 - Not done: one browser for each thread (two threads of one user share a page). A single turn
   longer than 600 s can lose its page.
 - Checks: ruff, pyright (Windows and Linux) 0 errors; pytest 448 passed, 3 skipped.
+
+## 2026-12-24: issue #50, one files folder for each web user
+
+- Before: all users' file tools used `WEB_FILES_ROOT`. A read runs with no question, so user B
+  read what user A's agent wrote. New test (real logins): Bob reads `a.txt` and
+  `../<ada id>/a.txt`. On a shared root it is red (Bob's stream held "ada's secret"); now both
+  reads are errors.
+- `make_agent` puts the file tools on `resolve_inside(root, web.user)` and makes the folder.
+  `WebTools.user` is the user ID from the signed token.
+- Files that were in `WEB_FILES_ROOT` before are no longer seen by any user. Move them into
+  `<root>/<user ID>` if a user needs them.
+
