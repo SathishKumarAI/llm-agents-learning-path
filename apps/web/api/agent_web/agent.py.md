@@ -45,7 +45,9 @@ class WebTools:
 ### Block 2: the tools and the rules
 
 ```python
-tools = [*make_file_tools(root), calculator, web.files.search_tool()]
+folder = resolve_inside(root, web.user)  # the ID comes from a signed token; check it anyway
+folder.mkdir(parents=True, exist_ok=True)
+tools = [*make_file_tools(folder), calculator, web.files.search_tool()]
 policy = default_policy()
 policy.allow_tools.add("search_files")
 system = SYSTEM
@@ -58,6 +60,9 @@ if web.live.sites:
 
 - **What:** the tool list and the policy. The browser tools come only when `WEB_BROWSER_SITES`
   names a site.
+- **Why `root/<user ID>` (issue #50):** a read runs with no question. With one folder for all
+  users, user B's agent could read a file that user A's agent wrote. Now each user's file tools
+  see only their own folder, and lesson 08's path guard refuses `../<other ID>/a.txt`.
 - **Why not always the browser tools:** with no allowed site, each call fails. The model then
   wastes calls, and 4 tool schemas cost tokens in each request.
 - **Why `ask_if` for clicks:** a question for each click of a link is noise. Lesson 26 asks only
@@ -98,7 +103,7 @@ DATA_RULE = (
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `... is outside the project folder` | The model asked for a path outside `WEB_FILES_ROOT` | Expected: the guard works |
+| `... is outside the project folder` | The model asked for a path outside the user's folder, `WEB_FILES_ROOT/<user ID>` | Expected: the guard works |
 | The agent reads the wrong folder | `WEB_FILES_ROOT` is not set, so it is the start folder | Set `WEB_FILES_ROOT` in `.env` |
 | The agent has no browser | `WEB_BROWSER_SITES` is empty | Set it, like `127.0.0.1:8765` |
 | `example.com is not approved for this browser` | The site is not in `WEB_BROWSER_SITES` | Expected: add the site if you trust it |

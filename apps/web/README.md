@@ -9,7 +9,7 @@ uv run agent-web --port 8634     # another port
 
 Set `JWT_SECRET` in `.env` first: the API does not start without it (lesson 37). Set
 `DATABASE_URL` in `.env` to keep the chats and the users in Postgres. Set `WEB_FILES_ROOT` to the folder
-that the agent can read. Set `WEB_MODELS` to more models for the page's model picker. Set
+that holds the agent's files: each user's agent reads and writes only `WEB_FILES_ROOT/<user ID>`. Set `WEB_MODELS` to more models for the page's model picker. Set
 `WEB_BROWSER_SITES` to the sites that the agent's browser may open (empty = no browser).
 
 The chat page: [`ui/README.md`](ui/README.md).

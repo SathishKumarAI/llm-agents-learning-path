@@ -58,7 +58,9 @@ async def _agent_for(request: Request, user: User, name: str | None) -> Picked:
     state = request.app.state
     web = state.webs.get(user.id)
     if web is None:  # Chromium starts at the first browser call, not here
-        web = state.webs[user.id] = WebTools(state.web.files, LiveBrowser(state.browser_sites))
+        web = state.webs[user.id] = WebTools(
+            state.web.files, LiveBrowser(state.browser_sites), user.id
+        )
     now = time.monotonic()
     for idle in [w.live for w in state.webs.values() if w.live.idle(now)]:
         await asyncio.to_thread(idle.browser.stop)  # a stop can take 0.1 s: not on the loop

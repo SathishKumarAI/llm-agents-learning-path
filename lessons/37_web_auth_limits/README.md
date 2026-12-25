@@ -170,7 +170,8 @@ Known limits, filed for later lessons:
 - The browser tools (lesson 36) used one page for the whole server: two users shared it and its
   live view. Fixed in issue #49: each user has their own browser, stopped after
   `WEB_BROWSER_IDLE_S` with no turn. Two threads of one user still share one page.
-- All users read the same `WEB_FILES_ROOT`. Writes still need a yes, but reads do not (issue #50).
+- All users read the same `WEB_FILES_ROOT`. Writes still need a yes, but reads do not. Fixed in
+  issue #50: each user's file tools see only `WEB_FILES_ROOT/<user ID>`.
 - The bucket is for each process. Run one uvicorn worker, or move the buckets to Redis.
 - No TLS: a password goes as plain text from the browser to nginx. Put a TLS proxy in front
   before you open the port to a network.

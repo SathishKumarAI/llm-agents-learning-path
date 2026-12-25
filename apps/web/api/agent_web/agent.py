@@ -1,4 +1,4 @@
-"""The web agent: file tools on one folder, a calculator, the chat's own files, and a browser.
+"""The web agent: file tools on the user's folder, a calculator, the chat's files, and a browser.
 
 Owns: make_agent(), WebTools (the tools of one user's agents) and the system prompt.
 Does not own: the allow, ask and deny rules (agentkit.permissions) or the checkpointer (store.py).
@@ -19,7 +19,7 @@ from agentkit.models import get_model
 from agentkit.permissions import default_policy, permission_middleware
 from agentkit.tools.browser import make_browser_tools
 from agentkit.tools.calculator import calculator
-from agentkit.tools.files import make_file_tools
+from agentkit.tools.files import make_file_tools, resolve_inside
 
 SYSTEM = (
     "You are a helpful assistant in a web chat. You can read the files in one folder and do "
@@ -45,6 +45,7 @@ class WebTools:
 
     files: ThreadFiles
     live: LiveBrowser
+    user: str = ""  # the user ID: the file tools work in <root>/<user>; "" = the root itself
 
 
 def make_agent(
@@ -56,8 +57,11 @@ def make_agent(
     """Reads, lists, searches, math and search_files run at once; write_file and edit_file ask
     first (default_policy). A browser click asks only on a risky button. No shell: a web page is
     a bigger risk than your own terminal. The browser tools are there only if a site is allowed.
-    model: a chat model (tests), or a "<provider>:<model>" name (the web UI's picker)."""
-    tools = [*make_file_tools(root), calculator, web.files.search_tool()]
+    model: a chat model (tests), or a "<provider>:<model>" name (the web UI's picker).
+    root: each user's file tools work in root/<user ID> (issue #50): B cannot read A's files."""
+    folder = resolve_inside(root, web.user)  # the ID comes from a signed token; check it anyway
+    folder.mkdir(parents=True, exist_ok=True)
+    tools = [*make_file_tools(folder), calculator, web.files.search_tool()]
     policy = default_policy()
     policy.allow_tools.add("search_files")
     system = SYSTEM
