@@ -590,3 +590,14 @@
   the script was 20 x `pytest lessons/24_real_chrome/test_main.py -k separate` beside one
   `python -c "while True: pass"` per core.
 
+## 2026-12-24: release v0.1.0, and cleanup
+
+- PR #56 dated 0.1.0 to today and listed the fixes for #49, #50, #51. `lessons/40_release/main.py
+  v0.1.0` exit 0. Tag `v0.1.0` on `73dd817`, pushed alone.
+- Release run 51694031361: checks, both images, release: all success.
+- Checked: `0.1.0` and `sha-73dd817` give the same digest for each image; `gh attestation verify`
+  with `--signer-workflow` exit 0 for both; an anonymous manifest GET gives HTTP 200 for both
+  (public). `gh api` could not read visibility: the token lacks `read:packages`.
+- Cleanup: deleted the 3 `lessonlive` volumes (no container used them) and 7 merged remote
+  branches. Each branch tip was the same commit as its merged PR head.
+

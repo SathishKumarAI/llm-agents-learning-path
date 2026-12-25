@@ -1,18 +1,20 @@
 # STATUS
 
-Date: 2026-12-21.
+Date: 2026-12-24.
 
 ## Where I stopped
 
 - All lessons, 00 to 40, are merged.
 - The live batch ran on 2026-12-21 (lessons 33, 36, 37, 38, 39). The results are in each lesson
   README, under "The live run".
-- No release tag is pushed. Lesson 40's live release waits for the person's go (`docs/RELEASE.md`).
+- Release `v0.1.0` is out (2026-12-24): GitHub Release, two public GHCR images, signed provenance
+  checked. The digests are in `docs/RELEASE.md`.
+- Issues #49, #50 and #51 are fixed and closed. No issue is open.
 
 ## Next action
 
-If the person says so, cut release 0.1.0 with `docs/RELEASE.md`. Then check that the GHCR
-packages are public.
+None planned. Optional: rerun the #51 load check (20 runs beside one busy loop per core) when the
+machine has free memory; the first rerun stopped at 7 of 20.
 
 ## How to run the parts
 
@@ -38,11 +40,8 @@ packages are public.
 
 ## Open
 
-- The Docker volumes `lessonlive_pgdata`, `lessonlive_workspace` and `lessonlive_ollama` hold the
-  live batch's test users, chats and `qwen3:0.6b`. Remove them with
-  `docker compose -p lessonlive --profile ollama down -v` when they are not needed.
-- The session folder `shelf/product/agent_creation_llms/` is a git worktree (branch
-  `session/base`). To remove it: `git worktree remove` from the main repo.
-- Fixed: each web user has their own browser (#49) and their own files folder (#50). The lesson
-  24 Chrome test now waits up to 120 s for Chrome to exit (#51); the load rerun was stopped at
-  7 of 20 runs (all passed) when the machine ran low on memory.
+- The session folder `shelf/product/agent_creation_llms/` is a git worktree. Remove it after the
+  session closes (Windows refuses while a session runs in it): from
+  `now/llm-agents-learning-path`, run `git worktree remove ../../shelf/product/agent_creation_llms`.
+- The main checkout `now/llm-agents-learning-path` is at `8ed8089`, behind `origin/main`. Run
+  `git pull` there.
